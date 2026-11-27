@@ -26,8 +26,15 @@
 
                     @if (auth()->user()->is_mahasiswa)
                         @php
-                            $hasPendingSuratAktif = \App\Models\SuratAktif::where('users_id', auth()->id())->where('status', 'pending')->exists();
-                            $hasPendingSuratAkademik = \App\Models\SuratAkademik::where('users_id', auth()->id())->where('status', 'pending')->exists();
+                            $hasPendingSuratAktif = false;
+                            try {
+                                $hasPendingSuratAktif = \App\Models\SuratAktif::where('users_id', auth()->id())->where('status', 'pending')->exists();
+                            } catch (\Throwable $e) {}
+
+                            $hasPendingSuratAkademik = false;
+                            try {
+                                $hasPendingSuratAkademik = \App\Models\SuratAkademik::where('users_id', auth()->id())->where('status', 'pending')->exists();
+                            } catch (\Throwable $e) {}
                         @endphp
                         <div class="d-inline-flex ml-2">
                             @if($hasPendingSuratAktif)

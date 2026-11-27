@@ -140,6 +140,7 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
         Route::post('/import-database', [BackupController::class, 'importDatabase'])->name('import-database');
         Route::get('/export-storage', [BackupController::class, 'exportStorage'])->name('export-storage');
         Route::post('/import-storage', [BackupController::class, 'importStorage'])->name('import-storage');
+        Route::post('/run-migrations', [BackupController::class, 'runMigrations'])->name('run-migrations');
     });
     Route::resource('artikel', ArtikelController::class);
     Route::resource('role', RoleController::class);

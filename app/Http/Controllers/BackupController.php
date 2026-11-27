@@ -597,6 +597,24 @@ class BackupController extends Controller
         return $statements;
     }
 
+    public function runMigrations(): RedirectResponse
+    {
+        Gate::authorize('backup_view');
+
+        try {
+            Artisan::call('migrate', ['--force' => true]);
+            $output = Artisan::output();
+
+            Alert::success('Berhasil', 'Migrasi database berhasil dijalankan!')
+                ->autoclose(6000)->toToast()->timerProgressBar();
+
+            return redirect()->route('backup.index')->with('success', 'Migrasi database berhasil dijalankan: ' . trim($output));
+        } catch (\Throwable $e) {
+            Alert::error('Gagal', 'Gagal menjalankan migrasi: ' . $e->getMessage());
+            return redirect()->route('backup.index')->with('error', 'Gagal migrasi: ' . $e->getMessage());
+        }
+    }
+
     private function formatBytes(int $bytes): string
     {
         if ($bytes <= 0) {

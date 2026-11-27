@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Pagination\Paginator;
 
 class AppServiceProvider extends ServiceProvider
@@ -28,6 +29,48 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Paginator::useBootstrap();
+
+        // Auto-heal missing columns if migrations haven't run on production/cPanel
+        try {
+            if (Schema::hasTable('surat_akademiks') && !Schema::hasColumn('surat_akademiks', 'status')) {
+                Schema::table('surat_akademiks', function (Blueprint $table) {
+                    $table->enum('status', ['pending', 'diterima', 'ditolak'])->default('pending')->after('kabauk');
+                });
+            }
+            if (Schema::hasTable('surat_akademiks')) {
+                if (!Schema::hasColumn('surat_akademiks', 'no_surat')) {
+                    Schema::table('surat_akademiks', function (Blueprint $table) {
+                        $table->string('no_surat')->nullable();
+                    });
+                }
+                if (!Schema::hasColumn('surat_akademiks', 'file')) {
+                    Schema::table('surat_akademiks', function (Blueprint $table) {
+                        $table->string('file')->nullable();
+                    });
+                }
+            }
+            if (Schema::hasTable('surat_aktifs')) {
+                if (!Schema::hasColumn('surat_aktifs', 'no_surat')) {
+                    Schema::table('surat_aktifs', function (Blueprint $table) {
+                        $table->string('no_surat')->nullable();
+                    });
+                }
+                if (!Schema::hasColumn('surat_aktifs', 'file')) {
+                    Schema::table('surat_aktifs', function (Blueprint $table) {
+                        $table->string('file')->nullable();
+                    });
+                }
+            }
+            if (Schema::hasTable('profiles')) {
+                Schema::table('profiles', function (Blueprint $table) {
+                    if (!Schema::hasColumn('profiles', 'nip')) $table->string('nip')->nullable();
+                    if (!Schema::hasColumn('profiles', 'nidn')) $table->string('nidn')->nullable();
+                    if (!Schema::hasColumn('profiles', 'nuptk')) $table->string('nuptk')->nullable();
+                });
+            }
+        } catch (\Throwable $e) {
+            // Silently fail if database is not reachable yet
+        }
 
         // Register Dynamic Gates from Database
         try {

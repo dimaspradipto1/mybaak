@@ -105,6 +105,15 @@
                                 data-bs-target="#importDbModal">
                             <i class="bi bi-upload mr-1 me-1"></i> Import / Pulihkan Database
                         </button>
+                        <form action="{{ route('backup.run-migrations') }}" method="POST" class="d-inline" onsubmit="return confirm('Jalankan migrasi database sekarang untuk memperbarui struktur tabel?');">
+                            @csrf
+                            <button type="submit"
+                                    class="btn font-weight-bold px-3 py-2 btn-outline-secondary"
+                                    style="font-size: 13.5px; border-radius: 6px;"
+                                    title="Perbarui struktur tabel database ke versi terbaru">
+                                <i class="bi bi-arrow-repeat mr-1 me-1"></i> Update Struktur / Migrasi
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>

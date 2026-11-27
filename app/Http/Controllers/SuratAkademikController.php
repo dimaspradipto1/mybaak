@@ -99,9 +99,12 @@ class SuratAkademikController extends Controller
         }
 
         // Cek apakah mahasiswa masih memiliki pengajuan surat akademik yang berstatus pending
-        $existingPending = SuratAkademik::where('users_id', $userId)
-            ->where('status', 'pending')
-            ->first();
+        $existingPending = null;
+        try {
+            $existingPending = SuratAkademik::where('users_id', $userId)
+                ->where('status', 'pending')
+                ->first();
+        } catch (\Throwable $e) {}
 
         if ($existingPending) {
             Alert::warning('Peringatan', 'Pengguna ini masih memiliki pengajuan Surat Layanan Akademik yang berstatus Pending. Mohon tunggu verifikasi selesai.')
@@ -110,11 +113,14 @@ class SuratAkademikController extends Controller
         }
 
         // Cek apakah pengajuan identik sudah pernah dibuat untuk semester dan permohonan yang sama
-        $existingIdentical = SuratAkademik::where('users_id', $userId)
-            ->where('semester', $request->semester)
-            ->where('permohonan', $request->permohonan)
-            ->whereIn('status', ['pending', 'diterima'])
-            ->first();
+        $existingIdentical = null;
+        try {
+            $existingIdentical = SuratAkademik::where('users_id', $userId)
+                ->where('semester', $request->semester)
+                ->where('permohonan', $request->permohonan)
+                ->whereIn('status', ['pending', 'diterima'])
+                ->first();
+        } catch (\Throwable $e) {}
 
         if ($existingIdentical) {
             Alert::warning('Peringatan', 'Pengajuan untuk semester dan permohonan tersebut sudah ada sebelumnya.')
