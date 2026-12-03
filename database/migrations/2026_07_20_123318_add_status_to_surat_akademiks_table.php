@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('surat_akademiks', function (Blueprint $table) {
-            $table->enum('status', ['pending', 'diterima', 'ditolak'])->default('pending')->after('kabauk');
-        });
+        if (Schema::hasTable('surat_akademiks') && !Schema::hasColumn('surat_akademiks', 'status')) {
+            Schema::table('surat_akademiks', function (Blueprint $table) {
+                $table->enum('status', ['pending', 'diterima', 'ditolak'])->default('pending')->after('kabauk');
+            });
+        }
     }
 
     /**
@@ -21,8 +23,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('surat_akademiks', function (Blueprint $table) {
-            $table->dropColumn('status');
-        });
+        if (Schema::hasTable('surat_akademiks') && Schema::hasColumn('surat_akademiks', 'status')) {
+            Schema::table('surat_akademiks', function (Blueprint $table) {
+                $table->dropColumn('status');
+            });
+        }
     }
 };
