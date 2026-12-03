@@ -68,6 +68,23 @@ class AppServiceProvider extends ServiceProvider
                     if (!Schema::hasColumn('profiles', 'nuptk')) $table->string('nuptk')->nullable();
                 });
             }
+            if (Schema::hasTable('arsip_utamas') && !Schema::hasColumn('arsip_utamas', 'unit_kerja_id')) {
+                Schema::table('arsip_utamas', function (Blueprint $table) {
+                    $table->unsignedBigInteger('unit_kerja_id')->nullable()->after('user_id');
+                });
+            }
+            if (!Schema::hasTable('document_tags')) {
+                Schema::create('document_tags', function (Blueprint $table) {
+                    $table->id();
+                    $table->morphs('taggable');
+                    $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+                    $table->foreignId('tagged_by')->nullable()->constrained('users')->nullOnDelete();
+                    $table->timestamp('read_at')->nullable();
+                    $table->timestamps();
+                    $table->unique(['taggable_type', 'taggable_id', 'user_id'], 'document_tags_unique');
+                    $table->index(['user_id', 'read_at'], 'document_tags_user_read_idx');
+                });
+            }
         } catch (\Throwable $e) {
             // Silently fail if database is not reachable yet
         }
@@ -93,8 +110,8 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
-        // View composer for navbar and sidebar notifications
-        view()->composer(['layouts.dashboard.navbar', 'layouts.dashboard.sidebar'], function ($view) {
+        // View composer for navbar, sidebar, and desktop topnav notifications
+        view()->composer(['layouts.dashboard.navbar', 'layouts.dashboard.sidebar', 'layouts.dashboard.template'], function ($view) {
             $pendingSuratAktif = \App\Models\SuratAktif::where('status', 'pending')->count();
             
             $pendingSuratAkademik = 0;
@@ -111,11 +128,28 @@ class AppServiceProvider extends ServiceProvider
                 'wasdalbin'
             ])->latest()->take(5)->get();
 
-            $totalPending = $pendingSuratAktif + $pendingSuratAkademik;
+            $unreadTaggedDocsCount = 0;
+            $recentTaggedDocs = collect();
+            if (\Illuminate\Support\Facades\Auth::check() && Schema::hasTable('document_tags')) {
+                $unreadTaggedDocsCount = \App\Models\DocumentTag::where('user_id', \Illuminate\Support\Facades\Auth::id())
+                    ->whereNull('read_at')
+                    ->count();
+                $recentTaggedDocs = \App\Models\DocumentTag::with(['taggable', 'tagger'])
+                    ->where('user_id', \Illuminate\Support\Facades\Auth::id())
+                    ->whereNull('read_at')
+                    ->latest()
+                    ->take(5)
+                    ->get()
+                    ->filter(fn ($t) => !is_null($t->taggable));
+            }
+
+            $totalPending = $pendingSuratAktif + $pendingSuratAkademik + $unreadTaggedDocsCount;
 
             $view->with([
                 'pendingSuratAktifCount' => $pendingSuratAktif,
                 'pendingSuratAkademikCount' => $pendingSuratAkademik,
+                'unreadTaggedDocsCount' => $unreadTaggedDocsCount,
+                'recentTaggedDocs' => $recentTaggedDocs,
                 'totalPending' => $totalPending,
                 'recentArsip' => $recentArsip
             ]);

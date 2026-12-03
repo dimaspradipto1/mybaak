@@ -71,6 +71,34 @@
                             @endif
                         </li>
 
+                        {{-- Notifikasi Dokumen Ditag ke Saya --}}
+                        @if (Auth::check() && isset($unreadTaggedDocsCount) && $unreadTaggedDocsCount > 0)
+                            <li class="waves-effect waves-light">
+                                <h6 class="p-2 bg-light small font-weight-bold d-flex justify-content-between align-items-center mb-0">
+                                    <span><i class="fa-solid fa-user-tag text-success mr-1"></i> Dokumen Ditag ke Anda ({{ $unreadTaggedDocsCount }})</span>
+                                    <a href="{{ route('arsiputama.shared') }}" class="text-primary small">Lihat Semua</a>
+                                </h6>
+                            </li>
+                            @foreach ($recentTaggedDocs as $tagNotif)
+                                @php
+                                    $docTitleNotif = strip_tags((string) ($tagNotif->taggable->nama_arsip ?? $tagNotif->taggable->nama_dokumen ?? 'Dokumen'));
+                                @endphp
+                                <li class="waves-effect waves-light">
+                                    <div class="media">
+                                        <div class="media-body">
+                                            <h5 class="notification-user">{{ \Illuminate\Support\Str::limit($docTitleNotif, 45) }}</h5>
+                                            <p class="notification-msg">
+                                                Ditag oleh <strong>{{ $tagNotif->tagger?->name ?? 'Pengguna' }}</strong> &bull; {{ $tagNotif->created_at?->diffForHumans() }}
+                                            </p>
+                                            <a href="{{ route('arsiputama.tags.open', $tagNotif->id) }}" target="_blank" class="text-success small font-weight-bold">
+                                                Buka Dokumen <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </li>
+                            @endforeach
+                        @endif
+
                         {{-- Notifikasi Surat Aktif --}}
                         @if ($pendingSuratAktifCount > 0)
                             <li class="waves-effect waves-light">

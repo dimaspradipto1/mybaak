@@ -170,4 +170,14 @@ class User extends Authenticatable
     {
         return $this->hasOne(Profile::class, 'users_id');
     }
+
+    public function documentTags()
+    {
+        return $this->hasMany(DocumentTag::class, 'user_id');
+    }
+
+    public function unreadDocumentTags()
+    {
+        return $this->hasMany(DocumentTag::class, 'user_id')->whereNull('read_at');
+    }
 }

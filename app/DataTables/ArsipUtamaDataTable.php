@@ -30,7 +30,28 @@ class ArsipUtamaDataTable extends DataTable
                 });
             })
             ->editColumn('user_id', function ($item) {
-                return $item->user ? $item->user->name : '-';
+                $ownerName = $item->user ? e($item->user->name) : '-';
+                $unitName = $item->unitKerja?->nama_unit ?? $item->user?->role?->unitKerja?->nama_unit;
+                $html = '<div><span class="font-weight-bold text-dark">' . $ownerName . '</span>';
+                if ($unitName) {
+                    $html .= '<br><small class="text-muted">' . e($unitName) . '</small>';
+                }
+
+                $currentUserId = Auth::id();
+                $tags = $item->relationLoaded('documentTags') ? $item->documentTags : collect();
+
+                // Jika user saat ini di-tag pada dokumen milik orang lain
+                $myTag = $tags->firstWhere('user_id', $currentUserId);
+                if ($myTag && (int) $item->user_id !== (int) $currentUserId) {
+                    $taggerName = $myTag->tagger?->name ?? $ownerName;
+                    $html .= '<br><span class="badge badge-info mt-1 px-2 py-1" style="font-size: 10px;"><i class="fas fa-tag mr-1"></i>Ditag oleh: ' . e($taggerName) . '</span>';
+                } elseif ($tags->count() > 0) {
+                    $names = $tags->map(fn ($t) => $t->user?->name)->filter()->implode(', ');
+                    $html .= '<br><span class="badge badge-light border text-success mt-1 px-2 py-1" style="font-size: 10px;" title="' . e($names) . '" data-toggle="tooltip"><i class="fas fa-user-tag mr-1"></i>Ditag ke ' . $tags->count() . ' pengguna</span>';
+                }
+
+                $html .= '</div>';
+                return $html;
             })
             ->filterColumn('user_id', function ($query, $keyword) {
                 $query->whereHas('user', function ($q) use ($keyword) {
@@ -45,13 +66,20 @@ class ArsipUtamaDataTable extends DataTable
                         </a>';
             })
             ->addColumn('status', function ($item) {
+                $canModify = $this->canModifyItem($item);
                 if ($item->is_active) {
+                    if (!$canModify) {
+                        return '<span class="badge badge-primary badge-pill px-3 py-1" style="font-size: 10px; min-width: 80px;">AKTIF</span>';
+                    }
                     return '
                         <button type="button" class="btn btn-sm btn-primary badge-pill shadow-sm px-3 py-1 btn-toggle-status" data-id="' . $item->id . '" data-status="0" style="font-size: 10px; min-width: 80px; border: none;">
                             <i class="fas fa-toggle-on mr-1"></i> AKTIF
                         </button>
                     ';
                 } else {
+                    if (!$canModify) {
+                        return '<span class="badge badge-secondary badge-pill px-3 py-1" style="font-size: 10px; min-width: 80px; background: #e0e0e0; color: #777;">INAKTIF</span>';
+                    }
                     return '
                         <button type="button" class="btn btn-sm btn-secondary badge-pill shadow-sm px-3 py-1 btn-toggle-status" data-id="' . $item->id . '" data-status="1" style="font-size: 10px; min-width: 80px; border: none; background: #e0e0e0; color: #777;">
                             <i class="fas fa-toggle-off mr-1"></i> INAKTIF
@@ -60,11 +88,12 @@ class ArsipUtamaDataTable extends DataTable
                 }
             })
             ->addColumn('action', function ($item) {
-                $hasEdit = Gate::check('arsip_utama_edit');
-                $hasDelete = Gate::check('arsip_utama_delete');
+                $canModify = $this->canModifyItem($item);
+                $hasEdit = $canModify && Gate::check('arsip_utama_edit');
+                $hasDelete = $canModify && Gate::check('arsip_utama_delete');
 
                 if (!$hasEdit && !$hasDelete) {
-                    return '<span class="text-muted small">-</span>';
+                    return '<span class="badge badge-light border text-muted px-2 py-1" style="font-size: 10px;" title="Hanya Lihat (Read-Only)"><i class="fas fa-eye mr-1"></i>Read-Only</span>';
                 }
 
                 $btn = '<div class="d-flex justify-content-center align-items-center">';
@@ -100,48 +129,100 @@ class ArsipUtamaDataTable extends DataTable
                     . ' data-html="true" style="cursor:default;">' . e($preview) . '</span>';
             })
             ->setRowId('id')
-            ->rawColumns(['action', 'file_arsip', 'status', 'nama_arsip']);
+            ->rawColumns(['action', 'file_arsip', 'status', 'nama_arsip', 'user_id']);
+    }
+
+    /**
+     * Cek apakah pengguna saat ini berhak mengubah/menghapus arsip ini.
+     * Pengguna yang hanya di-tag bersifat Read-Only.
+     */
+    protected function canModifyItem(ArsipUtama $item): bool
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return false;
+        }
+
+        if ($user->is_superadmin || $user->is_admin || ($user->role && strtoupper($user->role->nama_role) == 'REKTOR')) {
+            return true;
+        }
+
+        if ((int) $item->user_id === (int) $user->id) {
+            return true;
+        }
+
+        // Pimpinan unit bisa mengelola arsip di unitnya / unit bawahannya
+        $unitKerja = $user->role?->unitKerja;
+        if ($unitKerja) {
+            $roleName = strtoupper($user->role->nama_role);
+            if (str_contains($roleName, 'KEPALA') || str_contains($roleName, 'KA. BIRO') || str_contains($roleName, 'DEKAN') || str_contains($roleName, 'KAPRODI') || str_contains($roleName, 'REKTOR')) {
+                $accessibleUnitIds = $unitKerja->getAllDescendantIds();
+                $itemUnitId = $item->unit_kerja_id ?? $item->user?->role?->unit_kerja_id;
+                if ($itemUnitId && in_array($itemUnitId, $accessibleUnitIds)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     public function query(ArsipUtama $model): QueryBuilder
     {
-        $query = $model->newQuery()->with(['kategoriArsip', 'user.role']);
+        $query = $model->newQuery()->with(['kategoriArsip', 'user.role.unitKerja', 'unitKerja', 'documentTags.user', 'documentTags.tagger']);
         $user = Auth::user();
+        $scope = request('scope', 'all');
 
-        // 1. Logika Hak Akses Hirarki Berdasarkan Unit Kerja
-        $isHigherLevel = $user->is_superadmin || $user->is_admin || ($user->role && strtoupper($user->role->nama_role) == 'REKTOR') || Gate::allows('arsip_utama_view');
+        // 1. Logika Hak Akses Hirarki Berdasarkan Unit Kerja + Dokumen yang Di-Tag
+        $isHigherLevel = $user->is_superadmin || $user->is_admin || ($user->role && strtoupper($user->role->nama_role) == 'REKTOR');
 
-        if (!$isHigherLevel) {
+        if ($scope === 'mine') {
+            $query->where('user_id', $user->id);
+        } elseif ($scope === 'tagged') {
+            $query->whereHas('documentTags', function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+            });
+        } elseif (!$isHigherLevel) {
             $unitKerja = $user->role?->unitKerja;
 
-            if ($unitKerja) {
-                $roleName = strtoupper($user->role->nama_role);
+            $query->where(function ($outer) use ($user, $unitKerja) {
+                // Selalu bisa melihat dokumen di mana user ini di-tag
+                $outer->whereHas('documentTags', function ($tagQ) use ($user) {
+                    $tagQ->where('user_id', $user->id);
+                });
 
-                // Jika jabatan mengandung kata kunci pimpinan (KEPALA, KA. BIRO, WAKIL REKTOR, dsb)
-                if (str_contains($roleName, 'KEPALA') || str_contains($roleName, 'KA. BIRO') || str_contains($roleName, 'REKTOR')) {
-                    $accessibleUnitIds = $unitKerja->getAllDescendantIds();
+                if ($unitKerja) {
+                    $roleName = strtoupper($user->role->nama_role);
 
-                    $query->whereHas('user.role', function ($q) use ($accessibleUnitIds) {
-                        $q->whereIn('unit_kerja_id', $accessibleUnitIds);
-                    });
+                    // Jika jabatan mengandung kata kunci pimpinan (KEPALA, KA. BIRO, DEKAN, KAPRODI, WAKIL REKTOR, dsb)
+                    if (str_contains($roleName, 'KEPALA') || str_contains($roleName, 'KA. BIRO') || str_contains($roleName, 'DEKAN') || str_contains($roleName, 'KAPRODI') || str_contains($roleName, 'REKTOR')) {
+                        $accessibleUnitIds = $unitKerja->getAllDescendantIds();
+
+                        $outer->orWhereIn('unit_kerja_id', $accessibleUnitIds)
+                              ->orWhereHas('user.role', function ($q) use ($accessibleUnitIds) {
+                                  $q->whereIn('unit_kerja_id', $accessibleUnitIds);
+                              });
+                    } else {
+                        // Jika STAFF biasa, melihat miliknya sendiri (+ yang di-tag)
+                        $outer->orWhere('user_id', $user->id);
+                    }
                 } else {
-                    // Jika STAFF biasa, hanya melihat miliknya sendiri
-                    $query->where('user_id', $user->id);
+                    // Jika Role belum mapping ke Unit Kerja, hanya lihat punya sendiri (+ yang di-tag)
+                    $outer->orWhere('user_id', $user->id);
                 }
-            } else {
-                // Jika Role belum mapping ke Unit Kerja, hanya liat punya sendiri (safety fallback)
-                $query->where('user_id', $user->id);
-            }
+            });
         }
 
-        // 2. Filter dari Sidebar (Search/Filter Logic)
         // 2. Filter dari Sidebar (Hierarki Unit)
         if ($unitId = request('unit_id')) {
             $selectedUnit = UnitKerja::find($unitId);
             if ($selectedUnit) {
                 $descendantIds = $selectedUnit->getAllDescendantIds();
-                $query->whereHas('user.role', function ($q) use ($descendantIds) {
-                    $q->whereIn('unit_kerja_id', $descendantIds);
+                $query->where(function ($q) use ($descendantIds) {
+                    $q->whereIn('unit_kerja_id', $descendantIds)
+                      ->orWhereHas('user.role', function ($sub) use ($descendantIds) {
+                          $sub->whereIn('unit_kerja_id', $descendantIds);
+                      });
                 });
             }
         }

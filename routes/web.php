@@ -124,6 +124,9 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::post('/arsiputama/import', [ArsipUtamaController::class, 'import'])->name('arsiputama.import');
     Route::get('/arsiputama/export-template', [ArsipUtamaController::class, 'exportTemplate'])->name('arsiputama.export-template');
     Route::post('/arsiputama/toggle-status', [ArsipUtamaController::class, 'toggleStatus'])->name('arsiputama.toggle-status');
+    Route::get('/dibagikan-ke-saya', [ArsipUtamaController::class, 'sharedWithMe'])->name('arsiputama.shared');
+    Route::get('/dokumen-tag/{documentTag}/buka', [ArsipUtamaController::class, 'openTag'])->name('arsiputama.tags.open');
+    Route::post('/dokumen-tag/tandai-dibaca', [ArsipUtamaController::class, 'markAllTagsRead'])->name('arsiputama.tags.mark-all-read');
     Route::post('/skkepanitiaan/toggle-status', [SkKepanitiaanController::class, 'toggleStatus'])->name('skkepanitiaan.toggle-status');
     Route::post('/lpjkepanitiaan/toggle-status', [LpjKepanitiaanController::class, 'toggleStatus'])->name('lpjkepanitiaan.toggle-status');
     Route::post('/kurikulum/toggle-status', [KurikulumController::class, 'toggleStatus'])->name('kurikulum.toggle-status');

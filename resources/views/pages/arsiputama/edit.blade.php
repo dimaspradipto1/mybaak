@@ -148,6 +148,34 @@
                         </div>
 
                         <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Tag Pengguna Lain</label>
+                            <div class="col-sm-10">
+                                @php
+                                    $currentTags = old('tagged_users', $selectedTagIds ?? []);
+                                @endphp
+                                <select name="tagged_users[]" id="tagged_users" class="form-control" multiple="multiple" style="width: 100%;">
+                                    @foreach ($groupedUsers as $groupLabel => $users)
+                                        <optgroup label="{{ $groupLabel }}">
+                                            @foreach ($users as $u)
+                                                <option value="{{ $u->id }}"
+                                                    {{ in_array($u->id, $currentTags) ? 'selected' : '' }}>
+                                                    {{ $u->name }}{{ $u->role ? ' — ' . $u->role->nama_role : '' }}
+                                                </option>
+                                            @endforeach
+                                        </optgroup>
+                                    @endforeach
+                                </select>
+                                <small class="text-muted mt-1 d-block">
+                                    <i class="fa-solid fa-info-circle text-success mr-1"></i>
+                                    Opsional. Tambah atau hapus pengguna yang di-tag pada dokumen ini. Pengguna yang di-tag memiliki akses lihat (Read-Only).
+                                </small>
+                                @error('tagged_users')
+                                    <div class="text-danger small mt-1">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
                             <label class="col-sm-2 col-form-label">Dokumen Saat Ini</label>
                             <div class="col-sm-10">
                                 @if ($arsiputama->file_arsip)
@@ -247,6 +275,13 @@
             $('#kategori_arsip_id').select2({
                 placeholder: "-- Pilih Kategori Arsip --",
                 allowClear: true
+            });
+
+            $('#tagged_users').select2({
+                placeholder: "Cari & pilih pengguna yang ingin di-tag (bisa lebih dari satu)...",
+                allowClear: true,
+                closeOnSelect: false,
+                width: '100%'
             });
         });
 

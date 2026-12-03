@@ -19,6 +19,8 @@ class ArsipUtamaRequest extends FormRequest
             'tahun_arsip'       => 'required|string|max:10',
             'nama_arsip'        => 'required|string|max:255',
             'file_arsip'        => ($this->isMethod('post') ? 'required' : 'nullable') . '|file|mimes:pdf|max:51200',
+            'tagged_users'      => 'nullable|array',
+            'tagged_users.*'    => 'integer|exists:users,id',
         ];
     }
 
