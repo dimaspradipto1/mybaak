@@ -404,7 +404,11 @@
                 }
             });
 
-            $(document).on('click', 'button[onclick*="confirm"], a[onclick*="confirm"]', function(e) {
+            $(document).on('click', 'button[onclick*="confirm("], a[onclick*="confirm("]', function(e) {
+                var onclickAttr = $(this).attr('onclick') || '';
+                if (!/\bconfirm\s*\(/.test(onclickAttr)) {
+                    return true;
+                }
                 e.preventDefault();
                 e.stopPropagation();
                 var btn = this;
