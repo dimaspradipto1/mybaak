@@ -5,7 +5,7 @@
 @section('content')
     <div class="row">
         <!-- Sidebar Filter -->
-        <div class="col-xl-2 col-lg-3" id="filterSidebarCol">
+        <div class="col-xl-3 col-lg-4" id="filterSidebarCol">
             <!-- Header Utama Filter -->
             <div class="d-flex justify-content-between align-items-center bg-white p-3 mb-3 shadow-sm rounded"
                 style="border-left: 5px solid #ff9800;">
@@ -38,7 +38,7 @@
                                 <span class="x-small font-weight-bold text-success text-uppercase"
                                     style="font-size: 10px; letter-spacing: 1px;">Struktur Organisasi UIS</span>
                             </div>
-                            <div class="tree-container" style="max-height: 480px; overflow-x: auto; overflow-y: auto; padding-right: 5px; padding-bottom: 6px;">
+                            <div class="tree-container" style="max-height: 500px; overflow-x: hidden; overflow-y: auto; padding-right: 4px;">
                                 @php
                                     if (!function_exists('renderTree')) {
                                         function renderTree($units)
@@ -48,20 +48,21 @@
                                                 $childUnits = $unit->relationLoaded('childrenRecursive') ? $unit->childrenRecursive : $unit->children;
                                                 $hasChildren = $childUnits->count() > 0;
                                                 $displayName = $unit->nama_unit;
+                                                $safeTitle = htmlspecialchars($displayName, ENT_QUOTES);
                                                 echo '<li>';
                                                 if ($hasChildren) {
-                                                    echo '<span class="tree-node parent" data-unit-id="' .
+                                                    echo '<span class="tree-node parent" title="' . $safeTitle . '" data-unit-id="' .
                                                         $unit->id .
-                                                        '"><i class="fas fa-minus-square mr-1 text-success"></i> ' .
-                                                        $displayName .
-                                                        '</span>';
+                                                        '"><i class="fas fa-minus-square mr-1 text-success flex-shrink-0"></i><span class="tree-label">' .
+                                                        e($displayName) .
+                                                        '</span></span>';
                                                     renderTree($childUnits);
                                                 } else {
-                                                    echo '<span class="tree-node leaf pl-1" data-unit-id="' .
+                                                    echo '<span class="tree-node leaf pl-1" title="' . $safeTitle . '" data-unit-id="' .
                                                         $unit->id .
-                                                        '"><i class="fas fa-circle mr-1 text-muted" style="font-size: 6px; vertical-align: middle;"></i> ' .
-                                                        $displayName .
-                                                        '</span>';
+                                                        '"><i class="fas fa-circle mr-1 text-muted flex-shrink-0" style="font-size: 5px; vertical-align: middle;"></i><span class="tree-label">' .
+                                                        e($displayName) .
+                                                        '</span></span>';
                                                 }
                                                 echo '</li>';
                                             }
@@ -130,7 +131,7 @@
         </div> <!-- End Sidebar Col -->
 
         <!-- Data Table Area -->
-        <div class="col-xl-10 col-lg-9" id="tableAreaCol">
+        <div class="col-xl-9 col-lg-8" id="tableAreaCol">
             <div class="card border-0 shadow-sm mb-4"
                 style="border-radius: 15px; overflow: hidden; border-top: 5px solid #046B26 !important;">
                 <!-- Main Header -->
@@ -269,7 +270,7 @@
         }
 
         .tree li {
-            padding: 2px 0 !important;
+            padding: 1.5px 0 !important;
             white-space: nowrap !important;
         }
 
@@ -277,12 +278,18 @@
             display: inline-flex !important;
             align-items: center !important;
             white-space: nowrap !important;
-            font-size: 0.78rem !important;
-            padding: 2px 5px !important;
+            max-width: 100% !important;
+            font-size: 0.69rem !important;
+            padding: 1px 3px !important;
             cursor: pointer;
             user-select: none;
             -webkit-user-select: none;
             color: #009966;
+        }
+        .tree-node .tree-label {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
         .tree-node.parent {
             font-weight: 600;
@@ -310,8 +317,7 @@
 
         /* Tree View Styling */
         ul.tree {
-            width: max-content;
-            min-width: 100%;
+            width: 100%;
         }
 
         ul.tree,
@@ -322,7 +328,7 @@
         }
 
         ul.tree ul {
-            margin-left: 16px;
+            margin-left: 11px;
             position: relative;
         }
 
@@ -333,14 +339,14 @@
             position: absolute;
             top: 0;
             bottom: 0;
-            left: -10px;
+            left: -7px;
             border-left: 1px dotted #28a745;
         }
 
         ul.tree li {
             margin: 0;
-            padding: 3px 0;
-            line-height: normal;
+            padding: 2px 0;
+            line-height: 1.35;
             position: relative;
             white-space: nowrap;
         }
@@ -348,12 +354,12 @@
         ul.tree ul li:before {
             content: "";
             display: block;
-            width: 12px;
+            width: 8px;
             height: 0;
             border-top: 1px dotted #28a745;
             position: absolute;
-            top: 12px;
-            left: -10px;
+            top: 10px;
+            left: -7px;
         }
 
         /* Premium Table Styles Compact */
@@ -458,7 +464,7 @@
             // Toggle Hide / Show Sidebar Filter
             $('#btnToggleFilter').on('click', function() {
                 $('#filterSidebarCol').hide();
-                $('#tableAreaCol').removeClass('col-xl-10 col-lg-9').addClass('col-12');
+                $('#tableAreaCol').removeClass('col-xl-9 col-lg-8').addClass('col-12');
                 $('#btnShowFilter').fadeIn(150);
                 if (window.LaravelDataTables && window.LaravelDataTables[tableId]) {
                     window.LaravelDataTables[tableId].columns.adjust();
@@ -467,7 +473,7 @@
 
             $('#btnShowFilter').on('click', function() {
                 $(this).hide();
-                $('#tableAreaCol').removeClass('col-12').addClass('col-xl-10 col-lg-9');
+                $('#tableAreaCol').removeClass('col-12').addClass('col-xl-9 col-lg-8');
                 $('#filterSidebarCol').fadeIn(150);
                 if (window.LaravelDataTables && window.LaravelDataTables[tableId]) {
                     window.LaravelDataTables[tableId].columns.adjust();
