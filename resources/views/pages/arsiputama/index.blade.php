@@ -38,7 +38,7 @@
                                 <span class="x-small font-weight-bold text-success text-uppercase"
                                     style="font-size: 10px; letter-spacing: 1px;">Struktur Organisasi UIS</span>
                             </div>
-                            <div class="tree-container" style="max-height: 480px; overflow-y: auto; padding-right: 5px;">
+                            <div class="tree-container" style="max-height: 480px; overflow-x: auto; overflow-y: auto; padding-right: 5px; padding-bottom: 6px;">
                                 @php
                                     if (!function_exists('renderTree')) {
                                         function renderTree($units)
@@ -270,14 +270,22 @@
 
         .tree li {
             padding: 2px 0 !important;
+            white-space: nowrap !important;
         }
 
         .tree-node {
-            font-size: 0.72rem !important;
-            padding: 1px 5px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            white-space: nowrap !important;
+            font-size: 0.78rem !important;
+            padding: 2px 5px !important;
             cursor: pointer;
             user-select: none;
             -webkit-user-select: none;
+            color: #009966;
+        }
+        .tree-node.parent {
+            font-weight: 600;
         }
 
         /* Main Table Area Compact */
@@ -301,6 +309,11 @@
         }
 
         /* Tree View Styling */
+        ul.tree {
+            width: max-content;
+            min-width: 100%;
+        }
+
         ul.tree,
         ul.tree ul {
             list-style: none;
@@ -309,7 +322,7 @@
         }
 
         ul.tree ul {
-            margin-left: 15px;
+            margin-left: 16px;
             position: relative;
         }
 
@@ -329,9 +342,10 @@
             padding: 3px 0;
             line-height: normal;
             position: relative;
+            white-space: nowrap;
         }
 
-        ul.tree li:before {
+        ul.tree ul li:before {
             content: "";
             display: block;
             width: 12px;
