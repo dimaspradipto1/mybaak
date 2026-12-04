@@ -183,10 +183,10 @@ body { font-family: 'Poppins', sans-serif !important; }
         padding-right: 0 !important;
     }
 
-    /* Main container adjustments */
+    /* Main container adjustments: header(56px) + topnav(60px) + fixed page-header(100px) = 216px */
     .pcoded-main-container {
         margin-left: 0 !important;
-        margin-top: 116px !important;
+        margin-top: 216px !important;
     }
     #pcoded[vertical-layout="vertical"][pcoded-device-type="desktop"] .pcoded-main-container {
         margin-left: 0 !important;
@@ -219,11 +219,15 @@ body { font-family: 'Poppins', sans-serif !important; }
         padding: 12px 0 !important;
     }
 
-    /* ── Page-header (hero): full width, sticky saat scroll ── */
+    /* ── Page-header (hero + breadcrumb): full width, FIXED tepat di bawah topnav ── */
     .page-header {
-        position: sticky !important;
+        position: fixed !important;
         top: 116px !important;   /* tepat di bawah header(56px) + topnav(60px) */
-        z-index: 100 !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: 100px !important;
+        min-height: 100px !important;
+        z-index: 1020 !important;
         width: 100% !important;
         max-width: none !important;
         margin: 0 !important;
