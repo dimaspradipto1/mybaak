@@ -282,6 +282,8 @@ body { font-family: 'Poppins', sans-serif !important; }
     list-style: none !important;
     margin: 0 !important;
     padding: 0 !important;
+    width: 100% !important;
+    flex: 1 1 auto !important;
     height: 100% !important;
 }
 #uis-topnav > ul > li {
