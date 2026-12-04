@@ -134,16 +134,6 @@
                 <ul class="uis-submenu">
                     <li><a href="{{ route('semantic.index') }}"><i class="ti-angle-right"></i> Arsip UIS</a></li>
                     @can('arsip_utama_view')<li><a href="{{ route('arsiputama.index') }}"><i class="ti-angle-right"></i> Arsip Utama</a></li>@endcan
-                    @auth
-                    <li>
-                        <a href="{{ route('arsiputama.shared') }}">
-                            <i class="fa-solid fa-user-tag"></i> Dibagikan ke Saya
-                            @if(($unreadTaggedDocsCount ?? 0) > 0)
-                                <span class="badge badge-danger badge-pill ml-1" style="font-size: 10px;">{{ $unreadTaggedDocsCount }}</span>
-                            @endif
-                        </a>
-                    </li>
-                    @endauth
                     @can('sk_kepanitiaan_view')<li><a href="{{ route('skkepanitiaan.index') }}"><i class="ti-angle-right"></i> SK Kepanitiaan</a></li>@endcan
                     @can('lpj_kepanitiaan_view')<li><a href="{{ route('lpjkepanitiaan.index') }}"><i class="ti-angle-right"></i> LPJ Kepanitiaan</a></li>@endcan
                     @can('kurikulum_view')<li><a href="{{ route('kurikulum.index') }}"><i class="ti-angle-right"></i> Kurikulum Prodi</a></li>@endcan

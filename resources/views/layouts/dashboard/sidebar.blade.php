@@ -111,20 +111,6 @@
                             </a>
                         </li>
                         @endcan
-                        @auth
-                        <li class=" ">
-                            <a href="{{ route('arsiputama.shared') }}" class="waves-effect waves-dark">
-                                <span class="pcoded-micon"><i class="fa-solid fa-user-tag"></i></span>
-                                <span class="pcoded-mtext text-capitalize">
-                                    Dibagikan ke Saya
-                                    @if(($unreadTaggedDocsCount ?? 0) > 0)
-                                        <span class="badge badge-danger badge-pill ml-1">{{ $unreadTaggedDocsCount }}</span>
-                                    @endif
-                                </span>
-                                <span class="pcoded-mcaret"></span>
-                            </a>
-                        </li>
-                        @endauth
                         @can('sk_kepanitiaan_view')
                         <li class=" ">
                             <a href="{{ route('skkepanitiaan.index') }}" class="waves-effect waves-dark">

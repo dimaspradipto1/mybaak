@@ -134,7 +134,7 @@ class ArsipUtamaDataTable extends DataTable
 
     /**
      * Cek apakah pengguna saat ini berhak mengubah/menghapus arsip ini.
-     * Pengguna yang hanya di-tag bersifat Read-Only.
+     * Hanya Superadmin, Admin, atau pemilik dokumen asli. Pengguna yang hanya di-tag bersifat Read-Only.
      */
     protected function canModifyItem(ArsipUtama $item): bool
     {
@@ -143,73 +143,26 @@ class ArsipUtamaDataTable extends DataTable
             return false;
         }
 
-        if ($user->is_superadmin || $user->is_admin || ($user->role && strtoupper($user->role->nama_role) == 'REKTOR')) {
+        if ($user->is_superadmin || $user->is_admin) {
             return true;
         }
 
-        if ((int) $item->user_id === (int) $user->id) {
-            return true;
-        }
-
-        // Pimpinan unit bisa mengelola arsip di unitnya / unit bawahannya
-        $unitKerja = $user->role?->unitKerja;
-        if ($unitKerja) {
-            $roleName = strtoupper($user->role->nama_role);
-            if (str_contains($roleName, 'KEPALA') || str_contains($roleName, 'KA. BIRO') || str_contains($roleName, 'DEKAN') || str_contains($roleName, 'KAPRODI') || str_contains($roleName, 'REKTOR')) {
-                $accessibleUnitIds = $unitKerja->getAllDescendantIds();
-                $itemUnitId = $item->unit_kerja_id ?? $item->user?->role?->unit_kerja_id;
-                if ($itemUnitId && in_array($itemUnitId, $accessibleUnitIds)) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return (int) $item->user_id === (int) $user->id;
     }
 
     public function query(ArsipUtama $model): QueryBuilder
     {
         $query = $model->newQuery()->with(['kategoriArsip', 'user.role.unitKerja', 'unitKerja', 'documentTags.user', 'documentTags.tagger']);
         $user = Auth::user();
-        $scope = request('scope', 'all');
 
-        // 1. Logika Hak Akses Hirarki Berdasarkan Unit Kerja + Dokumen yang Di-Tag
-        $isHigherLevel = $user->is_superadmin || $user->is_admin || ($user->role && strtoupper($user->role->nama_role) == 'REKTOR');
-
-        if ($scope === 'mine') {
-            $query->where('user_id', $user->id);
-        } elseif ($scope === 'tagged') {
-            $query->whereHas('documentTags', function ($q) use ($user) {
-                $q->where('user_id', $user->id);
-            });
-        } elseif (!$isHigherLevel) {
-            $unitKerja = $user->role?->unitKerja;
-
-            $query->where(function ($outer) use ($user, $unitKerja) {
-                // Selalu bisa melihat dokumen di mana user ini di-tag
-                $outer->whereHas('documentTags', function ($tagQ) use ($user) {
-                    $tagQ->where('user_id', $user->id);
-                });
-
-                if ($unitKerja) {
-                    $roleName = strtoupper($user->role->nama_role);
-
-                    // Jika jabatan mengandung kata kunci pimpinan (KEPALA, KA. BIRO, DEKAN, KAPRODI, WAKIL REKTOR, dsb)
-                    if (str_contains($roleName, 'KEPALA') || str_contains($roleName, 'KA. BIRO') || str_contains($roleName, 'DEKAN') || str_contains($roleName, 'KAPRODI') || str_contains($roleName, 'REKTOR')) {
-                        $accessibleUnitIds = $unitKerja->getAllDescendantIds();
-
-                        $outer->orWhereIn('unit_kerja_id', $accessibleUnitIds)
-                              ->orWhereHas('user.role', function ($q) use ($accessibleUnitIds) {
-                                  $q->whereIn('unit_kerja_id', $accessibleUnitIds);
-                              });
-                    } else {
-                        // Jika STAFF biasa, melihat miliknya sendiri (+ yang di-tag)
-                        $outer->orWhere('user_id', $user->id);
-                    }
-                } else {
-                    // Jika Role belum mapping ke Unit Kerja, hanya lihat punya sendiri (+ yang di-tag)
-                    $outer->orWhere('user_id', $user->id);
-                }
+        // Hanya SUPER ADMIN dan ADMIN yang melihat seluruh data.
+        // Pengguna lain hanya melihat data miliknya sendiri + dokumen di mana ia di-tag.
+        if (!($user->is_superadmin || $user->is_admin)) {
+            $query->where(function ($outer) use ($user) {
+                $outer->where('user_id', $user->id)
+                      ->orWhereHas('documentTags', function ($tagQ) use ($user) {
+                          $tagQ->where('user_id', $user->id);
+                      });
             });
         }
 

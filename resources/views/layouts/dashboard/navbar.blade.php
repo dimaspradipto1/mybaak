@@ -76,7 +76,7 @@
                             <li class="waves-effect waves-light">
                                 <h6 class="p-2 bg-light small font-weight-bold d-flex justify-content-between align-items-center mb-0">
                                     <span><i class="fa-solid fa-user-tag text-success mr-1"></i> Dokumen Ditag ke Anda ({{ $unreadTaggedDocsCount }})</span>
-                                    <a href="{{ route('arsiputama.shared') }}" class="text-primary small">Lihat Semua</a>
+                                    <a href="{{ route('arsiputama.index') }}" class="text-primary small">Lihat Arsip</a>
                                 </h6>
                             </li>
                             @foreach ($recentTaggedDocs as $tagNotif)

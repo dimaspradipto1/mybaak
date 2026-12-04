@@ -192,21 +192,7 @@
                                 title="Tampilkan Panel Filter">
                                 <i class="fas fa-filter mr-1"></i> Filter <i class="fas fa-angle-double-right ml-1"></i>
                             </button>
-                            <div class="btn-group btn-group-sm shadow-sm" role="group" aria-label="Filter Kepemilikan" style="border-radius: 20px; overflow: hidden; border: 1px solid #e3e6f0;">
-                                <button type="button" class="btn btn-scope-filter active px-3 py-1 font-weight-bold" data-scope="all" style="font-size: 11px;">
-                                    <i class="fas fa-layer-group mr-1"></i> Semua
-                                </button>
-                                <button type="button" class="btn btn-scope-filter px-3 py-1 font-weight-bold" data-scope="mine" style="font-size: 11px;">
-                                    <i class="fas fa-folder mr-1"></i> Arsip Saya
-                                </button>
-                                <button type="button" class="btn btn-scope-filter px-3 py-1 font-weight-bold" data-scope="tagged" style="font-size: 11px;">
-                                    <i class="fas fa-user-tag mr-1"></i> Ditag ke Saya
-                                    @if(($taggedCount ?? 0) > 0)
-                                        <span class="badge badge-pill badge-info ml-1" style="font-size: 10px;">{{ $taggedCount }}</span>
-                                    @endif
-                                </button>
-                            </div>
-                            <div class="ml-2 d-none d-lg-flex align-items-center">
+                            <div class="d-none d-lg-flex align-items-center">
                                 <span
                                     class="badge badge-pill bg-white border text-muted px-2 py-1 font-weight-normal mr-2 d-flex align-items-center shadow-sm"
                                     style="font-size: 10px;">
@@ -279,25 +265,6 @@
 
         .accordion .card-body.p-3 {
             padding: 0.6rem 1rem 0.6rem !important;
-        }
-
-        .btn-scope-filter {
-            background-color: #ffffff;
-            color: #495057;
-            border: none;
-            transition: all 0.2s ease;
-        }
-        .btn-scope-filter:hover {
-            background-color: #f1f5f9;
-            color: #046B26;
-        }
-        .btn-scope-filter.active {
-            background-color: #046B26 !important;
-            color: #ffffff !important;
-        }
-        .btn-scope-filter.active .badge {
-            background-color: #ffffff !important;
-            color: #046B26 !important;
         }
 
         .tree li {
@@ -459,7 +426,6 @@
     <script>
         $(document).ready(function() {
             var selectedUnitId = '';
-            var selectedScope = 'all';
             var tableId = 'arsiputama-table';
 
             // Fungsi untuk Refresh Tabel
@@ -521,20 +487,9 @@
             // 5. Tombol Refresh
             $('#btnRefreshTable').on('click', function() {
                 selectedUnitId = '';
-                selectedScope = 'all';
-                $('.btn-scope-filter').removeClass('active');
-                $('.btn-scope-filter[data-scope="all"]').addClass('active');
                 $('.tree-node').removeClass('text-primary font-weight-bold text-success');
                 $('#filterTahun, #filterKategori').val(null).trigger('change');
                 $('#customSearch').val('');
-                reloadTable();
-            });
-
-            // Filter Tab Scope (Semua / Arsip Saya / Ditag ke Saya)
-            $(document).on('click', '.btn-scope-filter', function() {
-                $('.btn-scope-filter').removeClass('active');
-                $(this).addClass('active');
-                selectedScope = $(this).data('scope');
                 reloadTable();
             });
 
@@ -549,7 +504,6 @@
             // Intercept AJAX Request untuk mengirim Parameter Filter
             $('#' + tableId).on('preXhr.dt', function(e, settings, data) {
                 data.unit_id = selectedUnitId;
-                data.scope = selectedScope;
                 data.tahun = $('#filterTahun').val();
                 data.kategori = $('#filterKategori').val();
             });

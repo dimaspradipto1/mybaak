@@ -33,7 +33,7 @@ class ArsipUtamaController extends Controller
         // Ambil data unit kerja berdasarkan hak akses
         $unitKerjaQuery = UnitKerja::with('children');
 
-        $isHigherLevel = $user->is_superadmin || $user->is_admin || ($user->role && strtoupper($user->role->nama_role) == 'REKTOR');
+        $isHigherLevel = $user->is_superadmin || $user->is_admin;
 
         if (!$isHigherLevel && $user->role?->unit_kerja_id) {
             $myUnit = $user->role->unitKerja;
@@ -49,14 +49,7 @@ class ArsipUtamaController extends Controller
             }
         }
 
-        $taggedCount = 0;
-        if (Schema::hasTable('document_tags')) {
-            $taggedCount = DocumentTag::where('user_id', $user->id)
-                ->where('taggable_type', ArsipUtama::class)
-                ->count();
-        }
-
-        return $dataTable->render('pages.arsiputama.index', compact('title', 'kategoriArsips', 'unitKerjas', 'taggedCount'));
+        return $dataTable->render('pages.arsiputama.index', compact('title', 'kategoriArsips', 'unitKerjas'));
     }
 
     /**
@@ -82,6 +75,7 @@ class ArsipUtamaController extends Controller
 
     /**
      * Cek apakah user saat ini berhak mengubah / menghapus arsip.
+     * Hanya Superadmin, Admin, atau pemilik dokumen asli.
      */
     protected function canModifyArsip(ArsipUtama $arsiputama): bool
     {
@@ -90,27 +84,11 @@ class ArsipUtamaController extends Controller
             return false;
         }
 
-        if ($user->is_superadmin || $user->is_admin || ($user->role && strtoupper($user->role->nama_role) == 'REKTOR')) {
+        if ($user->is_superadmin || $user->is_admin) {
             return true;
         }
 
-        if ((int) $arsiputama->user_id === (int) $user->id) {
-            return true;
-        }
-
-        $unitKerja = $user->role?->unitKerja;
-        if ($unitKerja) {
-            $roleName = strtoupper($user->role->nama_role);
-            if (str_contains($roleName, 'KEPALA') || str_contains($roleName, 'KA. BIRO') || str_contains($roleName, 'DEKAN') || str_contains($roleName, 'KAPRODI') || str_contains($roleName, 'REKTOR')) {
-                $accessibleUnitIds = $unitKerja->getAllDescendantIds();
-                $itemUnitId = $arsiputama->unit_kerja_id ?? $arsiputama->user?->role?->unit_kerja_id;
-                if ($itemUnitId && in_array($itemUnitId, $accessibleUnitIds)) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return (int) $arsiputama->user_id === (int) $user->id;
     }
 
     public function create()
