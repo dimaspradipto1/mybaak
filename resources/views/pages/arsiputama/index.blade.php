@@ -239,57 +239,107 @@
     <!-- Modal Detail Arsip Utama -->
     <div class="modal fade" id="modalDetailArsip" tabindex="-1" role="dialog" aria-labelledby="modalDetailArsipLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-            <div class="modal-content border-0 shadow-lg" style="border-radius: 14px; overflow: hidden;">
-                <div class="modal-header text-white" style="background: linear-gradient(135deg, #00A551 0%, #008240 100%);">
-                    <h5 class="modal-title font-weight-bold text-white" id="modalDetailArsipLabel">
-                        <i class="fas fa-file-alt mr-2"></i> Detail Arsip Utama
-                    </h5>
-                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 1;">
-                        <span aria-hidden="true">&times;</span>
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+                {{-- Header --}}
+                <div class="modal-header border-0 px-4 py-3 text-white align-items-center"
+                     style="background: linear-gradient(135deg, #00A551 0%, #046B26 100%);">
+                    <div class="d-flex align-items-center">
+                        <div class="d-flex align-items-center justify-content-center mr-3"
+                             style="width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,0.18);">
+                            <i class="fas fa-file-alt text-white" style="font-size: 18px;"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title font-weight-bold text-white mb-0" id="modalDetailArsipLabel" style="font-size: 1.05rem;">
+                                Detail Arsip Utama
+                            </h5>
+                            <small style="color: rgba(255,255,255,0.85); font-size: 11.5px;">Informasi lengkap dokumen arsip institusi</small>
+                        </div>
+                    </div>
+                    <button type="button" class="close text-white d-flex align-items-center justify-content-center"
+                            data-dismiss="modal" aria-label="Close"
+                            style="opacity: 0.9; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.15); margin: 0; padding: 0; text-shadow: none;">
+                        <span aria-hidden="true" style="font-size: 18px; line-height: 1;">&times;</span>
                     </button>
                 </div>
-                <div class="modal-body p-4">
-                    <table class="table table-bordered mb-3" style="font-size: 13.5px;">
-                        <tbody>
-                            <tr>
-                                <th class="bg-light text-dark" style="width: 28%;">Kategori Arsip</th>
-                                <td id="detail-kategori" class="font-weight-bold text-dark">-</td>
-                            </tr>
-                            <tr>
-                                <th class="bg-light text-dark">Tahun Arsip</th>
-                                <td id="detail-tahun">-</td>
-                            </tr>
-                            <tr>
-                                <th class="bg-light text-dark">Status</th>
-                                <td id="detail-status">-</td>
-                            </tr>
-                            <tr>
-                                <th class="bg-light text-dark">Diajukan Oleh</th>
-                                <td>
-                                    <span id="detail-pengaju" class="font-weight-bold text-dark">-</span>
-                                    <div id="detail-unit" class="small text-muted"></div>
-                                </td>
-                            </tr>
-                            <tr id="detail-tagged-row" style="display: none;">
-                                <th class="bg-light text-dark">Ditag ke Pengguna</th>
-                                <td id="detail-tagged"></td>
-                            </tr>
-                            <tr>
-                                <th class="bg-light text-dark">Tanggal Diunggah</th>
-                                <td id="detail-created">-</td>
-                            </tr>
-                            <tr>
-                                <th class="bg-light text-dark align-top">Nama / Uraian Arsip</th>
-                                <td id="detail-nama" style="white-space: pre-wrap; line-height: 1.6; color: #2c3e50;">-</td>
-                            </tr>
-                        </tbody>
-                    </table>
+
+                {{-- Body --}}
+                <div class="modal-body p-4" style="background-color: #ffffff;">
+                    {{-- Metadata Grid (2x2) --}}
+                    <div class="row mb-3">
+                        <div class="col-md-7 mb-3">
+                            <div class="p-3 h-100" style="background: #f8fafc; border: 1px solid #e9eef5; border-radius: 12px;">
+                                <div class="text-uppercase font-weight-bold text-muted mb-1" style="font-size: 10px; letter-spacing: 0.6px;">
+                                    <i class="fas fa-folder-open text-success mr-1"></i> Kategori Arsip
+                                </div>
+                                <div id="detail-kategori" class="font-weight-bold text-dark" style="font-size: 13.5px; line-height: 1.4;">-</div>
+                            </div>
+                        </div>
+                        <div class="col-md-5 mb-3">
+                            <div class="p-3 h-100 d-flex align-items-center justify-content-between" style="background: #f8fafc; border: 1px solid #e9eef5; border-radius: 12px;">
+                                <div>
+                                    <div class="text-uppercase font-weight-bold text-muted mb-1" style="font-size: 10px; letter-spacing: 0.6px;">
+                                        <i class="fas fa-calendar-alt text-success mr-1"></i> Tahun Arsip
+                                    </div>
+                                    <div id="detail-tahun" class="font-weight-bold text-dark" style="font-size: 15px;">-</div>
+                                </div>
+                                <div id="detail-status"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-7 mb-2 mb-md-0">
+                            <div class="p-3 h-100 d-flex align-items-center" style="background: #f8fafc; border: 1px solid #e9eef5; border-radius: 12px;">
+                                <div id="detail-avatar" class="d-flex align-items-center justify-content-center font-weight-bold text-white mr-3 flex-shrink-0"
+                                     style="width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #00A551, #046B26); font-size: 14px;">
+                                    U
+                                </div>
+                                <div style="min-width: 0;">
+                                    <div class="text-uppercase font-weight-bold text-muted" style="font-size: 10px; letter-spacing: 0.6px;">Diajukan Oleh</div>
+                                    <div id="detail-pengaju" class="font-weight-bold text-dark" style="font-size: 13.5px; line-height: 1.3;">-</div>
+                                    <div id="detail-unit" class="small text-muted" style="font-size: 11.5px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="p-3 h-100" style="background: #f8fafc; border: 1px solid #e9eef5; border-radius: 12px;">
+                                <div class="text-uppercase font-weight-bold text-muted mb-1" style="font-size: 10px; letter-spacing: 0.6px;">
+                                    <i class="far fa-clock text-success mr-1"></i> Tanggal Diunggah
+                                </div>
+                                <div id="detail-created" class="font-weight-bold text-dark" style="font-size: 13px;">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Pengguna yang Di-Tag --}}
+                    <div id="detail-tagged-row" class="mb-3 p-3" style="display: none; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px;">
+                        <div class="text-uppercase font-weight-bold text-success mb-2" style="font-size: 10px; letter-spacing: 0.6px;">
+                            <i class="fas fa-user-tag mr-1"></i> Ditag ke Pengguna
+                        </div>
+                        <div id="detail-tagged" class="d-flex flex-wrap" style="gap: 6px;"></div>
+                    </div>
+
+                    {{-- Nama / Uraian Arsip Lengkap --}}
+                    <div class="p-3" style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #00A551; border-radius: 12px;">
+                        <div class="text-uppercase font-weight-bold text-muted mb-2" style="font-size: 10px; letter-spacing: 0.6px;">
+                            <i class="fas fa-align-left text-success mr-1"></i> Nama / Uraian Arsip Lengkap
+                        </div>
+                        <div id="detail-nama"
+                             style="font-size: 13.5px; line-height: 1.7; color: #1e293b; white-space: normal; overflow-wrap: break-word; word-break: break-word; max-height: 220px; overflow-y: auto;">
+                            -
+                        </div>
+                    </div>
                 </div>
-                <div class="modal-footer bg-light border-top-0">
-                    <a href="#" id="detail-file-btn" target="_blank" class="btn btn-success btn-sm px-4 rounded-pill font-weight-bold" style="background-color: #046B26; border-color: #046B26; display: none;">
-                        <i class="fa-solid fa-eye mr-1"></i> Lihat Dokumen
-                    </a>
-                    <button type="button" class="btn btn-secondary btn-sm px-4 rounded-pill" data-dismiss="modal">Tutup</button>
+
+                {{-- Footer --}}
+                <div class="modal-footer border-top px-4 py-3 d-flex justify-content-between align-items-center" style="background-color: #f8fafc;">
+                    <span class="small text-muted"><i class="fas fa-shield-alt text-success mr-1"></i> Arsip Digital MYBAAK UIS</span>
+                    <div>
+                        <button type="button" class="btn btn-light border btn-sm px-3 mr-2 font-weight-bold" data-dismiss="modal" style="border-radius: 8px; color: #475569;">
+                            Tutup
+                        </button>
+                        <a href="#" id="detail-file-btn" target="_blank" class="btn btn-success btn-sm px-4 font-weight-bold shadow-sm"
+                           style="background: linear-gradient(135deg, #00A551 0%, #046B26 100%); border: none; border-radius: 8px; display: none;">
+                            <i class="fa-solid fa-eye mr-1"></i> Lihat Dokumen
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -608,22 +658,32 @@
             // 6. Handle Modal Detail Arsip
             $(document).on('click', '.btn-detail-arsip', function() {
                 var btn = $(this);
+                var pengaju = btn.data('pengaju') || '-';
                 $('#detail-kategori').text(btn.data('kategori') || '-');
                 $('#detail-tahun').text(btn.data('tahun') || '-');
                 var status = btn.data('status') || '-';
                 if (status === 'AKTIF') {
-                    $('#detail-status').html('<span class="badge badge-primary badge-pill px-3 py-1">AKTIF</span>');
+                    $('#detail-status').html('<span class="badge badge-pill px-3 py-2 text-white" style="background: #00A551; font-size: 11px;"><i class="fas fa-check-circle mr-1"></i>AKTIF</span>');
                 } else {
-                    $('#detail-status').html('<span class="badge badge-secondary badge-pill px-3 py-1">INAKTIF</span>');
+                    $('#detail-status').html('<span class="badge badge-secondary badge-pill px-3 py-2" style="font-size: 11px;"><i class="fas fa-minus-circle mr-1"></i>INAKTIF</span>');
                 }
-                $('#detail-pengaju').text(btn.data('pengaju') || '-');
+                $('#detail-pengaju').text(pengaju);
+                var initials = pengaju.trim().split(/\s+/).slice(0, 2).map(function(w) { return w.charAt(0).toUpperCase(); }).join('') || 'U';
+                $('#detail-avatar').text(initials);
                 $('#detail-unit').text(btn.data('unit') && btn.data('unit') !== '-' ? btn.data('unit') : '');
                 $('#detail-created').text(btn.data('created') || '-');
                 $('#detail-nama').text(btn.data('nama') || '-');
 
                 var tagged = btn.data('tagged');
                 if (tagged) {
-                    $('#detail-tagged').text(tagged);
+                    var chipsHtml = '';
+                    String(tagged).split(',').forEach(function(name) {
+                        var trimmed = name.trim();
+                        if (trimmed) {
+                            chipsHtml += '<span class="badge badge-pill bg-white border text-success px-3 py-1 font-weight-bold" style="font-size: 11.5px; border-color: #86efac !important;"><i class="fas fa-user mr-1"></i>' + $('<div>').text(trimmed).html() + '</span>';
+                        }
+                    });
+                    $('#detail-tagged').html(chipsHtml);
                     $('#detail-tagged-row').show();
                 } else {
                     $('#detail-tagged-row').hide();
