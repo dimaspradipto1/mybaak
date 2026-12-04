@@ -170,12 +170,10 @@ body { font-family: 'Poppins', sans-serif !important; }
     .navbar-logo .mobile-menu { display: none !important; }
     .pcoded-navbar { display: none !important; }
 
-    /* ── Align navbar content to 1480px ──
-       Apply padding so logo (left) & user icons (right) sit within 1480px bounds.
-       max() keeps at least 24px on narrow desktops. */
+    /* ── Full-width fluid desktop layout with compact 20px side margins ── */
     .pcoded-header {
-        padding-left: max(24px, calc((100% - 1480px) / 2)) !important;
-        padding-right: max(24px, calc((100% - 1480px) / 2)) !important;
+        padding-left: 20px !important;
+        padding-right: 20px !important;
     }
     /* Reset container-fluid padding so it doesn't double-pad */
     .pcoded-header .navbar-container {
@@ -203,12 +201,11 @@ body { font-family: 'Poppins', sans-serif !important; }
         padding: 0 !important;
     }
 
-    /* Content area: max-width constrained, transparent background
-       Individual cards from each view sit directly on gray background */
+    /* Content area: full-width fluid with compact 20px side margins */
     .page-wrapper {
-        max-width: 1480px !important;
-        width: calc(100% - 48px) !important;
-        margin: 20px auto !important;
+        max-width: none !important;
+        width: calc(100% - 40px) !important;
+        margin: 16px auto !important;
         background: transparent !important;
         border-radius: 0 !important;
         box-shadow: none !important;
@@ -216,7 +213,7 @@ body { font-family: 'Poppins', sans-serif !important; }
         padding: 0 !important;
     }
     .page-body {
-        padding: 12px 0 !important;
+        padding: 10px 0 !important;
     }
 
     /* ── Page-header (hero + breadcrumb): full width, FIXED tepat di bawah topnav ── */
@@ -233,16 +230,14 @@ body { font-family: 'Poppins', sans-serif !important; }
         margin: 0 !important;
         border-radius: 0 !important;
         overflow: hidden !important;
-        padding-left: max(24px, calc((100% - 1480px) / 2)) !important;
-        padding-right: max(24px, calc((100% - 1480px) / 2)) !important;
+        padding-left: 20px !important;
+        padding-right: 20px !important;
     }
 
-    /* ── Align topnav menu items to 1480px ──
-       Same padding formula as .pcoded-header so menu items
-       align perfectly with the logo above and content box below. */
+    /* ── Align topnav menu items with 20px side margins ── */
     #uis-topnav {
-        padding-left: max(24px, calc((100% - 1480px) / 2)) !important;
-        padding-right: max(24px, calc((100% - 1480px) / 2)) !important;
+        padding-left: 20px !important;
+        padding-right: 20px !important;
     }
 
     /* ── On desktop: hide duplicate user profile from green header ──
