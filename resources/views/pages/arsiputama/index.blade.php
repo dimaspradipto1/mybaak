@@ -236,6 +236,65 @@
         </div>
     </div>
 
+    <!-- Modal Detail Arsip Utama -->
+    <div class="modal fade" id="modalDetailArsip" tabindex="-1" role="dialog" aria-labelledby="modalDetailArsipLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 14px; overflow: hidden;">
+                <div class="modal-header text-white" style="background: linear-gradient(135deg, #00A551 0%, #008240 100%);">
+                    <h5 class="modal-title font-weight-bold text-white" id="modalDetailArsipLabel">
+                        <i class="fas fa-file-alt mr-2"></i> Detail Arsip Utama
+                    </h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 1;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-4">
+                    <table class="table table-bordered mb-3" style="font-size: 13.5px;">
+                        <tbody>
+                            <tr>
+                                <th class="bg-light text-dark" style="width: 28%;">Kategori Arsip</th>
+                                <td id="detail-kategori" class="font-weight-bold text-dark">-</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light text-dark">Tahun Arsip</th>
+                                <td id="detail-tahun">-</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light text-dark">Status</th>
+                                <td id="detail-status">-</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light text-dark">Diajukan Oleh</th>
+                                <td>
+                                    <span id="detail-pengaju" class="font-weight-bold text-dark">-</span>
+                                    <div id="detail-unit" class="small text-muted"></div>
+                                </td>
+                            </tr>
+                            <tr id="detail-tagged-row" style="display: none;">
+                                <th class="bg-light text-dark">Ditag ke Pengguna</th>
+                                <td id="detail-tagged"></td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light text-dark">Tanggal Diunggah</th>
+                                <td id="detail-created">-</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light text-dark align-top">Nama / Uraian Arsip</th>
+                                <td id="detail-nama" style="white-space: pre-wrap; line-height: 1.6; color: #2c3e50;">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer bg-light border-top-0">
+                    <a href="#" id="detail-file-btn" target="_blank" class="btn btn-success btn-sm px-4 rounded-pill font-weight-bold" style="background-color: #046B26; border-color: #046B26; display: none;">
+                        <i class="fa-solid fa-eye mr-1"></i> Lihat Dokumen
+                    </a>
+                    <button type="button" class="btn btn-secondary btn-sm px-4 rounded-pill" data-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <style>
         /* Compact layout adjustments */
         .card {
@@ -546,7 +605,41 @@
                 data.kategori = $('#filterKategori').val();
             });
 
-            // 6. Handle Toggle Status Manual (AJAX)
+            // 6. Handle Modal Detail Arsip
+            $(document).on('click', '.btn-detail-arsip', function() {
+                var btn = $(this);
+                $('#detail-kategori').text(btn.data('kategori') || '-');
+                $('#detail-tahun').text(btn.data('tahun') || '-');
+                var status = btn.data('status') || '-';
+                if (status === 'AKTIF') {
+                    $('#detail-status').html('<span class="badge badge-primary badge-pill px-3 py-1">AKTIF</span>');
+                } else {
+                    $('#detail-status').html('<span class="badge badge-secondary badge-pill px-3 py-1">INAKTIF</span>');
+                }
+                $('#detail-pengaju').text(btn.data('pengaju') || '-');
+                $('#detail-unit').text(btn.data('unit') && btn.data('unit') !== '-' ? btn.data('unit') : '');
+                $('#detail-created').text(btn.data('created') || '-');
+                $('#detail-nama').text(btn.data('nama') || '-');
+
+                var tagged = btn.data('tagged');
+                if (tagged) {
+                    $('#detail-tagged').text(tagged);
+                    $('#detail-tagged-row').show();
+                } else {
+                    $('#detail-tagged-row').hide();
+                }
+
+                var fileUrl = btn.data('file');
+                if (fileUrl) {
+                    $('#detail-file-btn').attr('href', fileUrl).show();
+                } else {
+                    $('#detail-file-btn').hide();
+                }
+
+                $('#modalDetailArsip').modal('show');
+            });
+
+            // 7. Handle Toggle Status Manual (AJAX)
             $(document).on('click', '.btn-toggle-status', function() {
                 var btn = $(this);
                 var id = btn.data('id');

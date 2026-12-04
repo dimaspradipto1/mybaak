@@ -92,11 +92,37 @@ class ArsipUtamaDataTable extends DataTable
                 $hasEdit = $canModify && Gate::check('arsip_utama_edit');
                 $hasDelete = $canModify && Gate::check('arsip_utama_delete');
 
-                if (!$hasEdit && !$hasDelete) {
-                    return '<span class="badge badge-light border text-muted px-2 py-1" style="font-size: 10px;" title="Hanya Lihat (Read-Only)"><i class="fas fa-eye mr-1"></i>Read-Only</span>';
-                }
+                $decodedNama = html_entity_decode(strip_tags((string) $item->nama_arsip), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $cleanNama = trim(preg_replace('/[\x{00A0}\s]+/u', ' ', $decodedNama));
+                $kategori = $item->kategoriArsip ? $item->kategoriArsip->kategori_arsip : '-';
+                $pengaju = $item->user ? $item->user->name : '-';
+                $unit = $item->unitKerja?->nama_unit ?? $item->user?->role?->unitKerja?->nama_unit ?? '-';
+                $statusLabel = $item->is_active ? 'AKTIF' : 'INAKTIF';
+                $taggedNames = $item->relationLoaded('documentTags')
+                    ? $item->documentTags->map(fn ($t) => $t->user?->name)->filter()->implode(', ')
+                    : '';
+                $createdAt = $item->created_at ? $item->created_at->format('d M Y, H:i') : '-';
 
                 $btn = '<div class="d-flex justify-content-center align-items-center">';
+
+                // Tombol Detail (selalu tampil untuk semua pengguna)
+                $btn .= '
+                    <button type="button"
+                        class="btn btn-info btn-sm shadow-sm border-0 rounded mx-1 d-flex align-items-center justify-content-center btn-detail-arsip"
+                        style="width: 32px; height: 32px;"
+                        title="Lihat Detail"
+                        data-nama="' . htmlspecialchars($cleanNama, ENT_QUOTES) . '"
+                        data-kategori="' . htmlspecialchars($kategori, ENT_QUOTES) . '"
+                        data-tahun="' . htmlspecialchars((string) $item->tahun_arsip, ENT_QUOTES) . '"
+                        data-status="' . $statusLabel . '"
+                        data-pengaju="' . htmlspecialchars($pengaju, ENT_QUOTES) . '"
+                        data-unit="' . htmlspecialchars($unit, ENT_QUOTES) . '"
+                        data-tagged="' . htmlspecialchars($taggedNames, ENT_QUOTES) . '"
+                        data-file="' . htmlspecialchars((string) ($item->file_arsip ?? ''), ENT_QUOTES) . '"
+                        data-created="' . htmlspecialchars($createdAt, ENT_QUOTES) . '">
+                        <i class="fas fa-info-circle text-white" style="font-size: 13px;"></i>
+                    </button>
+                ';
 
                 if ($hasEdit) {
                     $btn .= '
@@ -122,11 +148,10 @@ class ArsipUtamaDataTable extends DataTable
                 return $btn;
             })
             ->editColumn('nama_arsip', function ($item) {
-                $plain = strip_tags($item->nama_arsip);
+                $decoded = html_entity_decode(strip_tags((string) $item->nama_arsip), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $plain = trim(preg_replace('/[\x{00A0}\s]+/u', ' ', $decoded));
                 $preview = mb_strimwidth($plain, 0, 120, '...');
-                $html = htmlspecialchars($item->nama_arsip, ENT_QUOTES);
-                return '<span title="' . $html . '" data-toggle="tooltip" data-placement="top"'
-                    . ' data-html="true" style="cursor:default;">' . e($preview) . '</span>';
+                return '<span title="' . e($plain) . '" style="cursor:default;">' . e($preview) . '</span>';
             })
             ->setRowId('id')
             ->rawColumns(['action', 'file_arsip', 'status', 'nama_arsip', 'user_id']);
