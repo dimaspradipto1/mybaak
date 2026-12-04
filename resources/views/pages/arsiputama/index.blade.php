@@ -5,7 +5,7 @@
 @section('content')
     <div class="row">
         <!-- Sidebar Filter -->
-        <div class="col-xl-3 col-lg-4" id="filterSidebarCol">
+        <div class="col-xl-4 col-lg-4" id="filterSidebarCol">
             <!-- Header Utama Filter -->
             <div class="d-flex justify-content-between align-items-center bg-white p-3 mb-3 shadow-sm rounded"
                 style="border-left: 5px solid #ff9800;">
@@ -131,7 +131,7 @@
         </div> <!-- End Sidebar Col -->
 
         <!-- Data Table Area -->
-        <div class="col-xl-9 col-lg-8" id="tableAreaCol">
+        <div class="col-xl-8 col-lg-8" id="tableAreaCol">
             <div class="card border-0 shadow-sm mb-4"
                 style="border-radius: 15px; overflow: hidden; border-top: 5px solid #046B26 !important;">
                 <!-- Main Header -->
@@ -277,7 +277,9 @@
             display: flex !important;
             align-items: flex-start !important;
             white-space: normal !important;
-            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
             font-size: 0.72rem !important;
             line-height: 1.35 !important;
             padding: 2px 3px !important;
@@ -294,7 +296,10 @@
             margin-top: 5px !important;
         }
         .tree-node .tree-label {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
             white-space: normal !important;
+            overflow-wrap: break-word !important;
             word-break: break-word !important;
             overflow: visible !important;
             text-overflow: unset !important;
@@ -325,7 +330,9 @@
 
         /* Tree View Styling */
         ul.tree {
-            width: 100%;
+            width: auto;
+            max-width: 100%;
+            box-sizing: border-box;
         }
 
         ul.tree,
@@ -333,10 +340,12 @@
             list-style: none;
             margin: 0;
             padding: 0;
+            box-sizing: border-box;
         }
 
         ul.tree ul {
-            margin-left: 11px;
+            padding-left: 12px;
+            margin-left: 0;
             position: relative;
         }
 
@@ -347,7 +356,7 @@
             position: absolute;
             top: 0;
             bottom: 0;
-            left: -7px;
+            left: 4px;
             border-left: 1px dotted #28a745;
         }
 
@@ -356,6 +365,7 @@
             padding: 2px 0;
             line-height: 1.35;
             position: relative;
+            box-sizing: border-box;
         }
 
         ul.tree ul li:before {
@@ -366,7 +376,7 @@
             border-top: 1px dotted #28a745;
             position: absolute;
             top: 10px;
-            left: -7px;
+            left: -8px;
         }
 
         /* Premium Table Styles Compact */
@@ -471,7 +481,7 @@
             // Toggle Hide / Show Sidebar Filter
             $('#btnToggleFilter').on('click', function() {
                 $('#filterSidebarCol').hide();
-                $('#tableAreaCol').removeClass('col-xl-9 col-lg-8').addClass('col-12');
+                $('#tableAreaCol').removeClass('col-xl-8 col-lg-8').addClass('col-12');
                 $('#btnShowFilter').fadeIn(150);
                 if (window.LaravelDataTables && window.LaravelDataTables[tableId]) {
                     window.LaravelDataTables[tableId].columns.adjust();
@@ -480,7 +490,7 @@
 
             $('#btnShowFilter').on('click', function() {
                 $(this).hide();
-                $('#tableAreaCol').removeClass('col-12').addClass('col-xl-9 col-lg-8');
+                $('#tableAreaCol').removeClass('col-12').addClass('col-xl-8 col-lg-8');
                 $('#filterSidebarCol').fadeIn(150);
                 if (window.LaravelDataTables && window.LaravelDataTables[tableId]) {
                     window.LaravelDataTables[tableId].columns.adjust();
