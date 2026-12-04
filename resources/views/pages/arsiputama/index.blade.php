@@ -5,7 +5,7 @@
 @section('content')
     <div class="row">
         <!-- Sidebar Filter -->
-        <div class="col-xl-2 col-lg-3">
+        <div class="col-xl-2 col-lg-3" id="filterSidebarCol">
             <!-- Header Utama Filter -->
             <div class="d-flex justify-content-between align-items-center bg-white p-3 mb-3 shadow-sm rounded"
                 style="border-left: 5px solid #ff9800;">
@@ -13,7 +13,8 @@
                     <i class="fas fa-filter mr-2 text-warning" style="font-size: 1.2rem;"></i>
                     <h6 class="m-0 font-weight-bold text-dark text-uppercase" style="letter-spacing: 0.5px;">Filter</h6>
                 </div>
-                <button class="btn p-0 d-flex align-items-center justify-content-center shadow-sm"
+                <button type="button" id="btnToggleFilter" title="Sembunyikan Filter"
+                    class="btn p-0 d-flex align-items-center justify-content-center shadow-sm"
                     style="width: 32px; height: 32px; background-color: #ff9800; border-radius: 6px; border: none;">
                     <i class="fas fa-angle-double-left text-white" style="font-size: 12px;"></i>
                 </button>
@@ -128,7 +129,7 @@
         </div> <!-- End Sidebar Col -->
 
         <!-- Data Table Area -->
-        <div class="col-xl-10 col-lg-9">
+        <div class="col-xl-10 col-lg-9" id="tableAreaCol">
             <div class="card border-0 shadow-sm mb-4"
                 style="border-radius: 15px; overflow: hidden; border-top: 5px solid #046B26 !important;">
                 <!-- Main Header -->
@@ -186,6 +187,11 @@
                     <!-- Data Management Toolbar -->
                     <div class="px-4 py-2 border-bottom d-flex flex-wrap align-items-center justify-content-between bg-white" style="gap: 8px;">
                         <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                            <button type="button" id="btnShowFilter" class="btn btn-sm font-weight-bold text-white shadow-sm px-3 py-1"
+                                style="display: none; background-color: #ff9800; border: none; border-radius: 20px; font-size: 11px;"
+                                title="Tampilkan Panel Filter">
+                                <i class="fas fa-filter mr-1"></i> Filter <i class="fas fa-angle-double-right ml-1"></i>
+                            </button>
                             <div class="btn-group btn-group-sm shadow-sm" role="group" aria-label="Filter Kepemilikan" style="border-radius: 20px; overflow: hidden; border: 1px solid #e3e6f0;">
                                 <button type="button" class="btn btn-scope-filter active px-3 py-1 font-weight-bold" data-scope="all" style="font-size: 11px;">
                                     <i class="fas fa-layer-group mr-1"></i> Semua
@@ -466,6 +472,25 @@
                 placeholder: "Cari...",
                 allowClear: true,
                 width: '100%'
+            });
+
+            // Toggle Hide / Show Sidebar Filter
+            $('#btnToggleFilter').on('click', function() {
+                $('#filterSidebarCol').hide();
+                $('#tableAreaCol').removeClass('col-xl-10 col-lg-9').addClass('col-12');
+                $('#btnShowFilter').fadeIn(150);
+                if (window.LaravelDataTables && window.LaravelDataTables[tableId]) {
+                    window.LaravelDataTables[tableId].columns.adjust();
+                }
+            });
+
+            $('#btnShowFilter').on('click', function() {
+                $(this).hide();
+                $('#tableAreaCol').removeClass('col-12').addClass('col-xl-10 col-lg-9');
+                $('#filterSidebarCol').fadeIn(150);
+                if (window.LaravelDataTables && window.LaravelDataTables[tableId]) {
+                    window.LaravelDataTables[tableId].columns.adjust();
+                }
             });
 
             // 1. Filter: Klik pada Pohon Organisasi (Dinamis)
