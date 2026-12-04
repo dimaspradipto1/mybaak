@@ -58,6 +58,130 @@ body { font-family: 'Poppins', sans-serif !important; }
     line-height: normal !important;
 }
 
+/* ========================
+   CLEAN NOTIFICATION DROPDOWN (Desktop & Mobile)
+   ======================== */
+.pcoded-header .show-notification.uis-notif-dropdown {
+    width: 340px !important;
+    max-height: 75vh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 0 !important;
+    border-radius: 12px !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16) !important;
+    background: #ffffff !important;
+    top: 100% !important;
+    right: 0 !important;
+    left: auto !important;
+}
+.pcoded-header .show-notification.uis-notif-dropdown:before,
+.pcoded-header .show-notification.uis-notif-dropdown:after {
+    display: none !important;
+}
+.pcoded-header .show-notification.uis-notif-dropdown li {
+    padding: 0 !important;
+    margin: 0 !important;
+    line-height: 1.4 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+.pcoded-header .show-notification.uis-notif-dropdown li.uis-notif-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 12px 16px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    background: #f8fafc !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 5 !important;
+}
+.pcoded-header .show-notification.uis-notif-dropdown li.uis-notif-section {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 7px 16px !important;
+    background: #f1f5f9 !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #475569 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.4px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+.pcoded-header .show-notification.uis-notif-dropdown li.uis-notif-section a {
+    font-size: 11px !important;
+    padding: 0 !important;
+    text-transform: none !important;
+}
+.pcoded-header .show-notification.uis-notif-dropdown li.uis-notif-item {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    padding: 12px 16px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    transition: background 0.15s ease !important;
+}
+.pcoded-header .show-notification.uis-notif-dropdown li.uis-notif-item:hover {
+    background: #f8fafc !important;
+}
+.uis-notif-icon {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    border-radius: 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 14px !important;
+    margin-top: 2px !important;
+}
+.bg-soft-green {
+    background: #dcfce7 !important;
+}
+.uis-notif-content {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+}
+.uis-notif-title {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #1e293b !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    margin-bottom: 2px !important;
+}
+.uis-notif-desc {
+    font-size: 12px !important;
+    color: #64748b !important;
+    line-height: 1.4 !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+}
+.uis-notif-link {
+    display: inline-block !important;
+    margin-top: 5px !important;
+    padding: 0 !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+}
+
+@media (max-width: 991px) {
+    .pcoded-header .show-notification.uis-notif-dropdown {
+        position: fixed !important;
+        top: 110px !important;
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        max-width: none !important;
+        max-height: calc(100vh - 130px) !important;
+        z-index: 1150 !important;
+    }
+}
+
 .main-menu-header {
     background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url("/assets/images/gedunguis.JPG") !important;
     background-size: cover !important;

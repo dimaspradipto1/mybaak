@@ -25,6 +25,126 @@
                 </li>
             </ul>
             <ul class="nav-right">
+                <li class="header-notification">
+                    <a href="javascript:void(0)" class="waves-effect waves-light" title="Notifikasi" style="display: inline-flex; align-items: center; justify-content: center; padding: 0 10px;">
+                        <div style="position: relative; display: inline-flex; align-items: center; justify-content: center;">
+                            <i class="fa-solid fa-bell" style="font-size: 16px; color: #ffffff;"></i>
+                            @if ($totalPending > 0)
+                                <span class="badge badge-danger" style="
+                                    position: absolute;
+                                    top: -7px;
+                                    right: -10px;
+                                    font-size: 9px;
+                                    min-width: 17px;
+                                    height: 17px;
+                                    line-height: 17px;
+                                    padding: 0 4px;
+                                    border-radius: 999px;
+                                    text-align: center;
+                                    font-weight: 700;
+                                    pointer-events: none;
+                                    background-color: #ef4444 !important;
+                                    color: #ffffff !important;
+                                    box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+                                ">{{ $totalPending > 99 ? '99+' : $totalPending }}</span>
+                            @endif
+                        </div>
+                    </a>
+                    <ul class="show-notification uis-notif-dropdown" style="z-index: 1080;">
+                        <li class="uis-notif-header">
+                            <span class="font-weight-bold text-dark" style="font-size: 13.5px;">
+                                <i class="fa-solid fa-bell text-success mr-1"></i> Notifikasi
+                            </span>
+                            @if ($totalPending > 0)
+                                <span class="badge badge-danger badge-pill px-2 py-1" style="font-size: 10px;">{{ $totalPending }} Baru</span>
+                            @endif
+                        </li>
+
+                        {{-- Notifikasi Dokumen Ditag ke Saya --}}
+                        @if (Auth::check() && isset($unreadTaggedDocsCount) && $unreadTaggedDocsCount > 0)
+                            <li class="uis-notif-section">
+                                <span><i class="fa-solid fa-user-tag text-success mr-1"></i> Dokumen Ditag ({{ $unreadTaggedDocsCount }})</span>
+                                <a href="{{ route('arsiputama.index') }}" class="text-success font-weight-bold">Lihat Arsip</a>
+                            </li>
+                            @foreach ($recentTaggedDocs as $tagNotif)
+                                @php
+                                    $docTitleNotif = html_entity_decode(strip_tags((string) ($tagNotif->taggable->nama_arsip ?? $tagNotif->taggable->nama_dokumen ?? 'Dokumen')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                                    $docTitleNotif = trim(preg_replace('/[\x{00A0}\s]+/u', ' ', $docTitleNotif));
+                                @endphp
+                                <li class="uis-notif-item">
+                                    <div class="uis-notif-icon bg-soft-green text-success">
+                                        <i class="fa-solid fa-file-lines"></i>
+                                    </div>
+                                    <div class="uis-notif-content">
+                                        <div class="uis-notif-title">{{ \Illuminate\Support\Str::limit($docTitleNotif, 55) }}</div>
+                                        <div class="uis-notif-desc">
+                                            Ditag oleh <strong>{{ $tagNotif->tagger?->name ?? 'Pengguna' }}</strong> &bull; {{ $tagNotif->created_at?->diffForHumans() }}
+                                        </div>
+                                        <a href="{{ route('arsiputama.tags.open', $tagNotif->id) }}" target="_blank" class="uis-notif-link text-success">
+                                            Buka Dokumen <i class="fa-solid fa-arrow-up-right-from-square ml-1" style="font-size: 10px;"></i>
+                                        </a>
+                                    </div>
+                                </li>
+                            @endforeach
+                        @endif
+
+                        {{-- Notifikasi Surat Aktif --}}
+                        @if ($pendingSuratAktifCount > 0)
+                            <li class="uis-notif-item">
+                                <div class="uis-notif-icon" style="background: #fef3c7; color: #d97706;">
+                                    <i class="fa-solid fa-file-signature"></i>
+                                </div>
+                                <div class="uis-notif-content">
+                                    <div class="uis-notif-title">Surat Keterangan Aktif</div>
+                                    <div class="uis-notif-desc">Ada <strong>{{ $pendingSuratAktifCount }}</strong> pengajuan surat aktif pending.</div>
+                                    @if (Auth::check() && (Auth::user()->is_admin || Auth::user()->is_superadmin || Auth::user()->is_staffbaak))
+                                        <a href="{{ route('suratAktif.index') }}" class="uis-notif-link text-primary">Lihat Detail &rarr;</a>
+                                    @endif
+                                </div>
+                            </li>
+                        @endif
+
+                        {{-- Notifikasi Surat Akademik --}}
+                        @if ($pendingSuratAkademikCount > 0)
+                            <li class="uis-notif-item">
+                                <div class="uis-notif-icon" style="background: #dbeafe; color: #2563eb;">
+                                    <i class="fa-solid fa-graduation-cap"></i>
+                                </div>
+                                <div class="uis-notif-content">
+                                    <div class="uis-notif-title">Surat Layanan Akademik</div>
+                                    <div class="uis-notif-desc">Ada <strong>{{ $pendingSuratAkademikCount }}</strong> pengajuan surat akademik pending.</div>
+                                    @if (Auth::check() && (Auth::user()->is_admin || Auth::user()->is_superadmin || Auth::user()->is_staffbaak))
+                                        <a href="{{ route('suratAkademik.index') }}" class="uis-notif-link text-primary">Lihat Detail &rarr;</a>
+                                    @endif
+                                </div>
+                            </li>
+                        @endif
+
+                        {{-- Data Arsip Terbaru --}}
+                        @if (Auth::check() && (Auth::user()->is_admin || Auth::user()->is_superadmin || Auth::user()->is_tata_usaha || Auth::user()->is_operator || Auth::user()->is_staffbaak))
+                            <li class="uis-notif-section">
+                                <span><i class="fa-solid fa-clock-rotate-left text-muted mr-1"></i> Arsip Terbaru</span>
+                            </li>
+                            @forelse($recentArsip as $arsip)
+                                <li class="uis-notif-item">
+                                    <div class="uis-notif-icon" style="background: #f1f5f9; color: #475569;">
+                                        <i class="fa-solid fa-folder"></i>
+                                    </div>
+                                    <div class="uis-notif-content">
+                                        <div class="uis-notif-title">
+                                            {{ str_replace(['SkKepanitiaan', 'LpjKepanitiaan'], ['SK Kepanitiaan', 'LPJ Kepanitiaan'], $arsip->jenis_arsip) }}
+                                        </div>
+                                        <div class="uis-notif-desc">Ditambahkan pada {{ $arsip->created_at->format('d M Y') }}</div>
+                                    </div>
+                                </li>
+                            @empty
+                                <li class="text-center py-3">
+                                    <small class="text-muted">Tidak ada arsip terbaru</small>
+                                </li>
+                            @endforelse
+                        @endif
+                    </ul>
+                </li>
                 <li class="d-inline-flex align-items-center">
                     <a href="{{ route('semantic.index') }}" class="waves-effect waves-light" title="Pencarian Arsip UIS" style="padding: 0 10px;">
                         <i class="fa-solid fa-house" style="font-size: 16px; color: #ffffff;"></i>
@@ -34,125 +154,6 @@
                     <a href="{{ route('userGuide.index') }}" class="waves-effect waves-light" title="Panduan Pengguna" style="padding: 0 10px;">
                         <i class="fa-solid fa-circle-question" style="font-size: 16px; color: #ffffff;"></i>
                     </a>
-                </li>
-                <li class="header-notification">
-                    <a href="javascript:void(0)" class="waves-effect waves-light" style="display: inline-flex; align-items: center; justify-content: center;">
-                        <div style="position: relative; display: inline-block; padding: 4px 8px 0 0;">
-                            <i class="ti-bell" style="font-size: 20px; line-height: 20px;"></i>
-                            @if ($totalPending > 0)
-                                <span class="badge badge-danger" style="
-                                    position: absolute;
-                                    top: 6px;
-                                    right: 2px;
-                                    font-size: 9px;
-                                    min-width: 16px;
-                                    height: 16px;
-                                    line-height: 16px;
-                                    padding: 0 4px;
-                                    border-radius: 50%;
-                                    text-align: center;
-                                    font-weight: bold;
-                                    pointer-events: none;
-                                    background-color: #ff5252 !important;
-                                    color: white !important;
-                                ">{{ $totalPending }}</span>
-                            @endif
-                        </div>
-                    </a>
-                    <ul class="show-notification" style="top: 100%; z-index: 1050;">
-                        <li>
-                            <h6>Notifikasi</h6>
-                            @if ($totalPending > 0)
-                                <label class="label label-danger">New</label>
-                            @endif
-                        </li>
-
-                        {{-- Notifikasi Dokumen Ditag ke Saya --}}
-                        @if (Auth::check() && isset($unreadTaggedDocsCount) && $unreadTaggedDocsCount > 0)
-                            <li class="waves-effect waves-light">
-                                <h6 class="p-2 bg-light small font-weight-bold d-flex justify-content-between align-items-center mb-0">
-                                    <span><i class="fa-solid fa-user-tag text-success mr-1"></i> Dokumen Ditag ke Anda ({{ $unreadTaggedDocsCount }})</span>
-                                    <a href="{{ route('arsiputama.index') }}" class="text-primary small">Lihat Arsip</a>
-                                </h6>
-                            </li>
-                            @foreach ($recentTaggedDocs as $tagNotif)
-                                @php
-                                    $docTitleNotif = strip_tags((string) ($tagNotif->taggable->nama_arsip ?? $tagNotif->taggable->nama_dokumen ?? 'Dokumen'));
-                                @endphp
-                                <li class="waves-effect waves-light">
-                                    <div class="media">
-                                        <div class="media-body">
-                                            <h5 class="notification-user">{{ \Illuminate\Support\Str::limit($docTitleNotif, 45) }}</h5>
-                                            <p class="notification-msg">
-                                                Ditag oleh <strong>{{ $tagNotif->tagger?->name ?? 'Pengguna' }}</strong> &bull; {{ $tagNotif->created_at?->diffForHumans() }}
-                                            </p>
-                                            <a href="{{ route('arsiputama.tags.open', $tagNotif->id) }}" target="_blank" class="text-success small font-weight-bold">
-                                                Buka Dokumen <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </li>
-                            @endforeach
-                        @endif
-
-                        {{-- Notifikasi Surat Aktif --}}
-                        @if ($pendingSuratAktifCount > 0)
-                            <li class="waves-effect waves-light">
-                                <div class="media">
-                                    <div class="media-body">
-                                        <h5 class="notification-user">Surat Aktif</h5>
-                                        <p class="notification-msg">Ada {{ $pendingSuratAktifCount }} pengajuan surat
-                                            aktif pending.</p>
-                                        @if (Auth::check() && (Auth::user()->is_admin || Auth::user()->is_superadmin || Auth::user()->is_staffbaak))
-                                            <a href="{{ route('suratAktif.index') }}" class="text-primary small">Lihat
-                                                Detail</a>
-                                        @endif
-                                    </div>
-                                </div>
-                            </li>
-                        @endif
-
-                        {{-- Notifikasi Surat Akademik --}}
-                        @if ($pendingSuratAkademikCount > 0)
-                            <li class="waves-effect waves-light">
-                                <div class="media">
-                                    <div class="media-body">
-                                        <h5 class="notification-user">Surat Akademik</h5>
-                                        <p class="notification-msg">Ada {{ $pendingSuratAkademikCount }} pengajuan surat
-                                            akademik pending.</p>
-                                        @if (Auth::check() && (Auth::user()->is_admin || Auth::user()->is_superadmin || Auth::user()->is_staffbaak))
-                                            <a href="{{ route('suratAkademik.index') }}"
-                                                class="text-primary small">Lihat Detail</a>
-                                        @endif
-                                    </div>
-                                </div>
-                            </li>
-                        @endif
-
-                        {{-- Data Arsip Terbaru --}}
-                        @if (Auth::check() && (Auth::user()->is_admin || Auth::user()->is_superadmin || Auth::user()->is_tata_usaha || Auth::user()->is_operator || Auth::user()->is_staffbaak))
-                            <li class="waves-effect waves-light">
-                                <h6 class="p-2 bg-light small font-weight-bold">Arsip Terbaru</h6>
-                            </li>
-                            @forelse($recentArsip as $arsip)
-                                <li class="waves-effect waves-light">
-                                    <div class="media">
-                                        <div class="media-body">
-                                            <h5 class="notification-user">
-                                                {{ str_replace(['SkKepanitiaan', 'LpjKepanitiaan'], ['SK Kepanitiaan', 'LPJ Kepanitiaan'], $arsip->jenis_arsip) }}
-                                            </h5>
-                                            <p class="notification-msg">Data arsip baru ditambahkan pada
-                                                {{ $arsip->created_at->format('d M Y') }}</p>
-                                        </div>
-                                    </div>
-                                </li>
-                            @empty
-                                <li class="waves-effect waves-light text-center p-2">
-                                    <small class="text-muted">Tidak ada arsip terbaru</small>
-                                </li>
-                            @endforelse
-                        @endif
-                    </ul>
                 </li>
                 <li class="user-profile header-notification">
                     @auth
