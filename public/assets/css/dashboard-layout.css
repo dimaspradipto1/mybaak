@@ -312,10 +312,10 @@ body { font-family: 'Poppins', sans-serif !important; }
 @media (max-width: 991px) {
     #uis-topnav { display: none !important; }
 
-    /* Mobile & Tablet Header Layout */
+    /* Mobile & Tablet 2-Row Header (SIM Kepegawaian UIS Reference Style) */
     .pcoded-header {
-        height: 64px !important;
-        min-height: 64px !important;
+        height: auto !important;
+        min-height: 106px !important;
         padding: 0 !important;
         position: fixed !important;
         top: 0 !important;
@@ -324,117 +324,141 @@ body { font-family: 'Poppins', sans-serif !important; }
         width: 100% !important;
     }
     .pcoded-header .navbar-wrapper {
-        height: 64px !important;
-        flex-wrap: wrap !important;
+        height: auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        width: 100% !important;
     }
+
+    /* Row 1: Brand Logo + Universitas Ibnu Sina */
     .pcoded-header .navbar-logo {
         width: 100% !important;
-        height: 64px !important;
-        padding: 0 12px !important;
+        height: 58px !important;
+        padding: 0 16px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        position: relative !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+    }
+    .pcoded-header .navbar-logo .uis-brand-link {
+        justify-content: flex-start !important;
+    }
+    .pcoded-header .navbar-logo .uis-logo-badge {
+        width: 38px !important;
+        height: 38px !important;
+        border-radius: 10px !important;
+        margin-right: 10px !important;
+    }
+    .pcoded-header .navbar-logo .uis-logo-badge img {
+        width: 28px !important;
+        height: 28px !important;
+    }
+    .pcoded-header .navbar-logo .uis-brand-link span span:first-child {
+        font-size: 11px !important;
+    }
+    .pcoded-header .navbar-logo .uis-brand-link span span:last-child {
+        font-size: 15px !important;
+        white-space: nowrap !important;
+    }
+
+    /* Row 2: Always-visible Action Bar (Hamburger | Bell | Home | Help | Profile) */
+    .pcoded-header .navbar-container {
         display: flex !important;
         align-items: center !important;
         justify-content: space-between !important;
-        position: relative !important;
-        gap: 10px !important;
+        width: 100% !important;
+        height: 48px !important;
+        padding: 0 16px !important;
+        background: rgba(0, 0, 0, 0.12) !important;
+        box-shadow: none !important;
     }
-    .pcoded-header .navbar-logo .mobile-menu,
-    .pcoded-header .navbar-logo .mobile-options {
-        position: static !important;
-        transform: none !important;
-        top: auto !important;
-        left: auto !important;
-        right: auto !important;
+    .pcoded-header .navbar-container .nav-left {
+        display: flex !important;
+        align-items: center !important;
         margin: 0 !important;
-        width: 38px !important;
-        height: 38px !important;
+        padding: 0 !important;
+        float: none !important;
+    }
+    .pcoded-header .navbar-container .nav-left > li {
+        display: inline-flex !important;
+        align-items: center !important;
+        height: 48px !important;
+        line-height: normal !important;
+    }
+    .pcoded-header .navbar-container .nav-left .mobile-menu {
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
-        border-radius: 10px !important;
-        background: rgba(255, 255, 255, 0.14) !important;
-        color: #ffffff !important;
-        flex-shrink: 0 !important;
-    }
-    .pcoded-header .navbar-logo .mobile-menu i,
-    .pcoded-header .navbar-logo .mobile-options i {
-        color: #ffffff !important;
-        font-size: 18px !important;
-        line-height: 1 !important;
-    }
-    .pcoded-header .navbar-logo .mobile-search {
-        display: none !important;
-    }
-    .pcoded-header .navbar-logo .uis-brand-link {
-        flex: 1 1 auto !important;
-        min-width: 0 !important;
-        justify-content: center !important;
-        overflow: hidden !important;
-    }
-    .pcoded-header .navbar-logo .uis-logo-badge {
         width: 36px !important;
         height: 36px !important;
-        border-radius: 10px !important;
+        border-radius: 8px !important;
+        color: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
     }
-    .pcoded-header .navbar-logo .uis-logo-badge img {
-        width: 26px !important;
-        height: 26px !important;
-    }
-    .pcoded-header .navbar-logo .uis-brand-link span span:first-child {
-        font-size: 10px !important;
-    }
-    .pcoded-header .navbar-logo .uis-brand-link span span:last-child {
-        font-size: 13.5px !important;
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-    }
-
-    /* Mobile dropdown toolbar (when 3-dots clicked) */
-    .pcoded-header .navbar-container {
-        width: 100% !important;
-        background: #046B26 !important;
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16) !important;
-        padding: 4px 12px !important;
-    }
-    .pcoded-header .navbar-container .nav-left {
-        display: none !important;
+    .pcoded-header .navbar-container .nav-left .mobile-menu i {
+        color: #ffffff !important;
+        font-size: 20px !important;
+        line-height: 1 !important;
     }
     .pcoded-header .navbar-container .nav-right {
         display: flex !important;
         align-items: center !important;
         justify-content: flex-end !important;
-        width: 100% !important;
+        gap: 6px !important;
+        margin: 0 !important;
+        padding: 0 !important;
         float: none !important;
+        flex: 1 1 auto !important;
     }
     .pcoded-header .navbar-container .nav-right > li {
-        height: 52px !important;
+        height: 48px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+    }
+    .pcoded-header .navbar-container .nav-right .uis-header-user-btn {
+        padding: 4px 6px !important;
+        gap: 6px !important;
+    }
+    .pcoded-header .navbar-container .nav-right .uis-header-user-btn img {
+        width: 30px !important;
+        height: 30px !important;
     }
 
-    /* Main container & sidebar offset below 64px fixed header */
+    /* Main container & sidebar offset below 106px fixed 2-row header */
     .pcoded-main-container {
-        margin-top: 64px !important;
+        margin-top: 106px !important;
     }
     .pcoded-navbar {
-        top: 64px !important;
+        top: 106px !important;
     }
 
-    /* Clean Mobile & Tablet Page Header & Content Padding */
+    /* Clean Mobile & Tablet Page Header (SIM-style light breadcrumb bar + inline title) */
     .page-header {
         padding: 14px 14px 4px 14px !important;
     }
+    .page-header nav[aria-label="breadcrumb"] {
+        background: #f1f5f9 !important;
+        border-radius: 6px !important;
+        padding: 7px 12px !important;
+        margin-bottom: 10px !important;
+    }
     .page-header .page-header-title {
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        gap: 2px !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: baseline !important;
+        gap: 4px 8px !important;
     }
     .page-header .page-header-title h4 {
-        font-size: 1.2rem !important;
+        font-size: 1.25rem !important;
     }
     .page-header .page-header-title p {
-        font-size: 12px !important;
+        font-size: 12.5px !important;
     }
     .page-wrapper {
-        padding: 10px 14px 20px 14px !important;
+        padding: 8px 14px 20px 14px !important;
     }
     .page-body {
         padding: 4px 0 !important;

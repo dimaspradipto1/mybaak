@@ -1,22 +1,6 @@
 <nav class="navbar header-navbar pcoded-header">
     <div class="navbar-wrapper">
         <div class="navbar-logo">
-            <a class="mobile-menu waves-effect waves-light" id="mobile-collapse" href="javascript:void(0)">
-                <i class="ti-menu"></i>
-            </a>
-            <div class="mobile-search waves-effect waves-light">
-                <div class="header-search">
-                    <div class="main-search morphsearch-search">
-                        <div class="input-group">
-                            <span class="input-group-prepend search-close"><i
-                                    class="ti-close input-group-text"></i></span>
-                            <input type="text" class="form-control" placeholder="Enter Keyword">
-                            <span class="input-group-append search-btn"><i
-                                    class="ti-search input-group-text"></i></span>
-                        </div>
-                    </div>
-                </div>
-            </div>
             <a href="{{ route('dashboard') }}" class="d-inline-flex align-items-center text-decoration-none uis-brand-link">
                 <span class="uis-logo-badge d-inline-flex align-items-center justify-content-center mr-2">
                     <img class="img-fluid" src="{{ asset('assets/images/logouis.png') }}" style="width: 32px; height: 32px; object-fit: contain;"
@@ -27,24 +11,26 @@
                     <span style="font-size: 15.5px; font-weight: 700; color: #ffffff; letter-spacing: -0.2px;">Universitas Ibnu Sina</span>
                 </span>
             </a>
-            <a class="mobile-options waves-effect waves-light">
-                <i class="ti-more"></i>
-            </a>
         </div>
         <div class="navbar-container container-fluid">
             <ul class="nav-left">
-                <li>
+                <li class="d-lg-none">
+                    <a class="mobile-menu waves-effect waves-light" id="mobile-collapse" href="javascript:void(0)" title="Menu">
+                        <i class="ti-menu"></i>
+                    </a>
+                </li>
+                <li class="d-none">
                     <div class="sidebar_toggle"><a href="javascript:void(0)"><i class="ti-menu"></i></a>
                     </div>
                 </li>
             </ul>
             <ul class="nav-right">
-                <li class="d-none d-lg-inline-flex align-items-center">
+                <li class="d-inline-flex align-items-center">
                     <a href="{{ route('semantic.index') }}" class="waves-effect waves-light" title="Pencarian Arsip UIS" style="padding: 0 10px;">
                         <i class="fa-solid fa-house" style="font-size: 16px; color: #ffffff;"></i>
                     </a>
                 </li>
-                <li class="d-none d-lg-inline-flex align-items-center">
+                <li class="d-inline-flex align-items-center">
                     <a href="{{ route('userGuide.index') }}" class="waves-effect waves-light" title="Panduan Pengguna" style="padding: 0 10px;">
                         <i class="fa-solid fa-circle-question" style="font-size: 16px; color: #ffffff;"></i>
                     </a>
