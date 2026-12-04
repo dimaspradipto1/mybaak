@@ -271,25 +271,33 @@
 
         .tree li {
             padding: 1.5px 0 !important;
-            white-space: nowrap !important;
         }
 
         .tree-node {
-            display: inline-flex !important;
-            align-items: center !important;
-            white-space: nowrap !important;
-            max-width: 100% !important;
-            font-size: 0.69rem !important;
-            padding: 1px 3px !important;
+            display: flex !important;
+            align-items: flex-start !important;
+            white-space: normal !important;
+            width: 100% !important;
+            font-size: 0.72rem !important;
+            line-height: 1.35 !important;
+            padding: 2px 3px !important;
             cursor: pointer;
             user-select: none;
             -webkit-user-select: none;
             color: #009966;
         }
+        .tree-node > i {
+            margin-top: 3px !important;
+            flex-shrink: 0 !important;
+        }
+        .tree-node.leaf > i {
+            margin-top: 5px !important;
+        }
         .tree-node .tree-label {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            white-space: normal !important;
+            word-break: break-word !important;
+            overflow: visible !important;
+            text-overflow: unset !important;
         }
         .tree-node.parent {
             font-weight: 600;
@@ -348,7 +356,6 @@
             padding: 2px 0;
             line-height: 1.35;
             position: relative;
-            white-space: nowrap;
         }
 
         ul.tree ul li:before {
