@@ -105,12 +105,16 @@ class UnitKerjaSeeder extends Seeder
         $dekanFeb = UnitKerja::create(['nama_unit' => 'Dekan FEB', 'parent_id' => $feb->id]);
         UnitKerja::create(['nama_unit' => 'Wakil Dekan I (Akademik, Kemahasiswaan Dan Pusat Karir) FEB', 'parent_id' => $dekanFeb->id]);
         UnitKerja::create(['nama_unit' => 'Wakil Dekan II (Administrasi Dan SDM) FEB', 'parent_id' => $dekanFeb->id]);
-        UnitKerja::create(['nama_unit' => 'Ketua Program Studi S1 Manajemen', 'parent_id' => $dekanFeb->id]);
-        UnitKerja::create(['nama_unit' => 'Sekretaris Prodi S1 Manajemen', 'parent_id' => $dekanFeb->id]);
-        UnitKerja::create(['nama_unit' => 'Ketua Program Studi S1 Akuntansi', 'parent_id' => $dekanFeb->id]);
-        UnitKerja::create(['nama_unit' => 'Sekretaris Prodi S1 Akuntansi', 'parent_id' => $dekanFeb->id]);
-        UnitKerja::create(['nama_unit' => 'Ketua Program Studi Pascasarjana Magister Manajemen', 'parent_id' => $dekanFeb->id]);
-        UnitKerja::create(['nama_unit' => 'Sekretaris Prodi Pascasarjana Magister Manajemen', 'parent_id' => $dekanFeb->id]);
+
+        $kaprodiManajemen = UnitKerja::create(['nama_unit' => 'Ketua Program Studi S1 Manajemen', 'parent_id' => $dekanFeb->id]);
+        UnitKerja::create(['nama_unit' => 'Sekretaris Prodi S1 Manajemen', 'parent_id' => $kaprodiManajemen->id]);
+
+        $kaprodiAkuntansi = UnitKerja::create(['nama_unit' => 'Ketua Program Studi S1 Akuntansi', 'parent_id' => $dekanFeb->id]);
+        UnitKerja::create(['nama_unit' => 'Sekretaris Prodi S1 Akuntansi', 'parent_id' => $kaprodiAkuntansi->id]);
+
+        $kaprodiMM = UnitKerja::create(['nama_unit' => 'Ketua Program Studi Pascasarjana Magister Manajemen', 'parent_id' => $dekanFeb->id]);
+        UnitKerja::create(['nama_unit' => 'Sekretaris Prodi Pascasarjana Magister Manajemen', 'parent_id' => $kaprodiMM->id]);
+
         UnitKerja::create(['nama_unit' => 'UPMI FEB', 'parent_id' => $dekanFeb->id]);
         UnitKerja::create(['nama_unit' => 'UPPM FEB', 'parent_id' => $dekanFeb->id]);
         UnitKerja::create(['nama_unit' => 'Tata Usaha FEB', 'parent_id' => $dekanFeb->id]);
@@ -122,32 +126,42 @@ class UnitKerjaSeeder extends Seeder
         $dekanFst = UnitKerja::create(['nama_unit' => 'Dekan FST', 'parent_id' => $fst->id]);
         UnitKerja::create(['nama_unit' => 'Wakil Dekan I (Akademik, Kemahasiswaan Dan Pusat Karir) FST', 'parent_id' => $dekanFst->id]);
         UnitKerja::create(['nama_unit' => 'Wakil Dekan II (Administrasi Dan SDM) FST', 'parent_id' => $dekanFst->id]);
-        UnitKerja::create(['nama_unit' => 'Ketua Program Studi Teknik Industri', 'parent_id' => $dekanFst->id]);
-        UnitKerja::create(['nama_unit' => 'Sekretaris Program Studi Teknik Industri', 'parent_id' => $dekanFst->id]);
-        UnitKerja::create(['nama_unit' => 'Ketua Program Studi Teknik Informatika Dan Prodi Sistem Informasi', 'parent_id' => $dekanFst->id]);
-        UnitKerja::create(['nama_unit' => 'Sekretaris Program Studi Teknik Informatika Dan Prodi Sistem Informasi', 'parent_id' => $dekanFst->id]);
-        UnitKerja::create(['nama_unit' => 'Ketua Program Studi Teknik Logistik Dan Perkapalan', 'parent_id' => $dekanFst->id]);
-        UnitKerja::create(['nama_unit' => 'Sekretaris Program Studi Teknik Logistik Dan Perkapalan', 'parent_id' => $dekanFst->id]);
+
+        $kaprodiTI = UnitKerja::create(['nama_unit' => 'Ketua Program Studi Teknik Industri', 'parent_id' => $dekanFst->id]);
+        UnitKerja::create(['nama_unit' => 'Sekretaris Program Studi Teknik Industri', 'parent_id' => $kaprodiTI->id]);
+
+        $kaprodiTISI = UnitKerja::create(['nama_unit' => 'Ketua Program Studi Teknik Informatika Dan Prodi Sistem Informasi', 'parent_id' => $dekanFst->id]);
+        UnitKerja::create(['nama_unit' => 'Sekretaris Program Studi Teknik Informatika Dan Prodi Sistem Informasi', 'parent_id' => $kaprodiTISI->id]);
+
+        $kaprodiTLP = UnitKerja::create(['nama_unit' => 'Ketua Program Studi Teknik Logistik Dan Perkapalan', 'parent_id' => $dekanFst->id]);
+        UnitKerja::create(['nama_unit' => 'Sekretaris Program Studi Teknik Logistik Dan Perkapalan', 'parent_id' => $kaprodiTLP->id]);
+
         UnitKerja::create(['nama_unit' => 'Tata Usaha FST', 'parent_id' => $dekanFst->id]);
         UnitKerja::create(['nama_unit' => 'UPMI FST', 'parent_id' => $dekanFst->id]);
-        UnitKerja::create(['nama_unit' => 'Ka. UPPM FST', 'parent_id' => $dekanFst->id]);
-        UnitKerja::create(['nama_unit' => 'Staff UPPM FST', 'parent_id' => $dekanFst->id]);
-        UnitKerja::create(['nama_unit' => 'Ka. Laboratorium Fakultas Sains Dan Teknologi', 'parent_id' => $dekanFst->id]);
-        UnitKerja::create(['nama_unit' => 'Staff Labor Teknik Industri', 'parent_id' => $dekanFst->id]);
-        UnitKerja::create(['nama_unit' => 'Staff Labor Teknik Komputer', 'parent_id' => $dekanFst->id]);
-        UnitKerja::create(['nama_unit' => 'Staff Labor Proses Produksi', 'parent_id' => $dekanFst->id]);
-        UnitKerja::create(['nama_unit' => 'Ka. Humas Dan Publikasi FST', 'parent_id' => $dekanFst->id]);
-        UnitKerja::create(['nama_unit' => 'Staff Humas Dan Publikasi FST', 'parent_id' => $dekanFst->id]);
+
+        $kaUppmFst = UnitKerja::create(['nama_unit' => 'Ka. UPPM FST', 'parent_id' => $dekanFst->id]);
+        UnitKerja::create(['nama_unit' => 'Staff UPPM FST', 'parent_id' => $kaUppmFst->id]);
+
+        $kaLabFst = UnitKerja::create(['nama_unit' => 'Ka. Laboratorium Fakultas Sains Dan Teknologi', 'parent_id' => $dekanFst->id]);
+        UnitKerja::create(['nama_unit' => 'Staff Labor Teknik Industri', 'parent_id' => $kaLabFst->id]);
+        UnitKerja::create(['nama_unit' => 'Staff Labor Teknik Komputer', 'parent_id' => $kaLabFst->id]);
+        UnitKerja::create(['nama_unit' => 'Staff Labor Proses Produksi', 'parent_id' => $kaLabFst->id]);
+
+        $kaHumasFst = UnitKerja::create(['nama_unit' => 'Ka. Humas Dan Publikasi FST', 'parent_id' => $dekanFst->id]);
+        UnitKerja::create(['nama_unit' => 'Staff Humas Dan Publikasi FST', 'parent_id' => $kaHumasFst->id]);
 
         // 5. FAKULTAS ILMU KESEHATAN
         $fikes = UnitKerja::create(['nama_unit' => 'Fakultas Ilmu Kesehatan', 'parent_id' => $rektor->id]);
         $dekanFikes = UnitKerja::create(['nama_unit' => 'Dekan FIKES', 'parent_id' => $fikes->id]);
         UnitKerja::create(['nama_unit' => 'Wakil Dekan I (Akademik, Kemahasiswaan Dan Pusat Karir) FIKES', 'parent_id' => $dekanFikes->id]);
         UnitKerja::create(['nama_unit' => 'Wakil Dekan II (Administrasi Dan SDM) FIKES', 'parent_id' => $dekanFikes->id]);
-        UnitKerja::create(['nama_unit' => 'Ketua Program Studi K3', 'parent_id' => $dekanFikes->id]);
-        UnitKerja::create(['nama_unit' => 'Sekretaris Prodi K3', 'parent_id' => $dekanFikes->id]);
-        UnitKerja::create(['nama_unit' => 'Ketua Program Studi Kesling', 'parent_id' => $dekanFikes->id]);
-        UnitKerja::create(['nama_unit' => 'Sekretaris Prodi Kesling', 'parent_id' => $dekanFikes->id]);
+
+        $kaprodiK3 = UnitKerja::create(['nama_unit' => 'Ketua Program Studi K3', 'parent_id' => $dekanFikes->id]);
+        UnitKerja::create(['nama_unit' => 'Sekretaris Prodi K3', 'parent_id' => $kaprodiK3->id]);
+
+        $kaprodiKesling = UnitKerja::create(['nama_unit' => 'Ketua Program Studi Kesling', 'parent_id' => $dekanFikes->id]);
+        UnitKerja::create(['nama_unit' => 'Sekretaris Prodi Kesling', 'parent_id' => $kaprodiKesling->id]);
+
         UnitKerja::create(['nama_unit' => 'UPMI FIKES', 'parent_id' => $dekanFikes->id]);
         UnitKerja::create(['nama_unit' => 'GKM FIKES', 'parent_id' => $dekanFikes->id]);
         UnitKerja::create(['nama_unit' => 'UPPM FIKES', 'parent_id' => $dekanFikes->id]);

@@ -155,14 +155,33 @@ class ArsipUtamaDataTable extends DataTable
         $query = $model->newQuery()->with(['kategoriArsip', 'user.role.unitKerja', 'unitKerja', 'documentTags.user', 'documentTags.tagger']);
         $user = Auth::user();
 
-        // Hanya SUPER ADMIN dan ADMIN yang melihat seluruh data.
-        // Pengguna lain hanya melihat data miliknya sendiri + dokumen di mana ia di-tag.
+        // SUPER ADMIN dan ADMIN melihat seluruh data.
+        // Pengguna lain melihat:
+        // 1. Data miliknya sendiri
+        // 2. Data dari seluruh unit/staff di bawah hierarki unit kerjanya (jika memiliki bawahan)
+        // 3. Data di mana dirinya di-tag
         if (!($user->is_superadmin || $user->is_admin)) {
-            $query->where(function ($outer) use ($user) {
+            $unitKerja = $user->role?->unitKerja;
+            $subordinateUnitIds = [];
+
+            if ($unitKerja) {
+                $descendantIds = $unitKerja->getAllDescendantIds();
+                // Ambil ID unit bawahan (selain unitnya sendiri)
+                $subordinateUnitIds = array_values(array_diff($descendantIds, [$unitKerja->id]));
+            }
+
+            $query->where(function ($outer) use ($user, $subordinateUnitIds) {
                 $outer->where('user_id', $user->id)
                       ->orWhereHas('documentTags', function ($tagQ) use ($user) {
                           $tagQ->where('user_id', $user->id);
                       });
+
+                if (!empty($subordinateUnitIds)) {
+                    $outer->orWhereIn('unit_kerja_id', $subordinateUnitIds)
+                          ->orWhereHas('user.role', function ($q) use ($subordinateUnitIds) {
+                              $q->whereIn('unit_kerja_id', $subordinateUnitIds);
+                          });
+                }
             });
         }
 

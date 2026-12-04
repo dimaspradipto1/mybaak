@@ -37,15 +37,15 @@ class ArsipUtamaController extends Controller
 
         if (!$isHigherLevel && $user->role?->unit_kerja_id) {
             $myUnit = $user->role->unitKerja;
-            // Hanya tampilkan unit dia dan bawahannya
-            $unitKerjas = collect([$myUnit->load('children')]);
+            // Tampilkan unit dia dan seluruh bawahannya secara rekursif
+            $unitKerjas = collect([$myUnit->load('childrenRecursive')]);
         } else {
-            // Admin atau User Tanpa Unit (Super User) melihat semua akar organisasi
-            $unitKerjas = UnitKerja::whereNull('parent_id')->with('children')->get();
+            // Admin atau Superadmin melihat semua akar organisasi secara rekursif
+            $unitKerjas = UnitKerja::whereNull('parent_id')->with('childrenRecursive')->get();
 
             // Fallback: Jika tidak ada unit root, ambil semua
             if ($unitKerjas->isEmpty()) {
-                $unitKerjas = UnitKerja::with('children')->get();
+                $unitKerjas = UnitKerja::with('childrenRecursive')->get();
             }
         }
 

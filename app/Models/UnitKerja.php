@@ -21,10 +21,18 @@ class UnitKerja extends Model
         return $this->hasMany(UnitKerja::class, 'parent_id');
     }
 
+    public function childrenRecursive()
+    {
+        return $this->children()->with('childrenRecursive');
+    }
+
     public function getAllDescendantIds()
     {
         $ids = [$this->id];
-        foreach ($this->children as $child) {
+        $children = $this->relationLoaded('childrenRecursive')
+            ? $this->childrenRecursive
+            : $this->children()->with('childrenRecursive')->get();
+        foreach ($children as $child) {
             $ids = array_merge($ids, $child->getAllDescendantIds());
         }
         return $ids;

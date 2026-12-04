@@ -45,7 +45,8 @@
                                         {
                                             echo '<ul class="tree">';
                                             foreach ($units as $unit) {
-                                                $hasChildren = $unit->children->count() > 0;
+                                                $childUnits = $unit->relationLoaded('childrenRecursive') ? $unit->childrenRecursive : $unit->children;
+                                                $hasChildren = $childUnits->count() > 0;
                                                 $displayName = $unit->nama_unit;
                                                 echo '<li>';
                                                 if ($hasChildren) {
@@ -54,7 +55,7 @@
                                                         '"><i class="fas fa-minus-square mr-1 text-success"></i> ' .
                                                         $displayName .
                                                         '</span>';
-                                                    renderTree($unit->children);
+                                                    renderTree($childUnits);
                                                 } else {
                                                     echo '<span class="tree-node leaf pl-1" data-unit-id="' .
                                                         $unit->id .
