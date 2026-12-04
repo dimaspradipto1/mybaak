@@ -427,12 +427,123 @@ body { font-family: 'Poppins', sans-serif !important; }
         height: 30px !important;
     }
 
-    /* Main container & sidebar offset below 106px fixed 2-row header */
+    /* Main container & dark sleek mobile sidebar offset below 106px fixed 2-row header */
     .pcoded-main-container {
         margin-top: 106px !important;
     }
     .pcoded-navbar {
         top: 106px !important;
+        height: calc(100vh - 106px) !important;
+        width: 255px !important;
+        background: #2c2e33 !important;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.25) !important;
+        z-index: 1040 !important;
+    }
+    .pcoded-navbar .pcoded-inner-navbar {
+        background: #2c2e33 !important;
+        height: 100% !important;
+        overflow-y: auto !important;
+        padding-bottom: 30px !important;
+    }
+    .pcoded-navbar .sidebar_toggle {
+        display: none !important;
+    }
+    .uis-mobile-sidebar-brand {
+        display: flex !important;
+        flex-direction: column !important;
+        padding: 18px 20px 14px 20px !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+        margin-bottom: 6px !important;
+    }
+    .uis-mobile-sidebar-brand span {
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.9px !important;
+        color: #7c828d !important;
+        line-height: 1.45 !important;
+        text-transform: uppercase !important;
+    }
+    .pcoded-navbar .pcoded-navigation-label {
+        display: none !important;
+    }
+    .pcoded-navbar .pcoded-item {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .pcoded-navbar .pcoded-item > li > a {
+        color: #e2e8f0 !important;
+        background: transparent !important;
+        padding: 12px 18px !important;
+        font-size: 13.5px !important;
+        font-weight: 400 !important;
+        display: flex !important;
+        align-items: center !important;
+        border-left: 3px solid transparent !important;
+        transition: background 0.18s ease, color 0.18s ease !important;
+    }
+    .pcoded-navbar .pcoded-item > li > a:hover,
+    .pcoded-navbar .pcoded-item > li.pcoded-trigger > a {
+        background: rgba(255, 255, 255, 0.06) !important;
+        color: #ffffff !important;
+        border-left: 3px solid #00A551 !important;
+    }
+    .pcoded-navbar .pcoded-item > li.active > a {
+        background: rgba(0, 165, 81, 0.18) !important;
+        color: #ffffff !important;
+        font-weight: 500 !important;
+        border-left: 3px solid #00A551 !important;
+    }
+    .pcoded-navbar .pcoded-item > li > a .pcoded-micon {
+        width: 26px !important;
+        min-width: 26px !important;
+        margin-right: 10px !important;
+        color: #cbd5e1 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 14px !important;
+    }
+    .pcoded-navbar .pcoded-item > li > a .pcoded-micon b {
+        display: none !important;
+    }
+    .pcoded-navbar .pcoded-item > li > a .pcoded-micon i {
+        color: #cbd5e1 !important;
+    }
+    .pcoded-navbar .pcoded-item > li.active > a .pcoded-micon i,
+    .pcoded-navbar .pcoded-item > li.pcoded-trigger > a .pcoded-micon i {
+        color: #4ade80 !important;
+    }
+    .pcoded-navbar .pcoded-item > li.pcoded-hasmenu > a:after {
+        color: #94a3b8 !important;
+        right: 16px !important;
+        top: 13px !important;
+    }
+    .pcoded-navbar .pcoded-submenu {
+        background: #232529 !important;
+        padding: 4px 0 !important;
+    }
+    .pcoded-navbar .pcoded-submenu > li > a {
+        color: #cbd5e1 !important;
+        padding: 9px 18px 9px 44px !important;
+        font-size: 13px !important;
+        background: transparent !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+    .pcoded-navbar .pcoded-submenu > li > a:hover,
+    .pcoded-navbar .pcoded-submenu > li.active > a {
+        color: #4ade80 !important;
+        background: rgba(255, 255, 255, 0.04) !important;
+    }
+    .pcoded-navbar .pcoded-submenu > li > a .pcoded-micon {
+        display: inline-flex !important;
+        width: 18px !important;
+        margin-right: 8px !important;
+        color: #64748b !important;
+        font-size: 11px !important;
+    }
+    .pcoded-navbar .pcoded-submenu > li > a .text-primary {
+        color: #4ade80 !important;
     }
 
     /* Clean Mobile & Tablet Page Header (SIM-style light breadcrumb bar + inline title) */

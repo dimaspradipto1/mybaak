@@ -1,36 +1,9 @@
 <nav class="pcoded-navbar">
     <div class="sidebar_toggle"><a href="javascript:void(0)"><i class="icon-close icons"></i></a></div>
     <div class="pcoded-inner-navbar main-menu">
-        <div class="">
-            <div class="main-menu-header">
-                @auth
-                <img class="img-80 img-radius"
-                    src="{{ Auth::user()->profile && Auth::user()->profile->foto ? asset('storage/' . Auth::user()->profile->foto) : asset('assets/images/user.png') }}"
-                    alt="User-Profile-Image" style="width: 80px; height: 80px; object-fit: cover; border-radius: 50%;">
-                <div class="user-details">
-                    <span id="more-details">{{ Auth::user()->name }}<i class="fa fa-caret-down"></i></span>
-                </div>
-                @else
-                <img class="img-80 img-radius" src="{{ asset('assets/images/user.png') }}" alt="User-Profile-Image">
-                <div class="user-details">
-                    <span id="more-details">Guest User<i class="fa fa-caret-down"></i></span>
-                </div>
-                @endauth
-            </div>
-            <div class="main-menu-content">
-                <ul>
-                    <li class="more-details">
-                        <a href="{{ route('semantic.index') }}"><i class="ti-search"></i>Semantic Search</a>
-                        @auth
-                        <a href="{{ route('profile.index') }}"><i class="ti-user"></i>View Profile</a>
-                        <a href="{{ route('settings.index') }}"><i class="ti-settings"></i>Settings</a>
-                        <a href="{{ route('logout') }}"><i class="ti-layout-sidebar-left"></i>Logout</a>
-                        @else
-                        <a href="{{ route('login') }}"><i class="ti-layout-sidebar-left"></i>Login</a>
-                        @endauth
-                    </li>
-                </ul>
-            </div>
+        <div class="uis-mobile-sidebar-brand">
+            <span>SISTEM INFORMASI</span>
+            <span>MYBAAK UIS</span>
         </div>
         {{-- <div class="p-15 p-b-0">
             <form class="form-material">
