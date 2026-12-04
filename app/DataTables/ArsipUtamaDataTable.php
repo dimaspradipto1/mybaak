@@ -249,7 +249,8 @@ class ArsipUtamaDataTable extends DataTable
             ->orderBy(1)
             ->selectStyleSingle()
             ->parameters([
-                'scrollX' => true,
+                'scrollX' => false,
+                'autoWidth' => false,
                 'processing' => false,
                 'responsive' => false,
             ]);

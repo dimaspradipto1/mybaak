@@ -5,7 +5,7 @@
 @section('content')
     <div class="row">
         <!-- Sidebar Filter -->
-        <div class="col-xl-3 col-lg-4">
+        <div class="col-xl-2 col-lg-3">
             <!-- Header Utama Filter -->
             <div class="d-flex justify-content-between align-items-center bg-white p-3 mb-3 shadow-sm rounded"
                 style="border-left: 5px solid #ff9800;">
@@ -128,7 +128,7 @@
         </div> <!-- End Sidebar Col -->
 
         <!-- Data Table Area -->
-        <div class="col-xl-9 col-lg-8">
+        <div class="col-xl-10 col-lg-9">
             <div class="card border-0 shadow-sm mb-4"
                 style="border-radius: 15px; overflow: hidden; border-top: 5px solid #046B26 !important;">
                 <!-- Main Header -->
