@@ -196,24 +196,6 @@
                     <li><a href="{{ route('userguidepengguna') }}"><i class="ti-angle-right"></i> FAQ</a></li>
                 </ul>
             </li>
-
-            {{-- User Menu (right-aligned, desktop only) --}}
-            @auth
-            <li class="has-sub uis-user-menu">
-                <a href="javascript:void(0)">
-                    <img src="{{ Auth::user()->profile && Auth::user()->profile->foto ? asset('storage/' . Auth::user()->profile->foto) : asset('assets/images/user.png') }}"
-                         style="width:26px;height:26px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:6px;">
-                    {{ Auth::user()->name }}
-                </a>
-                <ul class="uis-submenu">
-                    <li><a href="{{ route('settings.index') }}"><i class="ti-settings"></i> Settings</a></li>
-                    <li><a href="{{ route('profile.index') }}"><i class="ti-user"></i> Profile</a></li>
-                    <li><a href="{{ route('userGuide.index') }}"><i class="fa-regular fa-file-lines"></i> User Guide</a></li>
-                    <li><a href="https://docs.google.com/spreadsheets/d/1BMulYA5yhLsgtMXJ4fMs55jG2d-CT86kSI43tGqMSQE/edit?usp=sharing" target="_blank"><i class="ti-comment"></i> Feedback</a></li>
-                    <li><a href="{{ route('logout') }}"><i class="ti-power-off"></i> Logout</a></li>
-                </ul>
-            </li>
-            @endauth
         </ul>
     </nav>
     {{-- END DESKTOP TOPNAV --}}
@@ -238,40 +220,34 @@
                                 ? htmlspecialchars_decode(trim(View::getSection('subtitle')), ENT_QUOTES) 
                                 : null;
                         @endphp
-                        <!-- Page-header start -->
+                        <!-- Page-header start (Clean SIM-style Breadcrumb + Title) -->
                         <div class="page-header">
                             <div class="page-block">
-                                <div class="row align-items-center w-100 m-0">
-                                    <div class="col-md-7 col-12 p-0 mb-2 mb-md-0">
-                                        <div class="page-header-title">
-                                            <h4 class="font-weight-bold text-white mb-1" style="font-size: 1.35rem; letter-spacing: -0.3px;">{{ $headerTitle }}</h4>
-                                            <p class="mb-0 text-white" style="opacity: 0.88; font-size: 13px;">
-                                                @if($headerSubtitle)
-                                                    {{ $headerSubtitle }}
-                                                @elseif($headerTitle === 'Dashboard')
-                                                    Selamat datang di Panel Sistem Informasi {{ config('app.name', 'MYBAAK') }}
-                                                @else
-                                                    Panel Pengelolaan {{ $headerTitle }} &mdash; {{ config('app.name', 'MYBAAK') }}
-                                                @endif
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-5 col-12 p-0 text-md-right">
-                                        <nav aria-label="breadcrumb">
-                                            <ul class="breadcrumb d-inline-flex align-items-center justify-content-md-end p-0 m-0">
-                                                <li class="breadcrumb-item">
-                                                    <a href="{{ route('dashboard') }}">
-                                                        <i class="fa-solid fa-house mr-1"></i> Dashboard
-                                                    </a>
-                                                </li>
-                                                @if($headerTitle !== 'Dashboard')
-                                                    <li class="breadcrumb-item active" aria-current="page">
-                                                        {{ $headerTitle }}
-                                                    </li>
-                                                @endif
-                                            </ul>
-                                        </nav>
-                                    </div>
+                                <nav aria-label="breadcrumb" class="mb-1">
+                                    <ul class="breadcrumb d-inline-flex align-items-center p-0 m-0">
+                                        <li class="breadcrumb-item">
+                                            <a href="{{ route('dashboard') }}">
+                                                <i class="fa-solid fa-house mr-1"></i> Dashboard
+                                            </a>
+                                        </li>
+                                        @if($headerTitle !== 'Dashboard')
+                                            <li class="breadcrumb-item active" aria-current="page">
+                                                {{ $headerTitle }}
+                                            </li>
+                                        @endif
+                                    </ul>
+                                </nav>
+                                <div class="page-header-title d-flex flex-wrap align-items-baseline" style="gap: 10px;">
+                                    <h4 class="mb-0">{{ $headerTitle }}</h4>
+                                    <p class="mb-0">
+                                        @if($headerSubtitle)
+                                            {{ $headerSubtitle }}
+                                        @elseif($headerTitle === 'Dashboard')
+                                            Sistem Informasi {{ config('app.name', 'MYBAAK') }} Universitas Ibnu Sina
+                                        @else
+                                            Daftar {{ $headerTitle }}
+                                        @endif
+                                    </p>
                                 </div>
                             </div>
                         </div>

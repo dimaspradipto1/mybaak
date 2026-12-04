@@ -17,11 +17,16 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('dashboard') }}">
-                <img class="img-fluid" src="{{ asset('assets/images/logouis.png') }}" style="width: 30px; height: 30px;"
-                    alt="UIS Logo" />
+            <a href="{{ route('dashboard') }}" class="d-inline-flex align-items-center text-decoration-none uis-brand-link">
+                <span class="uis-logo-badge d-inline-flex align-items-center justify-content-center mr-2">
+                    <img class="img-fluid" src="{{ asset('assets/images/logouis.png') }}" style="width: 32px; height: 32px; object-fit: contain;"
+                        alt="UIS Logo" />
+                </span>
+                <span class="d-flex flex-column text-left" style="line-height: 1.2;">
+                    <span style="font-size: 11.5px; font-weight: 500; color: rgba(255,255,255,0.9); letter-spacing: 0.3px;">MYBAAK</span>
+                    <span style="font-size: 15.5px; font-weight: 700; color: #ffffff; letter-spacing: -0.2px;">Universitas Ibnu Sina</span>
+                </span>
             </a>
-            <span class="navbar-brand mb-0 text-white ml-2">MYBAAK UIS</span>
             <a class="mobile-options waves-effect waves-light">
                 <i class="ti-more"></i>
             </a>
@@ -32,13 +37,18 @@
                     <div class="sidebar_toggle"><a href="javascript:void(0)"><i class="ti-menu"></i></a>
                     </div>
                 </li>
-                <li>
-                    <a href="javascript:void(0)" onclick="javascript:toggleFullScreen()" class="waves-effect waves-light">
-                        <i class="ti-fullscreen"></i>
-                    </a>
-                </li>
             </ul>
             <ul class="nav-right">
+                <li class="d-none d-lg-inline-flex align-items-center">
+                    <a href="{{ route('semantic.index') }}" class="waves-effect waves-light" title="Pencarian Arsip UIS" style="padding: 0 10px;">
+                        <i class="fa-solid fa-house" style="font-size: 16px; color: #ffffff;"></i>
+                    </a>
+                </li>
+                <li class="d-none d-lg-inline-flex align-items-center">
+                    <a href="{{ route('userGuide.index') }}" class="waves-effect waves-light" title="Panduan Pengguna" style="padding: 0 10px;">
+                        <i class="fa-solid fa-circle-question" style="font-size: 16px; color: #ffffff;"></i>
+                    </a>
+                </li>
                 <li class="header-notification">
                     <a href="javascript:void(0)" class="waves-effect waves-light" style="display: inline-flex; align-items: center; justify-content: center;">
                         <div style="position: relative; display: inline-block; padding: 4px 8px 0 0;">
@@ -160,15 +170,21 @@
                 </li>
                 <li class="user-profile header-notification">
                     @auth
-                    <a href="javascript:void(0)" class="waves-effect waves-light"
-                    style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1.2; gap: 2px;">
-                    <img src="{{ Auth::user()->profile && Auth::user()->profile->foto ? asset('storage/' . Auth::user()->profile->foto) : asset('assets/images/user.png') }}"
-                        class="img-radius" alt="User-Profile-Image"
-                        style="width: 32px; height: 32px; object-fit: cover; border-radius: 50%;">
-                    <span style="font-size: 11px; font-weight: 500; color: #fff; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                        {{ Auth::user()->name }} <i class="ti-angle-down" style="font-size: 9px;"></i>
-                    </span>
-                </a>
+                    <a href="javascript:void(0)" class="waves-effect waves-light uis-header-user-btn"
+                       style="display: inline-flex; align-items: center; gap: 10px; line-height: 1.25; padding: 6px 10px;">
+                        <img src="{{ Auth::user()->profile && Auth::user()->profile->foto ? asset('storage/' . Auth::user()->profile->foto) : asset('assets/images/user.png') }}"
+                            class="img-radius" alt="User-Profile-Image"
+                            style="width: 34px; height: 34px; object-fit: cover; border-radius: 50%; border: 2px solid rgba(255,255,255,0.45);">
+                        <span class="d-none d-sm-flex flex-column text-left" style="max-width: 190px;">
+                            <span style="font-size: 13px; font-weight: 600; color: #ffffff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                {{ Auth::user()->name }}
+                            </span>
+                            <span style="font-size: 11px; font-weight: 400; color: rgba(255,255,255,0.85); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                {{ Auth::user()->role?->nama_role ?? 'Pengguna' }}
+                            </span>
+                        </span>
+                        <i class="ti-angle-down text-white" style="font-size: 10px; opacity: 0.9;"></i>
+                    </a>
                     <ul class="show-notification profile-notification" style="top: 100%; z-index: 1050;">
                         <li class="waves-effect waves-light">
                             <a href="{{ route('semantic.index') }}">
