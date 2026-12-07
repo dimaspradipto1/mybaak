@@ -234,7 +234,7 @@ class ArsipUtamaDataTable extends DataTable
             });
         }
 
-        return $query;
+        return $query->orderByDesc('created_at')->orderByDesc('id');
     }
 
     public function html(): HtmlBuilder
@@ -243,9 +243,9 @@ class ArsipUtamaDataTable extends DataTable
             ->setTableId('arsiputama-table')
             ->columns($this->getColumns())
             ->minifiedAjax()
-            ->orderBy(1)
             ->selectStyleSingle()
             ->parameters([
+                'order' => [],
                 'scrollX' => false,
                 'autoWidth' => false,
                 'processing' => false,

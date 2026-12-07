@@ -209,9 +209,9 @@
                                 </span>
                             </div>
                         </div>
-                        <button class="btn btn-xs btn-white border shadow-sm ml-2" id="btnRefreshTable"
-                            title="Muat Ulang" style="width: 30px; height: 30px; border-radius: 8px;">
-                            <i class="fas fa-sync-alt text-muted" style="font-size: 10px;"></i>
+                        <button type="button" class="btn btn-xs btn-white border shadow-sm ml-2 d-inline-flex align-items-center justify-content-center p-0" id="btnRefreshTable"
+                            title="Muat Ulang" style="width: 32px; height: 32px; border-radius: 8px; padding: 0 !important;">
+                            <i class="fas fa-sync-alt text-muted m-0" style="font-size: 12px; line-height: 1;"></i>
                         </button>
                     </div>
 
