@@ -1,14 +1,14 @@
 <nav class="navbar header-navbar pcoded-header">
     <div class="navbar-wrapper">
         <div class="navbar-logo">
-            <a href="{{ route('dashboard') }}" class="d-inline-flex align-items-center text-decoration-none uis-brand-link">
+            <a href="{{ route('dashboard') }}" class="d-inline-flex align-items-center text-decoration-none uis-brand-link" style="white-space: nowrap;">
                 <span class="uis-logo-badge d-inline-flex align-items-center justify-content-center mr-2">
                     <img class="img-fluid" src="{{ asset('assets/images/logouis.png') }}" style="width: 32px; height: 32px; object-fit: contain;"
                         alt="UIS Logo" />
                 </span>
-                <span class="d-flex flex-column text-left" style="line-height: 1.2;">
-                    <span style="font-size: 11.5px; font-weight: 500; color: rgba(255,255,255,0.9); letter-spacing: 0.3px;">MYBAAK</span>
-                    <span style="font-size: 15.5px; font-weight: 700; color: #ffffff; letter-spacing: -0.2px;">Universitas Ibnu Sina</span>
+                <span class="d-flex flex-column text-left" style="line-height: 1.2; white-space: nowrap;">
+                    <span style="font-size: 11.5px; font-weight: 500; color: rgba(255,255,255,0.9); letter-spacing: 0.3px; white-space: nowrap;">MYBAAK</span>
+                    <span style="font-size: 15.5px; font-weight: 700; color: #ffffff; letter-spacing: -0.2px; white-space: nowrap;">Universitas Ibnu Sina</span>
                 </span>
             </a>
         </div>
@@ -26,26 +26,26 @@
             </ul>
             <ul class="nav-right">
                 <li class="header-notification">
-                    <a href="javascript:void(0)" class="waves-effect waves-light" title="Notifikasi" style="display: inline-flex; align-items: center; justify-content: center; padding: 0 10px;">
-                        <div style="position: relative; display: inline-flex; align-items: center; justify-content: center;">
-                            <i class="fa-solid fa-bell" style="font-size: 16px; color: #ffffff;"></i>
+                    <a href="javascript:void(0)" title="Notifikasi" style="display: inline-flex; align-items: center; justify-content: center; padding: 10px 14px 10px 10px; overflow: visible !important;">
+                        <div style="position: relative; display: inline-flex; align-items: center; justify-content: center; overflow: visible;">
+                            <i class="fa-solid fa-bell" style="font-size: 17px; color: #ffffff;"></i>
                             @if ($totalPending > 0)
                                 <span class="badge badge-danger" style="
                                     position: absolute;
-                                    top: -7px;
-                                    right: -10px;
+                                    top: -8px;
+                                    right: -12px;
                                     font-size: 9px;
-                                    min-width: 17px;
+                                    min-width: 18px;
                                     height: 17px;
                                     line-height: 17px;
-                                    padding: 0 4px;
+                                    padding: 0 5px;
                                     border-radius: 999px;
                                     text-align: center;
                                     font-weight: 700;
                                     pointer-events: none;
                                     background-color: #ef4444 !important;
                                     color: #ffffff !important;
-                                    box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+                                    box-shadow: 0 1px 3px rgba(0,0,0,0.28);
                                 ">{{ $totalPending > 99 ? '99+' : $totalPending }}</span>
                             @endif
                         </div>

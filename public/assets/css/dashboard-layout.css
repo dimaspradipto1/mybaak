@@ -32,13 +32,23 @@ body { font-family: 'Poppins', sans-serif !important; }
     align-items: center !important;
     width: 100% !important;
 }
+#pcoded .pcoded-header .navbar-logo,
 .pcoded-header .navbar-logo {
     background-color: transparent !important;
     height: 68px !important;
     width: auto !important;
+    min-width: max-content !important;
+    flex-shrink: 0 !important;
     display: flex !important;
     align-items: center !important;
     padding: 0 !important;
+}
+#pcoded .pcoded-header .navbar-container {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+}
+.pcoded-header .header-notification > a {
+    overflow: visible !important;
 }
 .uis-logo-badge {
     width: 42px;
