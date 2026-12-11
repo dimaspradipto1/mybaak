@@ -683,9 +683,12 @@
             </div>
         </div>
 
+        @php
+            $showRightSidebar = ($tab !== 'gambar') && $top_result && ($top_result->type === 'Artikel');
+        @endphp
         <div class="container-fluid py-4 pl-3 pr-5">
             <div class="row ml-md-5 pl-md-5">
-                <div class="{{ $tab == 'gambar' ? 'col-12' : 'col-md-7' }}">
+                <div class="{{ $tab == 'gambar' ? 'col-12' : ($showRightSidebar ? 'col-md-7' : 'col-md-9 col-lg-8') }}">
                     <p class="text-muted small mb-4">Ditemukan {{ $results->count() }} hasil
                         ({{ round(microtime(true) - LARAVEL_START, 2) }} detik)</p>
 
@@ -867,7 +870,8 @@
                     @endif
                 </div>
 
-                <div class="col-md-4 results-right-sidebar d-none d-md-block {{ $tab == 'gambar' ? 'd-none' : '' }}" style="{{ $tab == 'gambar' ? 'display:none!important;' : '' }}">
+                @if ($showRightSidebar)
+                <div class="col-md-4 results-right-sidebar d-none d-md-block">
                     @if ($top_result)
                         <div class="kp-clean-box" style="border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.04);">
                             @if ($top_result->thumbnail)
@@ -973,6 +977,7 @@
                         </div>
                     @endif
                 </div>
+                @endif
             </div>
         </div>
 
