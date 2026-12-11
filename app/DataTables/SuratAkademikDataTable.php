@@ -128,14 +128,20 @@ class SuratAkademikDataTable extends DataTable
                 }
 
                 if (Auth::user()->is_mahasiswa) {
-                    if ($item->file) {
-                        $actions .= '
-                            <a href="' . $item->file . '" class="btn btn-sm btn-outline-success px-2 px-md-3 mr-1 mr-md-2 rounded" title="Buka Berkas di Google Drive" target="_blank">
-                                <i class="fa-brands fa-google-drive mr-1"></i><span class="d-none d-md-inline"> Berkas</span>
-                            </a>
-                        ';
+                    if ($item->status === 'diterima') {
+                        if ($item->file) {
+                            $actions .= '
+                                <a href="' . $item->file . '" class="btn btn-sm btn-outline-success px-2 px-md-3 mr-1 mr-md-2 rounded" title="Buka Berkas di Google Drive" target="_blank">
+                                    <i class="fa-brands fa-google-drive mr-1"></i><span class="d-none d-md-inline"> Berkas</span>
+                                </a>
+                            ';
+                        }
+                        $actions .= '<a href="' . route('suratAkademik.show', $item->id) . '" class="btn btn-sm btn-success text-white py-2 px-2 px-md-3 mb-1 mr-1 mr-md-2 rounded" title="Cetak Surat" target="_blank"><i class="fa-solid fa-print"></i><span class="d-none d-md-inline"> Cetak</span></a>';
+                    } elseif ($item->status === 'pending') {
+                        $actions .= '<span class="text-info small font-italic"><i class="fa-solid fa-clock mr-1"></i>Menunggu verifikasi BAAK</span>';
+                    } else {
+                        $actions .= '<span class="text-danger small font-italic"><i class="fa-solid fa-circle-xmark mr-1"></i>Pengajuan ditolak</span>';
                     }
-                    $actions .= '<a href="' . route('suratAkademik.show', $item->id) . '" class="btn btn-sm btn-success text-white py-2 px-2 px-md-3 mb-1 mr-1 mr-md-2 rounded" title="Cetak Surat" target="_blank"><i class="fa-solid fa-print"></i><span class="d-none d-md-inline"> Cetak</span></a>';
                 }
 
                 if (empty(trim($actions))) {

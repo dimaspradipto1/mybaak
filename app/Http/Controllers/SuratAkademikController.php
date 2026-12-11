@@ -175,6 +175,11 @@ class SuratAkademikController extends Controller
      */
     public function show(SuratAkademik $suratAkademik)
     {
+        if (Auth::user()->is_mahasiswa && $suratAkademik->status !== 'diterima') {
+            Alert::warning('Belum Dapat Dicetak', 'Surat Akademik hanya dapat dicetak setelah statusnya Diterima.')
+                ->autoclose(4000)->toToast()->timerProgressBar();
+            return redirect()->route('suratAkademik.index');
+        }
 
         $mahasiswa = Mahasiswa::where('users_id', $suratAkademik->users_id)->first();
 
