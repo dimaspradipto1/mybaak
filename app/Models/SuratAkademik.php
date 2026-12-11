@@ -31,5 +31,29 @@ class SuratAkademik extends Model
     public function pegawai()
     {
         return $this->belongsTo(Pegawai::class, 'pegawai_id');
-    } 
+    }
+
+    /**
+     * Generate nomor urut surat unik per tahun (001, 002, ...).
+     * Menjamin tidak pernah ada nomor surat duplikat di tahun yang sama.
+     */
+    public static function generateNextNoSurat(?int $year = null): string
+    {
+        $targetYear = $year ?? (int) date('Y');
+
+        $existingNumbers = static::whereYear('created_at', $targetYear)
+            ->get(['id', 'no_surat'])
+            ->map(fn ($row) => (int) ($row->no_surat ?: $row->id))
+            ->filter(fn ($n) => $n > 0)
+            ->unique()
+            ->all();
+
+        $nextNo = empty($existingNumbers) ? 1 : (max($existingNumbers) + 1);
+
+        while (in_array($nextNo, $existingNumbers, true) || static::whereYear('created_at', $targetYear)->where('no_surat', sprintf('%03d', $nextNo))->exists()) {
+            $nextNo++;
+        }
+
+        return sprintf('%03d', $nextNo);
+    }
 }

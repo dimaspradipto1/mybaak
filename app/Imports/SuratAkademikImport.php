@@ -39,7 +39,13 @@ class SuratAkademikImport implements ToModel, WithHeadingRow
             return null;
         }
 
+        $noSurat = !empty($row['no_surat']) ? sprintf('%03d', (int) $row['no_surat']) : null;
+        if (!$noSurat || SuratAkademik::whereYear('created_at', date('Y'))->where('no_surat', $noSurat)->exists()) {
+            $noSurat = SuratAkademik::generateNextNoSurat();
+        }
+
         return new SuratAkademik([
+            'no_surat'                  => $noSurat,
             'users_id'                  => $user->id,
             'program_studi_id'          => $prodi->id,
             'npm'                       => $row['npm'] ?? $user->email,

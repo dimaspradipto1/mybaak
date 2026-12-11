@@ -34,19 +34,22 @@ class SuratAktifImport implements ToModel, WithHeadingRow
             return null;
         }
 
-        // Cek jika nomor surat sudah ada agar tidak double data
-        if (!empty($row['no_surat'])) {
-            $exists = SuratAktif::where('no_surat', $row['no_surat'])->exists();
+        // Cek jika nomor surat sudah ada di tahun berjalan agar tidak double data
+        $noSurat = !empty($row['no_surat']) ? sprintf('%03d', (int) $row['no_surat']) : null;
+        if ($noSurat) {
+            $exists = SuratAktif::whereYear('created_at', date('Y'))->where('no_surat', $noSurat)->exists();
             if ($exists) {
-                Log::info('Import Surat Aktif: No surat ' . $row['no_surat'] . ' sudah ada, dilewati.');
+                Log::info('Import Surat Aktif: No surat ' . $noSurat . ' sudah ada di tahun ini, dilewati.');
                 return null;
             }
+        } else {
+            $noSurat = SuratAktif::generateNextNoSurat();
         }
 
         return new SuratAktif([
             'users_id'           => $user->id,
             'program_studi_id'   => $prodi->id,
-            'no_surat'           => $row['no_surat'] ?? null,
+            'no_surat'           => $noSurat,
             'tempat_lahir'       => $row['tempat_lahir'] ?? null,
             'tgl_lahir'          => $row['tgl_lahir'] ?? null,
             'npm'                => $row['npm'] ?? $user->email,

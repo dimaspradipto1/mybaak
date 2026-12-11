@@ -115,9 +115,7 @@ class SuratAktifController extends Controller
             }
         }
 
-        $lastSurat = SuratAktif::latest('no_surat')->first();
-        $noSurat = $lastSurat ? $lastSurat->no_surat + 1 : 1;
-        $noSuratFormatted = sprintf("%03d", $noSurat);
+        $noSuratFormatted = SuratAktif::generateNextNoSurat();
 
         $data = [
             'no_surat' => $noSuratFormatted,
@@ -163,9 +161,7 @@ class SuratAktifController extends Controller
             return redirect()->back()->withInput();
         }
 
-        $lastSurat = SuratAktif::latest('no_surat')->first();
-        $noSurat = $lastSurat ? (int) $lastSurat->no_surat + 1 : 1;
-        $noSuratFormatted = sprintf("%03d", $noSurat);
+        $noSuratFormatted = SuratAktif::generateNextNoSurat();
 
         $data = [
             'no_surat' => $noSuratFormatted,

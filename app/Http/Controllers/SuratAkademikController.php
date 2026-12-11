@@ -141,9 +141,7 @@ class SuratAkademikController extends Controller
             return redirect()->back();
         }
 
-        $lastSurat = SuratAkademik::whereNotNull('no_surat')->orderByRaw('CAST(no_surat AS UNSIGNED) DESC')->first();
-        $nextNo = $lastSurat ? ((int) $lastSurat->no_surat + 1) : 1;
-        $noSuratFormatted = sprintf("%03d", $nextNo);
+        $noSuratFormatted = SuratAkademik::generateNextNoSurat();
 
         $data = [
             'no_surat' => $noSuratFormatted,
@@ -191,7 +189,7 @@ class SuratAkademikController extends Controller
         $programStudi = ProgramStudi::find($mahasiswa->program_studi_id);
         $fakultas = $mahasiswa->fakultas;
         $user = User::find($suratAkademik->users_id);
-        $no_surat = SuratAkademik::count();
+        $no_surat = sprintf('%03d', (int) ($suratAkademik->no_surat ?? $suratAkademik->id));
         return view('pages.suratAkademik.show', compact('suratAkademik', 'mahasiswa', 'programStudi', 'user', 'no_surat', 'fakultas', 'dosen', 'kaprodi', 'kabaak', 'kabauk')); //
     }
 
