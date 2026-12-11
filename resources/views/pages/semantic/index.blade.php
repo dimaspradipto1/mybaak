@@ -771,9 +771,9 @@
                                                 <div class="snippet"
                                                     style="font-size: 14px; color: #4d5156; line-height: 1.58;">
                                                     <span
-                                                        class="text-muted">{{ $item->created_at->format('d M Y') }}</span>
+                                                        class="text-muted">{{ $item->created_at ? $item->created_at->format('d M Y') : '-' }}</span>
                                                     —
-                                                    {!! $item->description ?? 'Informasi terdaftar dalam kategori ' . ($item->kategori ?? $item->type) . '.' !!}
+                                                    {{ $item->description ?: 'Informasi terdaftar dalam kategori ' . ($item->kategori_label ?? $item->type) . '.' }}
                                                 </div>
                                                 <div class="xsmall text-muted mt-1">
                                                     {{ $item->kategori ?? $item->type }}</div>
@@ -869,108 +869,96 @@
 
                 <div class="col-md-4 results-right-sidebar d-none d-md-block {{ $tab == 'gambar' ? 'd-none' : '' }}" style="{{ $tab == 'gambar' ? 'display:none!important;' : '' }}">
                     @if ($top_result)
-                        <div class="kp-clean-box">
+                        <div class="kp-clean-box" style="border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.04);">
                             @if ($top_result->thumbnail)
-                                <div class="kp-img-header">
-                                    <img src="{{ $top_result->thumbnail }}" alt="{{ $top_result->title }}">
+                                <div class="kp-img-header mb-3" style="border-radius: 10px; overflow: hidden; border: 1px solid #e9eef5; background: #f8fafc;">
+                                    <a href="{{ $top_result->link }}" target="_blank" title="Buka Dokumen">
+                                        <img src="{{ $top_result->thumbnail }}" alt="{{ $top_result->title }}" style="width: 100%; max-height: 220px; object-fit: cover; object-position: top;">
+                                    </a>
                                 </div>
                             @endif
 
-                            <div style="margin-bottom: 2px; padding: 0 4px;">
-                                <div class="kp-title-text"
-                                    style="font-size: 26px; font-weight: 400; font-family: 'Google Sans', Roboto, sans-serif; margin-bottom: 2px;">
-                                    {{ $top_result->title }}</div>
-                                <div style="display: flex; align-items: center; font-size: 14px; margin-bottom: 4px;">
-                                    <span style="color: #4d5156; margin-right: 4px;">4,3</span>
-                                    <span style="color: #fbbc04; margin-right: 4px;">
-                                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i
-                                            class="fas fa-star"></i><i class="fas fa-star"></i><i
-                                            class="fas fa-star-half-alt"></i>
+                            {{-- Badge Jenis & Kategori Dokumen --}}
+                            <div class="d-flex flex-wrap align-items-center mb-2" style="gap: 6px;">
+                                <span class="badge badge-pill px-3 py-1 text-white" style="background: #00A551; font-size: 11px; font-weight: 600;">
+                                    <i class="fa-solid {{ $top_result->icon ?? 'fa-file-pdf' }} mr-1"></i> {{ $top_result->type }}
+                                </span>
+                                @if (!empty($top_result->kategori_label) && $top_result->kategori_label !== $top_result->type)
+                                    <span class="badge badge-pill badge-light border text-dark px-2 py-1" style="font-size: 11px;">
+                                        {{ $top_result->kategori_label }}
                                     </span>
-                                    <a href="#" style="color: #1a73e8; text-decoration: none;">15 ulasan
-                                        Google</a>
-                                </div>
-                                <div class="kp-type-text" style="color: #202124;">Universitas di Batam, Kepulauan Riau
-                                </div>
-                            </div>
-
-                            {{-- Button Group Row 1 --}}
-                            <div class="kp-btn-group"
-                                style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; margin-bottom: 8px;">
-                                @if ($top_result->external_link)
-                                    <a href="{{ $top_result->external_link }}" target="_blank"
-                                        style="display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; border: 1px solid #dfe1e5; border-radius: 36px; background: #fff; color: #1a73e8; text-decoration: none; font-size: 14px; font-weight: 500; min-height: 38px;">
-                                        <i class="fa-solid fa-earth-asia" style="margin-right: 8px;"></i> Situs
-                                    </a>
-                                    <a href="https://www.google.com/maps/dir/?api=1&destination=Universitas+Ibnu+Sina+Batam"
-                                        target="_blank"
-                                        style="display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; border: 1px solid #dfe1e5; border-radius: 36px; background: #fff; color: #1a73e8; text-decoration: none; font-size: 14px; font-weight: 500; min-height: 38px;">
-                                        <i class="fa-solid fa-route" style="margin-right: 8px;"></i> Rute
-                                    </a>
                                 @endif
-                                <a href="https://www.google.com/search?q=Universitas+Ibnu+Sina+reviews"
-                                    target="_blank"
-                                    style="display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; border: 1px solid #dfe1e5; border-radius: 36px; background: #fff; color: #1a73e8; text-decoration: none; font-size: 14px; font-weight: 500; min-height: 38px;">
-                                    <i class="fa-solid fa-star-half-stroke" style="margin-right: 8px;"></i> Ulasan
-                                </a>
-                                <a href="javascript:void(0)"
-                                    style="display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; border: 1px solid #dfe1e5; border-radius: 36px; background: #fff; color: #1a73e8; text-decoration: none; font-size: 14px; font-weight: 500; min-height: 38px;">
-                                    <i class="fa-solid fa-bookmark" style="margin-right: 8px;"></i> Simpan
-                                </a>
                             </div>
 
-                            {{-- Button Group Row 2 --}}
-                            <div class="kp-btn-group"
-                                style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 25px;">
-                                <a href="https://www.facebook.com/sharer/sharer.php?u={{ url()->current() }}"
-                                    target="_blank"
-                                    style="display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; border: 1px solid #dfe1e5; border-radius: 36px; background: #fff; color: #1a73e8; text-decoration: none; font-size: 14px; font-weight: 500; min-height: 38px;">
-                                    <i class="fa-solid fa-share-nodes" style="margin-right: 8px;"></i> Bagikan
-                                </a>
-                                <a href="tel:082170078887"
-                                    style="display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; border: 1px solid #dfe1e5; border-radius: 36px; background: #fff; color: #1a73e8; text-decoration: none; font-size: 14px; font-weight: 500; min-height: 38px;">
-                                    <i class="fa-solid fa-phone" style="margin-right: 8px;"></i> Telepon
-                                </a>
+                            {{-- Judul Dokumen Bersih --}}
+                            <div class="kp-title-text mb-2"
+                                style="font-size: 17px; font-weight: 600; line-height: 1.4; color: #1e293b;">
+                                {{ $top_result->title }}
                             </div>
 
-                            <div class="kp-desc-text"
-                                style="padding-top: 15px; border-top: 1px solid #ebebeb; font-size: 14px; line-height: 1.58; color: #202124; margin-bottom: 20px;">
-                                {!! $top_result->description !!} <a href="https://id.wikipedia.org/wiki/Universitas_Ibnu_Sina"
-                                    target="_blank" style="color: #1a73e8; text-decoration: none;">Wikipedia</a>
+                            {{-- Tombol Aksi Dokumen --}}
+                            <div class="d-flex flex-wrap mt-3 mb-3" style="gap: 8px;">
+                                @if (!empty($top_result->link))
+                                    <a href="{{ $top_result->link }}" target="_blank"
+                                        class="btn btn-sm text-white font-weight-bold px-3 py-2"
+                                        style="background: linear-gradient(135deg, #00A551 0%, #046B26 100%); border: none; border-radius: 20px; font-size: 12.5px;">
+                                        <i class="fa-solid fa-eye mr-1"></i> Buka Dokumen
+                                    </a>
+                                    <button type="button"
+                                        onclick="navigator.clipboard.writeText('{{ addslashes($top_result->link) }}'); this.innerHTML='<i class=\'fa-solid fa-check mr-1\'></i> Tautan Disalin'; setTimeout(() => { this.innerHTML='<i class=\'fa-solid fa-link mr-1\'></i> Salin Tautan'; }, 2000);"
+                                        class="btn btn-sm btn-light border font-weight-bold px-3 py-2"
+                                        style="border-radius: 20px; font-size: 12.5px; color: #334155;">
+                                        <i class="fa-solid fa-link mr-1"></i> Salin Tautan
+                                    </button>
+                                @endif
                             </div>
 
-                            <div class="kp-field" style="margin-bottom: 12px; font-size: 14px; line-height: 1.4;">
-                                <b>Alamat:</b> <a href="https://www.google.com/maps/search/Universitas+Ibnu+Sina+Batam"
-                                    target="_blank" style="color: #1a73e8; text-decoration: none;">Lubuk Baja Kota,
-                                    Kec. Lubuk Baja, Kota Batam, Kepulauan Riau 29444</a>
-                            </div>
-                            <div class="kp-field" style="margin-bottom: 12px; font-size: 14px; line-height: 1.4;">
-                                <b>Didirikan:</b> 26 Agustus 2019
-                            </div>
-                            <div class="kp-field" style="margin-bottom: 12px; font-size: 14px; line-height: 1.4;">
-                                <b>Provinsi:</b> <a href="https://www.google.com/search?q=Kepulauan+Riau"
-                                    target="_blank" style="color: #1a73e8; text-decoration: none;">Kepulauan Riau</a>
-                            </div>
-                            <div class="kp-field" style="margin-bottom: 12px; font-size: 14px; line-height: 1.4;">
-                                <b>Telepon:</b> <a href="tel:082170078887"
-                                    style="color: #1a73e8; text-decoration: none;">0821-7007-8887</a>
-                            </div>
-                            <div class="kp-field" style="margin-bottom: 12px; font-size: 14px; line-height: 1.4;">
-                                <b>Produk dan Layanan:</b> <a href="https://uis.ac.id" target="_blank"
-                                    style="color: #1a73e8; text-decoration: none;">uis.ac.id</a>
-                            </div>
-                            <div class="kp-field" style="margin-bottom: 12px; font-size: 14px; line-height: 1.4;">
-                                <b>Jam:</b> <span style="color: #d93025; font-weight: 500;">Tutup</span> · Buka Sen
-                                pukul 00.00 <i class="fas fa-chevron-down"
-                                    style="font-size: 10px; margin-left: 2px;"></i>
-                            </div>
+                            {{-- Ringkasan Dokumen --}}
+                            @if (!empty($top_result->description))
+                                <div class="kp-desc-text"
+                                    style="padding-top: 12px; border-top: 1px solid #e9eef5; font-size: 13px; line-height: 1.6; color: #475569; margin-bottom: 14px;">
+                                    {{ $top_result->description }}
+                                </div>
+                            @endif
 
-                            <div style="margin-top: 25px; padding-top: 10px; font-size: 13px;">
-                                <a href="https://www.google.com/search?q=Universitas+Ibnu+Sina+Batam&num=10&sca_esv=595262744&hl=id&gl=ID&authuser=0&tbm=lcl&ei=6V2WZdW-E4W2seMP8L-FmAQ&start=0&sa=N&sstk=A6O-u67t_T-k1m99o8z2p9r6p0Z1y-0v-X8&ved=2ahUKEwiVu6D777-DAxUFW2wGHfBfAUM4ChDy0wN6BAgBEAQ"
-                                    style="color: #70757a; text-decoration: none; margin-right: 18px;">Sarankan
-                                    edit</a>
-                                <a href="#" style="color: #70757a; text-decoration: none;">Pemilik bisnis
-                                    ini?</a>
+                            {{-- Metadata Dokumen Asli --}}
+                            <div style="border-top: 1px solid #e9eef5; padding-top: 12px; font-size: 13px; color: #334155;">
+                                <div class="d-flex justify-content-between py-1">
+                                    <span class="text-muted">Sumber Arsip</span>
+                                    <span class="font-weight-bold text-right">{{ $top_result->type }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-1">
+                                    <span class="text-muted">Kategori</span>
+                                    <span class="font-weight-bold text-right" style="max-width: 62%;">{{ $top_result->kategori_label ?? '-' }}</span>
+                                </div>
+                                @if (!empty($top_result->nomor_label))
+                                    <div class="d-flex justify-content-between py-1">
+                                        <span class="text-muted">Nomor Dokumen</span>
+                                        <span class="font-weight-bold text-right">{{ $top_result->nomor_label }}</span>
+                                    </div>
+                                @endif
+                                <div class="d-flex justify-content-between py-1">
+                                    <span class="text-muted">Tahun Arsip</span>
+                                    <span class="font-weight-bold text-right">{{ $top_result->tahun_label ?? '-' }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-1">
+                                    <span class="text-muted">Tanggal Diunggah</span>
+                                    <span class="font-weight-bold text-right">{{ $top_result->created_at ? $top_result->created_at->format('d M Y') : '-' }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-1">
+                                    <span class="text-muted">Pengunggah</span>
+                                    <span class="font-weight-bold text-right" style="max-width: 62%;">{{ $top_result->pengaju_label ?? '-' }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-1">
+                                    <span class="text-muted">Unit / Institusi</span>
+                                    <span class="font-weight-bold text-right" style="max-width: 62%;">{{ $top_result->unit_label ?? 'Universitas Ibnu Sina' }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center py-1">
+                                    <span class="text-muted">Status Dokumen</span>
+                                    <span class="badge badge-pill px-2 py-1 text-white" style="background: #00A551; font-size: 10.5px;">
+                                        <i class="fa-solid fa-circle-check mr-1"></i> Terverifikasi
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     @else

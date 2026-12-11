@@ -394,8 +394,32 @@ class SemanticArsipController extends Controller
                 return $score;
             };
 
+            // Bersihkan seluruh tag HTML & entitas (&nbsp;, <p>, <br>, dll.) sebelum scoring & tampil
+            $cleanHtml = function (?string $text): string {
+                $decoded = html_entity_decode(strip_tags((string) $text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                return trim(preg_replace('/[\x{00A0}\s]+/u', ' ', $decoded));
+            };
+
             // Calculate relevance score and sort descending
-            $results = $results->map(function ($item) use ($calculateScore) {
+            $results = $results->map(function ($item) use ($calculateScore, $cleanHtml) {
+                $item->title = $cleanHtml($item->title ?? '');
+                $item->description = $cleanHtml($item->description ?? '');
+                $item->kategori_label = $item->kategoriArsip->kategori_arsip
+                    ?? $item->jenissk->jenis_sk
+                    ?? $item->kategori
+                    ?? $item->type
+                    ?? 'Dokumen';
+                $item->tahun_label = $item->tahun_arsip
+                    ?? $item->tahun
+                    ?? ($item->created_at ? $item->created_at->format('Y') : '-');
+                $owner = $item->user ?? $item->users ?? null;
+                $item->pengaju_label = $owner->name ?? 'BAAK Universitas Ibnu Sina';
+                $item->unit_label = $owner?->role?->unitKerja?->nama_unit
+                    ?? $owner?->role?->nama_role
+                    ?? $item->fakultas
+                    ?? $item->prodi
+                    ?? 'Universitas Ibnu Sina';
+                $item->nomor_label = $item->nomor_sk ?? $item->no_surat ?? null;
                 $item->score = $calculateScore($item);
                 return $item;
             })->sortByDesc('score')->values();
