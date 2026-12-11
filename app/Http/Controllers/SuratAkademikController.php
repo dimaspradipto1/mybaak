@@ -211,8 +211,20 @@ class SuratAkademikController extends Controller
      */
     public function update(Request $request, SuratAkademik $suratAkademik)
     {
-        $suratAkademik->update($request->all());
-        Alert::success('success', 'data updated successfully')->autoclose(3000)->toToast();
+        $request->validate([
+            'status' => 'nullable|in:pending,diterima,ditolak',
+        ]);
+
+        $suratAkademik->update($request->only([
+            'semester',
+            'permohonan',
+            'dosen_pembimbing_akademik',
+            'kaprodi',
+            'alasan_cuti',
+            'status',
+        ]));
+
+        Alert::success('Berhasil', 'Data surat akademik berhasil diperbarui')->autoclose(3000)->toToast();
         return redirect()->route('suratAkademik.index');
     }
 

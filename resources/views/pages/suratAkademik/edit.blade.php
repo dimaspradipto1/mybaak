@@ -14,8 +14,8 @@
                         @csrf
                         @method('PUT')
 
-                        <!-- Input users_id -->
-                        <input type="hidden" name="users_id" value="{{ Auth::id() }}">
+                        <!-- Input users_id (pertahankan pemilik asli surat) -->
+                        <input type="hidden" name="users_id" value="{{ $suratAkademik->users_id }}">
 
                         <div class="form-group row">
                             <label class="col-sm-2 col-form-label">Semester</label>
@@ -113,6 +113,20 @@
                             <label class="col-sm-2 col-form-label">Alasan Cuti Akademik</label>
                             <div class="col-sm-10">
                                 <textarea name="alasan_cuti" class="form-control rounded" id="alasan_cuti" cols="30" rows="4" required>{{ $suratAkademik->alasan_cuti }}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Status</label>
+                            <div class="col-sm-10">
+                                <select name="status" id="status" class="form-control rounded @error('status') is-invalid @enderror" required>
+                                    <option value="pending" {{ old('status', $suratAkademik->status) == 'pending' ? 'selected' : '' }}>Pending</option>
+                                    <option value="diterima" {{ old('status', $suratAkademik->status) == 'diterima' ? 'selected' : '' }}>Diterima</option>
+                                    <option value="ditolak" {{ old('status', $suratAkademik->status) == 'ditolak' ? 'selected' : '' }}>Ditolak</option>
+                                </select>
+                                @error('status')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
 
