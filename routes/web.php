@@ -87,6 +87,7 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::post('/suratAktif/bulk-update-status', [SuratAktifController::class, 'bulkUpdateStatus'])->name('suratAktif.bulkUpdateStatus');
     Route::post('/suratAktif/{suratAktif}/upload-arsip', [SuratAktifController::class, 'uploadArsip'])->name('suratAktif.uploadArsip');
     Route::post('/suratAktif/{suratAktif}/generate-arsip', [SuratAktifController::class, 'generateArsip'])->name('suratAktif.generateArsip');
+    Route::patch('/suratAktif/{suratAktif}/quick-status', [SuratAktifController::class, 'quickUpdateStatus'])->name('suratAktif.quickStatus');
     Route::resource('suratAktif', SuratAktifController::class);
     Route::get('/suratAkademik/export-template', [SuratAkademikController::class, 'exportTemplate'])->name('suratAkademik.export-template');
     Route::post('/suratAkademik/import', [SuratAkademikController::class, 'import'])->name('suratAkademik.import');
@@ -94,6 +95,7 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::post('/suratAkademik/bulk-update-status', [SuratAkademikController::class, 'bulkUpdateStatus'])->name('suratAkademik.bulkUpdateStatus');
     Route::post('/suratAkademik/{suratAkademik}/upload-arsip', [SuratAkademikController::class, 'uploadArsip'])->name('suratAkademik.uploadArsip');
     Route::post('/suratAkademik/{suratAkademik}/generate-arsip', [SuratAkademikController::class, 'generateArsip'])->name('suratAkademik.generateArsip');
+    Route::patch('/suratAkademik/{suratAkademik}/quick-status', [SuratAkademikController::class, 'quickUpdateStatus'])->name('suratAkademik.quickStatus');
     Route::resource('suratAkademik', SuratAkademikController::class);
     Route::get('/suratAkademik/{suratAkademik}/editStatus', [SuratAkademikController::class, 'editStatus'])->name('suratAkademik.editStatus');
     Route::put('/suratAkademik/{suratAkademik}/updateStatus', [SuratAkademikController::class, 'updateStatus'])->name('suratAkademik.updateStatus');

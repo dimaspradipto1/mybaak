@@ -66,7 +66,25 @@ class SuratAktifDataTable extends DataTable
                 return '<span class="badge badge-secondary px-2 py-1 text-nowrap" style="font-size: 10px; opacity: 0.85;"><i class="fa-solid fa-file-circle-xmark mr-1"></i> Belum Ada</span>';
             })
             ->addColumn('status', function ($item) {
-                return $item->status == 'pending' ? '<span class="badge badge-warning text-white px-3 py-2">Pending</span>' : ($item->status == 'diterima' ? '<span class="badge badge-success text-white px-3 py-2">Diterima</span>' : ($item->status == 'ditolak' ? '<span class="badge badge-danger text-white px-3 py-2">Ditolak</span>' : '-'));
+                $status = $item->status ?? 'pending';
+                $badgeClass = $status === 'diterima' ? 'badge-success' : ($status === 'ditolak' ? 'badge-danger' : 'badge-warning');
+                $label = ucfirst($status);
+
+                if (Gate::check('surat_aktif_edit') || Auth::user()->is_admin || Auth::user()->is_superadmin || Auth::user()->is_staffbaak) {
+                    $noUrut = sprintf('%03d', (int) ($item->no_surat ?? $item->id));
+                    $nama = htmlspecialchars($item->users->name ?? '-', ENT_QUOTES);
+                    return '<button type="button" class="btn btn-sm badge ' . $badgeClass . ' text-white px-3 py-2 border-0 shadow-sm btn-quick-status" '
+                        . 'style="cursor: pointer; font-size: 11px; border-radius: 20px;" '
+                        . 'data-url="' . route('suratAktif.quickStatus', $item) . '" '
+                        . 'data-status="' . $status . '" '
+                        . 'data-nomor="' . $noUrut . '" '
+                        . 'data-name="' . $nama . '" '
+                        . 'title="Klik untuk ubah status">'
+                        . $label . ' <i class="fa-solid fa-caret-down ml-1" style="font-size: 10px;"></i>'
+                        . '</button>';
+                }
+
+                return '<span class="badge ' . $badgeClass . ' text-white px-3 py-2" style="border-radius: 20px;">' . $label . '</span>';
             })
             ->filterColumn('status', function ($query, $keyword) {
                 $query->where('status', 'like', "%{$keyword}%");

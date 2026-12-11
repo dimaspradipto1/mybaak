@@ -508,4 +508,27 @@ class SuratAkademikController extends Controller
 
         return redirect()->back();
     }
+
+    /**
+     * Quick AJAX status update directly from table status pill button.
+     */
+    public function quickUpdateStatus(Request $request, SuratAkademik $suratAkademik)
+    {
+        $user = Auth::user();
+        if (!($user->is_admin || $user->is_superadmin || $user->is_staffbaak || $user->can('surat_akademik_edit'))) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
+        }
+
+        $validated = $request->validate([
+            'status' => 'required|in:pending,diterima,ditolak',
+        ]);
+
+        $suratAkademik->update(['status' => $validated['status']]);
+
+        return response()->json([
+            'success' => true,
+            'status' => $validated['status'],
+            'message' => 'Status Surat Akademik berhasil diubah menjadi ' . ucfirst($validated['status']),
+        ]);
+    }
 }

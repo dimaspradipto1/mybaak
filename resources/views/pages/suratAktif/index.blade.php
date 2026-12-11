@@ -355,6 +355,75 @@
     @csrf
     <div id="bulk-delete-inputs"></div>
 </form>
+<!-- Modal Quick Update Status (1-Klik per Baris) -->
+<div class="modal fade" id="modalQuickStatus" tabindex="-1" role="dialog" aria-labelledby="modalQuickStatusLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 430px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header border-0 px-4 py-3 text-white" style="background: linear-gradient(135deg, #00A551 0%, #046B26 100%);">
+                <div>
+                    <h6 class="modal-title font-weight-bold text-white mb-0" id="modalQuickStatusLabel">
+                        <i class="fa-solid fa-sliders mr-1"></i> Ubah Status Surat Aktif
+                    </h6>
+                    <small style="color: rgba(255,255,255,0.88); font-size: 11.5px;">
+                        No. <span id="qs-nomor" class="font-weight-bold">-</span> &mdash; <span id="qs-name">-</span>
+                    </small>
+                </div>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 0.9;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="small text-muted mb-3">Pilih status terbaru untuk pengajuan surat ini:</p>
+                <div class="d-flex flex-column" style="gap: 10px;">
+                    <button type="button" class="btn text-left p-3 d-flex align-items-center justify-content-between btn-choose-quick-status"
+                        data-value="pending"
+                        style="border-radius: 12px; border: 1.5px solid #fde68a; background: #fffbeb; color: #92400e;">
+                        <span class="d-flex align-items-center">
+                            <span class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 34px; height: 34px; border-radius: 10px; background: #f59e0b; color: #fff;">
+                                <i class="fa-solid fa-clock"></i>
+                            </span>
+                            <span>
+                                <strong class="d-block" style="font-size: 13.5px;">Pending</strong>
+                                <small class="text-muted">Menunggu verifikasi BAAK</small>
+                            </span>
+                        </span>
+                        <span class="qs-active-badge badge badge-warning text-white px-2 py-1" style="display: none; font-size: 10px;">Aktif</span>
+                    </button>
+
+                    <button type="button" class="btn text-left p-3 d-flex align-items-center justify-content-between btn-choose-quick-status"
+                        data-value="diterima"
+                        style="border-radius: 12px; border: 1.5px solid #bbf7d0; background: #f0fdf4; color: #166534;">
+                        <span class="d-flex align-items-center">
+                            <span class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 34px; height: 34px; border-radius: 10px; background: #16a34a; color: #fff;">
+                                <i class="fa-solid fa-check-circle"></i>
+                            </span>
+                            <span>
+                                <strong class="d-block" style="font-size: 13.5px;">Diterima</strong>
+                                <small class="text-muted">Setujui pengajuan &amp; siap dicetak</small>
+                            </span>
+                        </span>
+                        <span class="qs-active-badge badge badge-success text-white px-2 py-1" style="display: none; font-size: 10px;">Aktif</span>
+                    </button>
+
+                    <button type="button" class="btn text-left p-3 d-flex align-items-center justify-content-between btn-choose-quick-status"
+                        data-value="ditolak"
+                        style="border-radius: 12px; border: 1.5px solid #fecaca; background: #fef2f2; color: #991b1b;">
+                        <span class="d-flex align-items-center">
+                            <span class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 34px; height: 34px; border-radius: 10px; background: #dc2626; color: #fff;">
+                                <i class="fa-solid fa-times-circle"></i>
+                            </span>
+                            <span>
+                                <strong class="d-block" style="font-size: 13.5px;">Ditolak</strong>
+                                <small class="text-muted">Tolak pengajuan surat</small>
+                            </span>
+                        </span>
+                        <span class="qs-active-badge badge badge-danger text-white px-2 py-1" style="display: none; font-size: 10px;">Aktif</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -534,6 +603,57 @@
                 }
 
                 $('#modalKelolaArsip').modal('show');
+            });
+
+            // Quick Status Update per Baris (AJAX tanpa reload halaman)
+            var quickStatusUrl = '';
+            $(document).on('click', '.btn-quick-status', function() {
+                quickStatusUrl = $(this).data('url');
+                var currentStatus = $(this).data('status');
+                $('#qs-nomor').text($(this).data('nomor'));
+                $('#qs-name').text($(this).data('name'));
+
+                $('.btn-choose-quick-status').prop('disabled', false);
+                $('.btn-choose-quick-status .qs-active-badge').hide();
+                $('.btn-choose-quick-status[data-value="' + currentStatus + '"] .qs-active-badge').show();
+
+                $('#modalQuickStatus').modal('show');
+            });
+
+            $(document).on('click', '.btn-choose-quick-status', function() {
+                if (!quickStatusUrl) return;
+                var newStatus = $(this).data('value');
+                $('.btn-choose-quick-status').prop('disabled', true);
+
+                $.ajax({
+                    url: quickStatusUrl,
+                    type: 'POST',
+                    data: {
+                        _token: '{{ csrf_token() }}',
+                        _method: 'PATCH',
+                        status: newStatus
+                    },
+                    success: function(res) {
+                        $('#modalQuickStatus').modal('hide');
+                        if (window.LaravelDataTables && window.LaravelDataTables['surataktif-table']) {
+                            window.LaravelDataTables['surataktif-table'].ajax.reload(null, false);
+                        }
+                        Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'success',
+                            title: res.message || 'Status berhasil diperbarui',
+                            showConfirmButton: false,
+                            timer: 2500,
+                            timerProgressBar: true
+                        });
+                    },
+                    error: function(xhr) {
+                        $('.btn-choose-quick-status').prop('disabled', false);
+                        var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Gagal mengubah status.';
+                        Swal.fire({ icon: 'error', title: 'Gagal', text: msg });
+                    }
+                });
             });
         });
     </script>
