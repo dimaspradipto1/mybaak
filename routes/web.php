@@ -71,6 +71,7 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::resource('users', UserController::class);
     Route::get('/user/{id}/update-password', [UserController::class, 'showUpdatePasswordForm'])->name('users.showUpdatePasswordForm');
     Route::put('/user/{id}/update-password', [UserController::class, 'updatePassword'])->name('users.updatePassword');
+    Route::post('/user/{id}/reset-password', [UserController::class, 'resetPassword'])->name('users.resetPassword');
     Route::resource('tahunAkademik', TahunAkademikController::class);
     Route::post('/mahasiswa/import', [MahasiswaController::class, 'import'])->name('mahasiswa.import');
     Route::get('/mahasiswa/export-template', [MahasiswaController::class, 'exportTemplate'])->name('mahasiswa.export-template');

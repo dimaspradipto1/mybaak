@@ -82,6 +82,54 @@
             let fileName = $(this).val().split('\\').pop();
             $(this).next('.custom-file-label').addClass("selected").html(fileName);
         });
+
+        // Reset Password Default (ubahsaya) dengan konfirmasi SweetAlert2
+        $(document).on('click', '.btn-reset-password', function() {
+            var btn = $(this);
+            var url = btn.data('url');
+            var name = btn.data('name');
+            var email = btn.data('email');
+
+            Swal.fire({
+                title: 'Reset Password?',
+                html: 'Password akun <strong>' + $('<div>').text(name).html() + '</strong> (' + $('<div>').text(email).html() + ') akan direset menjadi:<br><span class="badge badge-dark mt-2 px-3 py-2" style="font-size: 13px; letter-spacing: 0.5px;">ubahsaya</span>',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#6366f1',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Ya, Reset Password',
+                cancelButtonText: 'Batal',
+                reverseButtons: true
+            }).then(function(result) {
+                if (result.isConfirmed) {
+                    btn.prop('disabled', true);
+                    $.ajax({
+                        url: url,
+                        type: 'POST',
+                        data: {
+                            _token: '{{ csrf_token() }}'
+                        },
+                        success: function(res) {
+                            btn.prop('disabled', false);
+                            Swal.fire({
+                                toast: true,
+                                position: 'top-end',
+                                icon: 'success',
+                                title: res.message || 'Password berhasil direset ke: ubahsaya',
+                                showConfirmButton: false,
+                                timer: 3500,
+                                timerProgressBar: true
+                            });
+                        },
+                        error: function(xhr) {
+                            btn.prop('disabled', false);
+                            var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Gagal mereset password.';
+                            Swal.fire({ icon: 'error', title: 'Gagal', text: msg });
+                        }
+                    });
+                }
+            });
+        });
     </script>
     @if(app()->environment('production'))
         {!! str_replace('http:', 'https:', $dataTable->scripts()) !!}

@@ -38,6 +38,7 @@ class UserDataTable extends DataTable
                 $btn = '<div class="d-flex justify-content-center align-items-center" style="gap: 5px;">';
                 if (Gate::check('users_edit')) {
                     $btn .= '<a href="' . route('users.updatePassword', $user->id) . '" class="btn btn-sm btn-info text-white rounded shadow-sm d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;" title="Update Password"><i class="fa-solid fa-key" style="font-size: 11px;"></i></a>';
+                    $btn .= '<button type="button" class="btn btn-sm btn-secondary text-white rounded shadow-sm d-flex align-items-center justify-content-center btn-reset-password" style="width: 30px; height: 30px; background-color: #6366f1; border-color: #6366f1;" title="Reset Password (Default: ubahsaya)" data-url="' . route('users.resetPassword', $user->id) . '" data-name="' . htmlspecialchars($user->name, ENT_QUOTES) . '" data-email="' . htmlspecialchars($user->email, ENT_QUOTES) . '"><i class="fa-solid fa-rotate-left" style="font-size: 11px;"></i></button>';
                     $btn .= '<a href="' . route('users.edit', $user->id) . '" class="btn btn-sm btn-warning text-white rounded shadow-sm d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;" title="Edit"><i class="fa-solid fa-pen-to-square" style="font-size: 11px;"></i></a>';
                 }
                 if (Gate::check('users_delete')) {

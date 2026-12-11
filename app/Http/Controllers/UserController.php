@@ -159,6 +159,35 @@ class UserController extends Controller
         return redirect()->route('users.index');
     }
 
+    public function resetPassword(Request $request, $id)
+    {
+        if (!\Illuminate\Support\Facades\Gate::allows('users_edit')) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
+            }
+            abort(403, 'Akses ditolak.');
+        }
+
+        $user = User::findOrFail($id);
+        $user->password = Hash::make('ubahsaya');
+        $user->save();
+
+        $message = "Password untuk {$user->name} berhasil direset menjadi: ubahsaya";
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+            ]);
+        }
+
+        Alert::success('Berhasil', $message)
+            ->autoclose(4000)
+            ->toToast()
+            ->timerProgressBar();
+        return redirect()->route('users.index');
+    }
+
     public function import(Request $request)
     {
         $request->validate([
