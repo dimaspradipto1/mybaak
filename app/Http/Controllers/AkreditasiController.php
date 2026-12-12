@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class AkreditasiController extends Controller
@@ -157,8 +158,14 @@ class AkreditasiController extends Controller
         $this->hapusDokumen($fileTerunggah);
         Log::error('Error menyimpan Akreditasi: ' . $th->getMessage());
 
-        Alert::error('Gagal', 'Dokumen gagal disimpan. Silakan coba lagi atau hubungi admin.')
-            ->autoclose(5000)->toToast()->timerProgressBar()
+        // Penyebab teknis hanya ditampilkan ke admin, pengguna lain cukup pesan umum.
+        $user = Auth::user();
+        $pesan = $user->is_superadmin || $user->is_admin
+            ? 'Dokumen gagal disimpan: ' . e(Str::limit($th->getMessage(), 200))
+            : 'Dokumen gagal disimpan. Silakan coba lagi atau hubungi admin.';
+
+        Alert::error('Gagal', $pesan)
+            ->autoclose(10000)->toToast()->timerProgressBar()
             ->iconHtml('<i class="fa fa-times-circle"></i>');
 
         return redirect()->back()->withInput();
