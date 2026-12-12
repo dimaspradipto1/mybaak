@@ -10,6 +10,10 @@
     </div>
 </div>
 
+@include('components.tag-users-input', [
+    'selectedTagIds' => isset($akreditasi) ? $akreditasi->documentTags()->pluck('user_id')->all() : [],
+])
+
 <div class="form-group row">
     <label class="col-sm-2 col-form-label" for="file-input">Upload Dokumen</label>
     <div class="col-sm-10">
@@ -34,10 +38,6 @@
         <iframe id="preview-frame" title="Preview dokumen" style="width: 100%; height: 500px; border: 1px solid #e3e6f0;"></iframe>
     </div>
 </div>
-
-@include('components.tag-users-input', [
-    'selectedTagIds' => isset($akreditasi) ? $akreditasi->documentTags()->pluck('user_id')->all() : [],
-])
 
 <button type="submit" class="btn btn-primary rounded text-uppercase btn-sm">
     <i class="fa-solid fa-save"></i> Submit

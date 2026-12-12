@@ -41,6 +41,8 @@
                             </div>
                         </div>
 
+                        @include('components.tag-users-input', ['selectedTagIds' => \Illuminate\Support\Facades\Schema::hasTable('document_tags') ? $sopakademik->documentTags()->pluck('user_id')->all() : []])
+
                         <!-- File SOP -->
                         <div class="form-group row">
                             <label class="col-sm-2 col-form-label">Upload SOP</label>
@@ -58,8 +60,6 @@
                                 </div>
                             </div>
                         </div>
-
-                        @include('components.tag-users-input', ['selectedTagIds' => \Illuminate\Support\Facades\Schema::hasTable('document_tags') ? $sopakademik->documentTags()->pluck('user_id')->all() : []])
 
                         <!-- Submit button -->
                         <button type="submit" class="btn btn-primary rounded text-uppercase btn-sm">

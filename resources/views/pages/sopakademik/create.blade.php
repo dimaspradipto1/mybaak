@@ -42,6 +42,8 @@
                             </div>
                         </div>
 
+                        @include('components.tag-users-input')
+
                         <!-- File SOP -->
                         <div class="form-group row">
                             <label class="col-sm-2 col-form-label">Upload SOP</label>
@@ -62,8 +64,6 @@
                                 </div>
                             </div>
                         </div>
-
-                        @include('components.tag-users-input')
 
                         <!-- Submit button -->
                         <button type="submit" class="btn btn-primary rounded text-uppercase btn-sm">

@@ -100,6 +100,8 @@
                         </div>
 
 
+                        @include('components.tag-users-input')
+
                         <div class="form-group row">
                             <label class="col-sm-2 col-form-label">Upload Dokumen</label>
                             <div class="col-sm-10">
@@ -118,8 +120,6 @@
                                 </div>
                             </div>
                         </div>
-
-                        @include('components.tag-users-input')
 
                         <!-- Submit button -->
                         <button type="submit" class="btn btn-primary rounded text-uppercase btn-sm">

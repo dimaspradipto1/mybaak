@@ -46,6 +46,8 @@
                             </div>
                         </div>
 
+                        @include('components.tag-users-input', ['selectedTagIds' => \Illuminate\Support\Facades\Schema::hasTable('document_tags') ? $wasdalbin->documentTags()->pluck('user_id')->all() : []])
+
                         <div class="form-group row">
                             <label class="col-sm-2 col-form-label">Upload Dokumen</label>
                             <div class="col-sm-10">
@@ -61,8 +63,6 @@
                                 </div>
                             </div>
                         </div>
-
-                        @include('components.tag-users-input', ['selectedTagIds' => \Illuminate\Support\Facades\Schema::hasTable('document_tags') ? $wasdalbin->documentTags()->pluck('user_id')->all() : []])
 
                         <!-- Submit button -->
                         <button type="submit" class="btn btn-primary rounded text-uppercase btn-sm">
