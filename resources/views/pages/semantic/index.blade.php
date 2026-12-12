@@ -41,31 +41,125 @@
             text-decoration: underline !important;
         }
 
-        .shortcut-item {
-            cursor: pointer;
-            transition: all 0.2s;
+        /* Landing Style */
+        .landing-page {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        .landing-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 30px;
+        }
+
+        .landing-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #046B26 !important;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
             text-decoration: none !important;
         }
 
-        .shortcut-item:hover .icon-circle {
-            background: #f8f9fa !important;
-            transform: scale(1.05);
+        .landing-brand img {
+            width: 34px;
+            height: 34px;
+            object-fit: contain;
         }
 
-        /* Landing Style */
+        .landing-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .landing-header .user-avatar {
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            border: 0;
+            font-size: 16px;
+        }
+
         .landing-container {
+            flex: 1;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 90vh;
+            padding: 24px 0 48px;
         }
 
         .google-logo {
             font-size: 90px;
             font-weight: 500;
             letter-spacing: -4px;
-            margin-bottom: 30px;
+            line-height: 1.15;
+        }
+
+        .landing-tagline {
+            color: #5f6368;
+            font-size: 15px;
+            line-height: 1.5;
+            margin: 6px 0 30px;
+            padding: 0 24px;
+            text-align: center;
+            text-wrap: balance;
+        }
+
+        .landing-cta {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .landing-cta .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 46px;
+            padding: 0 24px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .landing-cta .btn-search {
+            background: #f8f9fa;
+            border: 1px solid #dadce0;
+            color: #202124;
+        }
+
+        .landing-cta .btn-search:hover {
+            background: #f1f3f4;
+        }
+
+        .landing-cta .btn-main {
+            background: #046B26;
+            border: 1px solid #046B26;
+            color: #fff;
+        }
+
+        .landing-cta .btn-main:hover {
+            background: #03541e;
+        }
+
+        .landing-shortcuts {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            max-width: 584px;
+            margin-top: 32px;
+            padding: 0 12px;
         }
 
         .search-wrapper {
@@ -156,14 +250,6 @@
             border-bottom: 3px solid #1a73e8;
         }
 
-        .top-right-nav {
-            position: absolute;
-            top: 16px;
-            right: 24px;
-            z-index: 1000;
-            gap: 10px;
-        }
-
         .btn-uis-primary {
             background-color: #046B26;
             color: #ffffff !important;
@@ -207,18 +293,36 @@
         }
 
         .shortcut-item {
-            text-decoration: none !important;
             display: flex;
+            flex: 1 1 0;
             flex-direction: column;
             align-items: center;
-            width: 96px;
-            padding: 10px 6px;
+            min-width: 0;
+            max-width: 110px;
+            padding: 12px 4px;
             border-radius: 12px;
+            color: #3c4043 !important;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.35;
+            text-align: center;
+            text-decoration: none !important;
             transition: background 0.2s ease;
         }
 
         .shortcut-item:hover {
             background: #f1f5f9;
+        }
+
+        .shortcut-item .icon-circle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            margin-bottom: 8px;
+            border-radius: 50%;
+            font-size: 18px;
         }
 
         .btn-google-login {
@@ -261,14 +365,20 @@
         }
 
         .footer {
-            background: #f2f2f2;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px 20px;
+            background: #f8f9fa;
             padding: 15px 30px;
-            border-top: 1px solid #dadce0;
-            color: #70757a;
-            font-size: 14px;
-            position: absolute;
-            bottom: 0;
-            width: 100%;
+            border-top: 1px solid #e5e7eb;
+            color: #5f6368;
+            font-size: 13px;
+        }
+
+        .footer a {
+            color: #5f6368;
         }
 
         /* Account Avatar Style */
@@ -479,12 +589,52 @@
 
         /* Mobile Adjustments */
         @media (max-width: 767px) {
-            .google-logo {
-                font-size: 45px;
-                letter-spacing: -2px;
-                margin-bottom: 20px;
+            .landing-header {
+                padding: 12px 16px;
             }
 
+            .landing-header .btn-uis-primary,
+            .landing-header .btn-uis-outline {
+                padding: 7px 14px;
+                font-size: 13px;
+            }
+
+            .landing-container {
+                padding: 16px 0 32px;
+            }
+
+            .google-logo {
+                font-size: 56px;
+                letter-spacing: -2px;
+            }
+
+            .landing-tagline {
+                font-size: 14px;
+                margin-bottom: 24px;
+            }
+
+            .landing-cta {
+                gap: 10px;
+                margin-top: 16px;
+            }
+
+            .landing-cta .btn {
+                flex: 1 1 0;
+                padding: 0 8px;
+                font-size: 14px;
+                white-space: nowrap;
+            }
+
+            .landing-shortcuts {
+                gap: 4px;
+                margin-top: 24px;
+            }
+
+            .footer {
+                justify-content: center;
+                padding: 14px 16px;
+                text-align: center;
+            }
         }
     </style>
 </head>
@@ -492,151 +642,112 @@
 <body>
 
     @if (!$query)
-        <div class="top-right-nav d-flex align-items-center">
-            @auth
-                <a href="{{ route('dashboard') }}" class="btn-uis-primary">
-                    <i class="fa-solid fa-gauge-high"></i> Dashboard
+        @php
+            $user = Auth::user();
+
+            // Pintasan mengikuti hak akses menu di sidebar dashboard
+            $shortcuts = $user
+                ? array_filter([
+                    ['show' => $user->is_mahasiswa || Gate::check('surat_aktif_view'), 'url' => route('suratAktif.index'), 'label' => 'Surat Aktif', 'icon' => 'fa-file-lines', 'bg' => '#fee2e2', 'color' => '#dc2626'],
+                    ['show' => $user->is_mahasiswa || Gate::check('surat_akademik_view'), 'url' => route('suratAkademik.index'), 'label' => 'Surat Akademik', 'icon' => 'fa-file-signature', 'bg' => '#fef3c7', 'color' => '#b45309'],
+                    ['show' => Gate::check('arsip_utama_view'), 'url' => route('arsiputama.index'), 'label' => 'Arsip Utama', 'icon' => 'fa-folder-open', 'bg' => '#dbeafe', 'color' => '#2563eb'],
+                    ['show' => true, 'url' => route('profile.index'), 'label' => 'Profil Saya', 'icon' => 'fa-user', 'bg' => '#dcfce7', 'color' => '#046B26'],
+                ], fn ($item) => $item['show'])
+                : [
+                    ['url' => route('register'), 'label' => 'Daftar Akun', 'icon' => 'fa-user-plus', 'bg' => '#dcfce7', 'color' => '#046B26'],
+                    ['url' => route('login'), 'label' => 'Masuk', 'icon' => 'fa-right-to-bracket', 'bg' => '#dbeafe', 'color' => '#2563eb'],
+                    ['url' => route('suratAktif.create'), 'label' => 'Surat Aktif', 'icon' => 'fa-file-lines', 'bg' => '#fee2e2', 'color' => '#dc2626'],
+                    ['url' => route('suratAkademik.create'), 'label' => 'Surat Akademik', 'icon' => 'fa-file-signature', 'bg' => '#fef3c7', 'color' => '#b45309'],
+                ];
+        @endphp
+
+        <div class="landing-page">
+            <header class="landing-header">
+                <a href="{{ route('semantic.index') }}" class="landing-brand">
+                    <img src="{{ asset('assets/images/logouis.png') }}" alt="Logo Universitas Ibnu Sina">
+                    <span>MYBAAK</span>
                 </a>
-                <div class="dropdown">
-                    <div class="user-avatar" id="userMenu" data-toggle="dropdown" aria-haspopup="true"
-                        aria-expanded="false">
-                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                    </div>
-                    <div class="dropdown-menu dropdown-menu-right shadow border-0 mt-2 p-3 text-center"
-                        style="width: 280px; border-radius: 12px;">
-                        <div class="user-avatar mx-auto mb-2" style="width: 60px; height: 60px; font-size: 24px;">
-                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+
+                <div class="landing-actions">
+                    @auth
+                        <div class="dropdown">
+                            <button type="button" class="user-avatar" id="userMenu" data-toggle="dropdown"
+                                aria-haspopup="true" aria-expanded="false" aria-label="Menu akun">
+                                {{ strtoupper(substr($user->name, 0, 1)) }}
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right shadow border-0 mt-2 p-3 text-center"
+                                aria-labelledby="userMenu" style="width: 280px; border-radius: 12px;">
+                                <h6 class="mb-0 font-weight-bold">{{ $user->name }}</h6>
+                                <p class="small text-muted mb-3 text-break">{{ $user->email }}</p>
+                                <a href="{{ route('dashboard') }}"
+                                    class="btn-uis-primary w-100 justify-content-center mb-2">Buka Dashboard</a>
+                                <a href="{{ route('logout') }}"
+                                    class="btn btn-light btn-block btn-sm border rounded-pill py-2">Keluar</a>
+                            </div>
                         </div>
-                        <h6 class="mb-0 font-weight-bold">{{ Auth::user()->name }}</h6>
-                        <p class="small text-muted mb-3">{{ Auth::user()->email }}</p>
-                        <hr>
-                        <a href="{{ route('dashboard') }}"
-                            class="btn btn-success btn-block btn-sm mb-2 rounded-pill">Buka Dashboard MYBAAK</a>
-                        <a href="{{ route('logout') }}"
-                            class="btn btn-light btn-block btn-sm border rounded-pill">Keluar</a>
-                    </div>
+                    @else
+                        <a href="{{ route('register') }}" class="btn-uis-outline">
+                            <span>Daftar<span class="d-none d-sm-inline"> Mahasiswa</span></span>
+                        </a>
+                        <a href="{{ route('login') }}" class="btn-uis-primary">Masuk</a>
+                    @endauth
                 </div>
-            @else
-                <a href="{{ route('register') }}" class="btn-uis-outline">
-                    <i class="fa-solid fa-user-plus"></i> Daftar Mahasiswa
-                </a>
-                <a href="{{ route('login') }}" class="btn-uis-primary">
-                    <i class="fa-solid fa-right-to-bracket"></i> Masuk
-                </a>
-            @endauth
-        </div>
+            </header>
 
-        <div class="landing-container">
-            <div class="google-logo text-center position-relative">
-                <span style="color: #4285F4;">A</span><span style="color: #EA4335;">r</span><span
-                    style="color: #FBBC05;">s</span><span style="color: #34A853;">i</span><span
-                    style="color: #EA4335;">p</span>
-                <span style="color: #4285F4;">U</span><span style="color: #34A853;">I</span><span
-                    style="color: #FBBC05;">S</span>
-                <div style="color: #5f6368; font-size: 14px; font-weight: 500; margin-top: -10px; letter-spacing: 0.2px;">
-                    Portal Arsip Digital &amp; Layanan Akademik MYBAAK Universitas Ibnu Sina
+            <main class="landing-container">
+                <div class="google-logo text-center">
+                    <span style="color: #4285F4;">A</span><span style="color: #EA4335;">r</span><span
+                        style="color: #FBBC05;">s</span><span style="color: #34A853;">i</span><span
+                        style="color: #EA4335;">p</span>
+                    <span style="color: #4285F4;">U</span><span style="color: #34A853;">I</span><span
+                        style="color: #FBBC05;">S</span>
                 </div>
-            </div>
+                <p class="landing-tagline">Portal Arsip Digital &amp; Layanan Akademik Universitas Ibnu Sina</p>
 
-            <div class="search-wrapper px-3">
-                <form action="{{ route('semantic.index') }}" method="GET">
-                    <input type="hidden" name="tab" value="{{ $tab }}">
-                    <div class="search-bar-landing">
-                        <i class="fa-solid fa-magnifying-glass text-muted mr-3"></i>
-                        <input type="text" name="q" class="form-control border-0 no-focus py-4"
-                            placeholder="{{ $tab == 'gambar' ? 'Cari gambar arsip...' : 'Cari dokumen arsip, SK, LPJ, atau pedoman UIS...' }}"
-                            autofocus autocomplete="off">
-                    </div>
-                    <div class="text-center mt-4 d-flex flex-wrap justify-content-center" style="gap: 10px;">
-                        <button type="submit" class="btn btn-light px-4 py-2 border shadow-sm font-weight-medium"
-                            style="background: #f8f9fa; border-radius: 8px;">
-                            <i class="fa-solid fa-magnifying-glass mr-1 text-muted"></i> Cari Arsip
-                        </button>
-                        @auth
-                            <a href="{{ route('dashboard') }}" class="btn btn-success px-4 py-2 border-0 shadow-sm font-weight-medium"
-                                style="background: #046B26; border-radius: 8px;">
-                                <i class="fa-solid fa-gauge-high mr-1"></i> Buka Dashboard MYBAAK
-                            </a>
-                        @else
-                            <a href="{{ route('register') }}" class="btn btn-success px-4 py-2 border-0 shadow-sm font-weight-medium"
-                                style="background: #046B26; border-radius: 8px;">
-                                <i class="fa-solid fa-user-plus mr-1"></i> Daftar Akun Mahasiswa
-                            </a>
-                        @endauth
-                    </div>
-                </form>
-            </div>
+                <div class="search-wrapper px-3">
+                    <form action="{{ route('semantic.index') }}" method="GET">
+                        <input type="hidden" name="tab" value="{{ $tab }}">
+                        <div class="search-bar-landing">
+                            <i class="fa-solid fa-magnifying-glass text-muted mr-2"></i>
+                            <input type="text" name="q" class="form-control border-0 no-focus py-4 px-1"
+                                placeholder="{{ $tab == 'gambar' ? 'Cari gambar arsip...' : 'Cari SK, LPJ, atau pedoman...' }}"
+                                aria-label="Cari arsip" autofocus autocomplete="off">
+                        </div>
+                        <div class="landing-cta">
+                            <button type="submit" class="btn btn-search">
+                                <i class="fa-solid fa-magnifying-glass text-muted"></i> Cari Arsip
+                            </button>
+                            @auth
+                                <a href="{{ route('dashboard') }}" class="btn btn-main">
+                                    <i class="fa-solid fa-gauge-high"></i> Buka Dashboard
+                                </a>
+                            @else
+                                <a href="{{ route('register') }}" class="btn btn-main">
+                                    <i class="fa-solid fa-user-plus"></i> Daftar Mahasiswa
+                                </a>
+                            @endauth
+                        </div>
+                    </form>
+                </div>
 
-            <div class="d-flex flex-wrap justify-content-center mt-4 px-3" style="gap: 12px;">
-                @guest
-                    <a href="{{ route('register') }}" class="shortcut-item text-center">
-                        <div class="icon-circle mb-2 d-flex align-items-center justify-content-center"
-                            style="width: 48px; height: 48px; border-radius: 50%; background: #dcfce7;">
-                            <i class="fa-solid fa-user-plus text-success"></i>
-                        </div>
-                        <span class="small font-weight-medium text-dark">Daftar Akun</span>
-                    </a>
-                    <a href="{{ route('login') }}" class="shortcut-item text-center">
-                        <div class="icon-circle mb-2 d-flex align-items-center justify-content-center"
-                            style="width: 48px; height: 48px; border-radius: 50%; background: #dbeafe;">
-                            <i class="fa-solid fa-right-to-bracket text-primary"></i>
-                        </div>
-                        <span class="small font-weight-medium text-dark">Masuk</span>
-                    </a>
-                    <a href="{{ route('suratAktif.create') }}" class="shortcut-item text-center">
-                        <div class="icon-circle mb-2 d-flex align-items-center justify-content-center"
-                            style="width: 48px; height: 48px; border-radius: 50%; background: #fee2e2;">
-                            <i class="fa-solid fa-file-pdf text-danger"></i>
-                        </div>
-                        <span class="small font-weight-medium text-dark">Surat Aktif</span>
-                    </a>
-                    <a href="{{ route('suratAkademik.create') }}" class="shortcut-item text-center">
-                        <div class="icon-circle mb-2 d-flex align-items-center justify-content-center"
-                            style="width: 48px; height: 48px; border-radius: 50%; background: #fef3c7;">
-                            <i class="fa-solid fa-file-signature text-warning"></i>
-                        </div>
-                        <span class="small font-weight-medium text-dark">Surat Akademik</span>
-                    </a>
-                @else
-                    <a href="{{ route('dashboard') }}" class="shortcut-item text-center">
-                        <div class="icon-circle mb-2 d-flex align-items-center justify-content-center"
-                            style="width: 48px; height: 48px; border-radius: 50%; background: #dcfce7;">
-                            <i class="fa-solid fa-gauge-high text-success"></i>
-                        </div>
-                        <span class="small font-weight-medium text-dark">Dashboard</span>
-                    </a>
-                    <a href="{{ route('suratAktif.index') }}" class="shortcut-item text-center">
-                        <div class="icon-circle mb-2 d-flex align-items-center justify-content-center"
-                            style="width: 48px; height: 48px; border-radius: 50%; background: #fee2e2;">
-                            <i class="fa-solid fa-file-pdf text-danger"></i>
-                        </div>
-                        <span class="small font-weight-medium text-dark">Surat Aktif</span>
-                    </a>
-                    <a href="{{ route('suratAkademik.index') }}" class="shortcut-item text-center">
-                        <div class="icon-circle mb-2 d-flex align-items-center justify-content-center"
-                            style="width: 48px; height: 48px; border-radius: 50%; background: #fef3c7;">
-                            <i class="fa-solid fa-file-signature text-warning"></i>
-                        </div>
-                        <span class="small font-weight-medium text-dark">Surat Akademik</span>
-                    </a>
-                    <a href="{{ route('arsiputama.index') }}" class="shortcut-item text-center">
-                        <div class="icon-circle mb-2 d-flex align-items-center justify-content-center"
-                            style="width: 48px; height: 48px; border-radius: 50%; background: #dbeafe;">
-                            <i class="fa-solid fa-folder-open text-primary"></i>
-                        </div>
-                        <span class="small font-weight-medium text-dark">Arsip Utama</span>
-                    </a>
-                @endguest
-            </div>
-        </div>
-        <div class="footer d-flex flex-wrap justify-content-between align-items-center">
-            <div>
-                <span><strong>MYBAAK</strong> &mdash; Universitas Ibnu Sina (UIS)</span>
-            </div>
-            <div class="d-flex" style="gap: 16px;">
-                <a href="{{ route('login') }}" class="text-muted text-decoration-none">Masuk</a>
-                <a href="{{ route('register') }}" class="text-muted text-decoration-none">Daftar Mahasiswa</a>
-            </div>
+                @if (count($shortcuts) > 1)
+                    <nav class="landing-shortcuts" aria-label="Pintasan layanan">
+                        @foreach ($shortcuts as $item)
+                            <a href="{{ $item['url'] }}" class="shortcut-item">
+                                <span class="icon-circle"
+                                    style="background: {{ $item['bg'] }}; color: {{ $item['color'] }};">
+                                    <i class="fa-solid {{ $item['icon'] }}"></i>
+                                </span>
+                                {{ $item['label'] }}
+                            </a>
+                        @endforeach
+                    </nav>
+                @endif
+            </main>
+
+            <footer class="footer">
+                <span>&copy; {{ date('Y') }} <strong>MYBAAK</strong> &mdash; Universitas Ibnu Sina (UIS)</span>
+            </footer>
         </div>
     @else
         <div class="results-header pt-2 pb-0 px-3 px-md-4">
