@@ -152,16 +152,6 @@
             background: #03541e;
         }
 
-        .landing-shortcuts {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            width: 100%;
-            max-width: 584px;
-            margin-top: 32px;
-            padding: 0 12px;
-        }
-
         .search-wrapper {
             width: 100%;
             max-width: 584px;
@@ -290,39 +280,6 @@
         .btn-uis-outline:hover {
             background-color: #ecfdf5;
             color: #03541e !important;
-        }
-
-        .shortcut-item {
-            display: flex;
-            flex: 1 1 0;
-            flex-direction: column;
-            align-items: center;
-            min-width: 0;
-            max-width: 110px;
-            padding: 12px 4px;
-            border-radius: 12px;
-            color: #3c4043 !important;
-            font-size: 13px;
-            font-weight: 500;
-            line-height: 1.35;
-            text-align: center;
-            text-decoration: none !important;
-            transition: background 0.2s ease;
-        }
-
-        .shortcut-item:hover {
-            background: #f1f5f9;
-        }
-
-        .shortcut-item .icon-circle {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 50px;
-            height: 50px;
-            margin-bottom: 8px;
-            border-radius: 50%;
-            font-size: 18px;
         }
 
         .btn-google-login {
@@ -625,11 +582,6 @@
                 white-space: nowrap;
             }
 
-            .landing-shortcuts {
-                gap: 4px;
-                margin-top: 24px;
-            }
-
             .footer {
                 justify-content: center;
                 padding: 14px 16px;
@@ -644,14 +596,6 @@
     @if (!$query)
         @php
             $user = Auth::user();
-
-            // Pintasan hanya untuk pengunjung yang belum login
-            $shortcuts = [
-                ['url' => route('register'), 'label' => 'Daftar Akun', 'icon' => 'fa-user-plus', 'bg' => '#dcfce7', 'color' => '#046B26'],
-                ['url' => route('login'), 'label' => 'Masuk', 'icon' => 'fa-right-to-bracket', 'bg' => '#dbeafe', 'color' => '#2563eb'],
-                ['url' => route('suratAktif.create'), 'label' => 'Surat Aktif', 'icon' => 'fa-file-lines', 'bg' => '#fee2e2', 'color' => '#dc2626'],
-                ['url' => route('suratAkademik.create'), 'label' => 'Surat Akademik', 'icon' => 'fa-file-signature', 'bg' => '#fef3c7', 'color' => '#b45309'],
-            ];
         @endphp
 
         <div class="landing-page">
@@ -714,28 +658,10 @@
                                 <a href="{{ route('dashboard') }}" class="btn btn-main">
                                     <i class="fa-solid fa-gauge-high"></i> Buka Dashboard
                                 </a>
-                            @else
-                                <a href="{{ route('register') }}" class="btn btn-main">
-                                    <i class="fa-solid fa-user-plus"></i> Daftar Mahasiswa
-                                </a>
                             @endauth
                         </div>
                     </form>
                 </div>
-
-                @guest
-                    <nav class="landing-shortcuts" aria-label="Pintasan layanan">
-                        @foreach ($shortcuts as $item)
-                            <a href="{{ $item['url'] }}" class="shortcut-item">
-                                <span class="icon-circle"
-                                    style="background: {{ $item['bg'] }}; color: {{ $item['color'] }};">
-                                    <i class="fa-solid {{ $item['icon'] }}"></i>
-                                </span>
-                                {{ $item['label'] }}
-                            </a>
-                        @endforeach
-                    </nav>
-                @endguest
             </main>
 
             <footer class="footer">
