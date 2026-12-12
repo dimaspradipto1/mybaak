@@ -23,33 +23,20 @@
                         @csrf
 
                         <div class="form-group row">
-                            <label class="col-sm-2 col-form-label">Akun Pengguna (Login)</label>
+                            <label class="col-sm-2 col-form-label">Nama Pegawai</label>
                             <div class="col-sm-10">
                                 <select name="users_id" id="users_id"
                                     class="form-control rounded @error('users_id') is-invalid @enderror"
                                     data-live-search="true">
-                                    <option value="">-- Pilih Akun Login Pengguna --</option>
+                                    <option value="">-- Pilih Pegawai (Akun Pengguna) --</option>
                                     @foreach ($users as $user)
-                                        <option value="{{ $user->id }}" data-name="{{ $user->name }}"
+                                        <option value="{{ $user->id }}"
                                             {{ old('users_id') == $user->id ? 'selected' : '' }}>{{ $user->name }} ({{ $user->email }})
                                         </option>
                                     @endforeach
                                 </select>
-                                <small class="text-muted">Menghubungkan data pegawai ini dengan akun login sistem.</small>
+                                <small class="text-muted">Nama pegawai otomatis mengikuti nama lengkap & gelar pada akun pengguna.</small>
                                 @error('users_id')
-                                    <span class="text-danger small d-block">{{ $message }}</span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="form-group row">
-                            <label class="col-sm-2 col-form-label">Nama Lengkap & Gelar</label>
-                            <div class="col-sm-10">
-                                <input type="text" name="nama_staff" id="nama_staff" value="{{ old('nama_staff') }}"
-                                    placeholder="Otomatis terisi dari akun, tambahkan gelar jika perlu (cth: Dr. ..., S.Kom., M.Kom.)"
-                                    class="form-control rounded @error('nama_staff') is-invalid @enderror">
-                                <small class="text-muted">Nama beserta gelar akademik yang akan tercetak pada surat resmi.</small>
-                                @error('nama_staff')
                                     <span class="text-danger small d-block">{{ $message }}</span>
                                 @enderror
                             </div>
@@ -256,16 +243,6 @@
     <script>
         $(document).ready(function() {
             $('#users_id').select2();
-
-            // Auto-fill nama_staff saat akun pengguna dipilih
-            $('#users_id').on('change', function() {
-                var selectedName = $(this).find('option:selected').data('name') || '';
-                if (selectedName) {
-                    $('#nama_staff').val(selectedName);
-                } else {
-                    $('#nama_staff').val('');
-                }
-            });
 
             function toggleProdiSync() {
                 if ($('#kategori').val() === 'Dosen') {

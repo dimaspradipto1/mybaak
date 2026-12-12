@@ -73,9 +73,11 @@ class PegawaiController extends Controller
     public function store(PegawaiRequest $request)
     {
         try {
+            $selectedUser = User::findOrFail($request->users_id);
+
             $pegawai = new Pegawai();
-            $pegawai->users_id   = $request->users_id;
-            $pegawai->nama_staff = $request->nama_staff;
+            $pegawai->users_id   = $selectedUser->id;
+            $pegawai->nama_staff = $selectedUser->name;
             $pegawai->jabatan    = $request->jabatan;
             $pegawai->nidn       = $request->filled('nidn') ? $request->nidn : null;
             $pegawai->nup        = $request->filled('nup') ? $request->nup : null;
@@ -162,7 +164,7 @@ class PegawaiController extends Controller
         $request->validate([
             'url'              => 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048',
             'users_id'         => 'required|exists:users,id',
-            'nama_staff'       => 'required|string|max:255',
+            'nama_staff'       => 'nullable|string|max:255',
             'jabatan'          => 'required|string|max:255',
             'kategori'         => 'nullable|in:Tendik,Dosen',
             'nidn'             => 'nullable|string|max:50',
@@ -173,9 +175,11 @@ class PegawaiController extends Controller
             'program_studi_id' => 'nullable|exists:program_studis,id',
         ]);
 
+        $selectedUser = User::findOrFail($request->users_id);
+
         // Mengupdate data lainnya
-        $pegawai->users_id   = $request->users_id;
-        $pegawai->nama_staff = $request->nama_staff;
+        $pegawai->users_id   = $selectedUser->id;
+        $pegawai->nama_staff = $selectedUser->name;
         $pegawai->jabatan    = $request->jabatan;
         $pegawai->nidn       = $request->filled('nidn') ? $request->nidn : null;
         $pegawai->nup        = $request->filled('nup') ? $request->nup : null;

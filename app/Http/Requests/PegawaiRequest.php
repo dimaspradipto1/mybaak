@@ -17,7 +17,7 @@ class PegawaiRequest extends FormRequest
 
         return [
             'users_id'         => 'required|exists:users,id|unique:pegawais,users_id,' . $pegawaiId,
-            'nama_staff'       => 'required|string|max:255',
+            'nama_staff'       => 'nullable|string|max:255',
             'jabatan'          => 'required|string|max:255',
             'kategori'         => 'nullable|in:Tendik,Dosen',
             'nidn'             => 'nullable|string|max:50|unique:pegawais,nidn,' . $pegawaiId,
