@@ -556,9 +556,9 @@ class SuratAkademikController extends Controller
     /**
      * Otomatis arsipkan PDF ke Google Drive jika status diterima dan berkas belum ada.
      */
-    public function autoArchiveIfApproved(SuratAkademik $suratAkademik): bool
+    public function autoArchiveIfApproved(SuratAkademik $suratAkademik, bool $force = false): bool
     {
-        if ($suratAkademik->status !== 'diterima' || !empty($suratAkademik->file)) {
+        if ($suratAkademik->status !== 'diterima' || (!$force && !empty($suratAkademik->file))) {
             return false;
         }
 

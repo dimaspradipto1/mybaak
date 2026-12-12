@@ -549,9 +549,9 @@ class SuratAktifController extends Controller
     /**
      * Otomatis arsipkan PDF ke Google Drive jika status diterima dan berkas belum ada.
      */
-    public function autoArchiveIfApproved(SuratAktif $suratAktif): bool
+    public function autoArchiveIfApproved(SuratAktif $suratAktif, bool $force = false): bool
     {
-        if ($suratAktif->status !== 'diterima' || !empty($suratAktif->file)) {
+        if ($suratAktif->status !== 'diterima' || (!$force && !empty($suratAktif->file))) {
             return false;
         }
 

@@ -94,23 +94,6 @@ class SuratAkademikDataTable extends DataTable
             ->addColumn('action', function ($item) {
                 $actions = '';
 
-                // Tombol Arsip Google Drive (Upload / Generate)
-                if (Gate::check('surat_akademik_edit') || Gate::check('surat_akademik_delete')) {
-                    $actions .= '
-                        <button type="button" class="btn btn-sm btn-info text-white py-2 px-2 px-md-3 mb-1 mr-1 mr-md-2 rounded btn-arsip-modal" 
-                            data-id="' . $item->id . '" 
-                            data-type="Surat Layanan Akademik"
-                            data-nomor="' . sprintf('%03d', (int) ($item->no_surat ?? $item->id)) . '" 
-                            data-name="' . htmlspecialchars($item->user->name ?? '-', ENT_QUOTES) . '" 
-                            data-file="' . ($item->file ?? '') . '"
-                            data-action-upload="' . route('suratAkademik.uploadArsip', $item) . '"
-                            data-action-generate="' . route('suratAkademik.generateArsip', $item) . '"
-                            title="Kelola Berkas Arsip Google Drive">
-                            <i class="fa-brands fa-google-drive"></i><span class="d-none d-md-inline"> Arsip</span>
-                        </button>
-                    ';
-                }
-
                 if (Gate::check('surat_akademik_edit') || Gate::check('surat_akademik_delete')) {
                     $actions .= '<a href="' . route('suratAkademik.show', $item) . '" class="btn btn-sm btn-success text-white py-2 px-2 px-md-3 mb-1 mr-1 mr-md-2 rounded" title="Cetak Surat" target="_blank"><i class="fa-solid fa-print"></i><span class="d-none d-md-inline"> Cetak</span></a>';
                 }

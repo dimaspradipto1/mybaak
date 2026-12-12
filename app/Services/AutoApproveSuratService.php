@@ -16,13 +16,13 @@ class AutoApproveSuratService
     private const CACHE_LOCK_KEY = 'mybaak_surat_auto_approve_throttle';
 
     /**
-     * Jalankan auto-approve secara otomatis (dibatasi cache setiap 5 menit)
+     * Jalankan auto-approve & auto-arsip secara otomatis (dibatasi cache tiap 1 menit)
      * agar tetap berjalan di shared hosting/cPanel meskipun cron belum aktif.
      */
     public function runIfDue(): void
     {
         try {
-            if (!Cache::add(self::CACHE_LOCK_KEY, true, now()->addMinutes(5))) {
+            if (!Cache::add(self::CACHE_LOCK_KEY, true, now()->addMinute())) {
                 return;
             }
 
@@ -33,75 +33,102 @@ class AutoApproveSuratService
     }
 
     /**
-     * Setujui otomatis semua pengajuan Surat Aktif & Surat Akademik
-     * yang masih berstatus pending lebih dari 3 hari sejak dibuat.
+     * 1. Setujui otomatis semua pengajuan Surat Aktif & Surat Akademik yang masih pending > 3 hari.
+     * 2. Sinkronkan & upload otomatis PDF ke Google Drive untuk semua surat berstatus 'diterima' yang berkasnya belum ada.
      *
-     * @param  bool  $withArchive   Otomatis buat & upload PDF ke Google Drive jika belum ada
-     * @param  int   $archiveLimit  Batas maksimal arsip per eksekusi (0 = tanpa batas)
+     * @param  bool  $withArchive     Otomatis buat & upload PDF ke Google Drive
+     * @param  int   $archiveLimit    Batas maksimal arsip per eksekusi (0 = tanpa batas)
+     * @param  bool  $forceRearchive  Regenerate ulang berkas yang sudah ada di Google Drive
      * @return array{surat_aktif:int, surat_akademik:int, archived:int}
      */
-    public function approvePending(bool $withArchive = true, int $archiveLimit = 0): array
+    public function approvePending(bool $withArchive = true, int $archiveLimit = 0, bool $forceRearchive = false): array
     {
         $cutoff = now()->subDays(self::AUTO_APPROVE_DAYS);
         $aktifApproved = 0;
         $akademikApproved = 0;
         $archivedCount = 0;
 
-        // 1. Auto-approve Surat Aktif
-        if (Schema::hasTable('surat_aktifs') && Schema::hasColumn('surat_aktifs', 'status')) {
-            $pendingAktif = SuratAktif::where('status', 'pending')
+        $hasAktif = Schema::hasTable('surat_aktifs') && Schema::hasColumn('surat_aktifs', 'status');
+        $hasAkademik = Schema::hasTable('surat_akademiks') && Schema::hasColumn('surat_akademiks', 'status');
+
+        // 1. Auto-approve Surat Aktif (> 3 hari masih pending)
+        if ($hasAktif) {
+            $aktifApproved = SuratAktif::where('status', 'pending')
                 ->whereNotNull('created_at')
                 ->where('created_at', '<=', $cutoff)
-                ->get();
+                ->update(['status' => 'diterima']);
+        }
 
-            if ($pendingAktif->isNotEmpty()) {
-                $aktifController = $withArchive ? app(SuratAktifController::class) : null;
+        // 2. Auto-approve Surat Akademik (> 3 hari masih pending)
+        if ($hasAkademik) {
+            $akademikApproved = SuratAkademik::where('status', 'pending')
+                ->whereNotNull('created_at')
+                ->where('created_at', '<=', $cutoff)
+                ->update(['status' => 'diterima']);
+        }
 
-                foreach ($pendingAktif as $surat) {
-                    $surat->update(['status' => 'diterima']);
-                    $aktifApproved++;
+        // 3. Auto-upload PDF ke Google Drive untuk semua surat 'diterima' yang belum punya berkas (atau force)
+        if ($withArchive) {
+            if ($hasAktif && ($archiveLimit === 0 || $archivedCount < $archiveLimit)) {
+                $aktifQuery = SuratAktif::where('status', 'diterima')->latest('id');
+                if (!$forceRearchive) {
+                    $aktifQuery->where(function ($q) {
+                        $q->whereNull('file')->orWhere('file', '');
+                    });
+                }
+                if ($archiveLimit > 0) {
+                    $aktifQuery->limit($archiveLimit - $archivedCount);
+                }
 
-                    if ($withArchive && ($archiveLimit === 0 || $archivedCount < $archiveLimit)) {
+                $aktifList = $aktifQuery->get();
+                if ($aktifList->isNotEmpty()) {
+                    $aktifController = app(SuratAktifController::class);
+                    foreach ($aktifList as $surat) {
+                        if ($archiveLimit > 0 && $archivedCount >= $archiveLimit) {
+                            break;
+                        }
                         try {
-                            if ($aktifController->autoArchiveIfApproved($surat)) {
+                            if ($aktifController->autoArchiveIfApproved($surat, $forceRearchive)) {
                                 $archivedCount++;
                             }
                         } catch (\Throwable $e) {
-                            Log::warning('Auto-approve archive Surat Aktif failed (ID ' . $surat->id . '): ' . $e->getMessage());
+                            Log::warning('Auto-archive Surat Aktif failed (ID ' . $surat->id . '): ' . $e->getMessage());
+                        }
+                    }
+                }
+            }
+
+            if ($hasAkademik && ($archiveLimit === 0 || $archivedCount < $archiveLimit)) {
+                $akademikQuery = SuratAkademik::where('status', 'diterima')->latest('id');
+                if (!$forceRearchive) {
+                    $akademikQuery->where(function ($q) {
+                        $q->whereNull('file')->orWhere('file', '');
+                    });
+                }
+                if ($archiveLimit > 0) {
+                    $akademikQuery->limit($archiveLimit - $archivedCount);
+                }
+
+                $akademikList = $akademikQuery->get();
+                if ($akademikList->isNotEmpty()) {
+                    $akademikController = app(SuratAkademikController::class);
+                    foreach ($akademikList as $surat) {
+                        if ($archiveLimit > 0 && $archivedCount >= $archiveLimit) {
+                            break;
+                        }
+                        try {
+                            if ($akademikController->autoArchiveIfApproved($surat, $forceRearchive)) {
+                                $archivedCount++;
+                            }
+                        } catch (\Throwable $e) {
+                            Log::warning('Auto-archive Surat Akademik failed (ID ' . $surat->id . '): ' . $e->getMessage());
                         }
                     }
                 }
             }
         }
 
-        // 2. Auto-approve Surat Akademik
-        if (Schema::hasTable('surat_akademiks') && Schema::hasColumn('surat_akademiks', 'status')) {
-            $pendingAkademik = SuratAkademik::where('status', 'pending')
-                ->whereNotNull('created_at')
-                ->where('created_at', '<=', $cutoff)
-                ->get();
-
-            if ($pendingAkademik->isNotEmpty()) {
-                $akademikController = $withArchive ? app(SuratAkademikController::class) : null;
-
-                foreach ($pendingAkademik as $surat) {
-                    $surat->update(['status' => 'diterima']);
-                    $akademikApproved++;
-
-                    if ($withArchive && ($archiveLimit === 0 || $archivedCount < $archiveLimit)) {
-                        try {
-                            if ($akademikController->autoArchiveIfApproved($surat)) {
-                                $archivedCount++;
-                            }
-                        } catch (\Throwable $e) {
-                            Log::warning('Auto-approve archive Surat Akademik failed (ID ' . $surat->id . '): ' . $e->getMessage());
-                        }
-                    }
-                }
-            }
-        }
-
-        if ($aktifApproved > 0 || $akademikApproved > 0) {
+        if ($aktifApproved > 0 || $akademikApproved > 0 || $archivedCount > 0) {
             Log::info('AutoApproveSuratService executed', [
                 'surat_aktif_approved' => $aktifApproved,
                 'surat_akademik_approved' => $akademikApproved,
