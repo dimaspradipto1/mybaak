@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Traits\HasDocumentTags;
 use Illuminate\Database\Eloquent\Model;
 
 class Kurikulum extends Model
 {
+    use HasDocumentTags;
     protected $guarded = [];
 
     public function user()

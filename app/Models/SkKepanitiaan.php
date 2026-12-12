@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Traits\HasDocumentTags;
 use Illuminate\Database\Eloquent\Model;
 
 class SkKepanitiaan extends Model
 {
+    use HasDocumentTags;
 
     protected $guarded = [];
 

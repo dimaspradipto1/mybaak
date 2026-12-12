@@ -94,7 +94,11 @@ class SkKepanitiaanController extends Controller
                 $data['file'] = "https://drive.google.com/file/d/{$fileId}/view";
             }
 
-            SkKepanitiaan::create($data);
+            unset($data['tagged_users']);
+            $created = SkKepanitiaan::create($data);
+            if (\Illuminate\Support\Facades\Schema::hasTable('document_tags')) {
+                $created->syncTaggedUsers($request->input('tagged_users', []), Auth::id());
+            }
 
             Alert::success('Berhasil', 'SK Kepanitiaan Berhasil Ditambahkan')
                 ->autoclose(4000)
@@ -196,7 +200,11 @@ class SkKepanitiaanController extends Controller
                 unset($data['file']);
             }
 
+            unset($data['tagged_users']);
             $skkepanitiaan->update($data);
+            if (\Illuminate\Support\Facades\Schema::hasTable('document_tags')) {
+                $skkepanitiaan->syncTaggedUsers($request->input('tagged_users', []), Auth::id());
+            }
 
             Alert::success('Berhasil', 'Data Berhasil Diubah')
                 ->autoclose(3000)

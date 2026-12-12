@@ -102,7 +102,11 @@ class KurikulumController extends Controller
                 $data['file'] = "https://drive.google.com/file/d/{$fileId}/view";
             }
 
-            Kurikulum::create($data);
+            unset($data['tagged_users']);
+            $created = Kurikulum::create($data);
+            if (\Illuminate\Support\Facades\Schema::hasTable('document_tags')) {
+                $created->syncTaggedUsers($request->input('tagged_users', []), Auth::id());
+            }
 
             Alert::success('Berhasil', 'Kurikulum Berhasil Ditambahkan')
                 ->autoclose(4000)
@@ -214,7 +218,11 @@ class KurikulumController extends Controller
                 unset($data['file']);
             }
 
+            unset($data['tagged_users']);
             $kurikulum->update($data);
+            if (\Illuminate\Support\Facades\Schema::hasTable('document_tags')) {
+                $kurikulum->syncTaggedUsers($request->input('tagged_users', []), Auth::id());
+            }
 
             Alert::success('Berhasil', 'Data Berhasil Diubah')
                 ->autoclose(3000)

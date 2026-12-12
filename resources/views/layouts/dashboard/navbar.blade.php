@@ -68,7 +68,18 @@
                             </li>
                             @foreach ($recentTaggedDocs as $tagNotif)
                                 @php
-                                    $docTitleNotif = html_entity_decode(strip_tags((string) ($tagNotif->taggable->nama_arsip ?? $tagNotif->taggable->nama_dokumen ?? 'Dokumen')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                                    $tDoc = $tagNotif->taggable;
+                                    $rawNotifTitle = $tDoc->nama_arsip
+                                        ?? $tDoc->nama_dokumen
+                                        ?? $tDoc->nama_sk
+                                        ?? $tDoc->nama_lpj
+                                        ?? $tDoc->nama_kurikulum
+                                        ?? $tDoc->nama_pedoman
+                                        ?? $tDoc->nama_sop
+                                        ?? $tDoc->nama_wasdalbin
+                                        ?? $tDoc->judul
+                                        ?? 'Dokumen';
+                                    $docTitleNotif = html_entity_decode(strip_tags((string) $rawNotifTitle), ENT_QUOTES | ENT_HTML5, 'UTF-8');
                                     $docTitleNotif = trim(preg_replace('/[\x{00A0}\s]+/u', ' ', $docTitleNotif));
                                 @endphp
                                 <li class="uis-notif-item">

@@ -71,6 +71,8 @@
                             </div>
                         </div>
 
+                        @include('components.tag-users-input', ['selectedTagIds' => \Illuminate\Support\Facades\Schema::hasTable('document_tags') ? $kurikulum->documentTags()->pluck('user_id')->all() : []])
+
                         <!-- Submit button -->
                         <button type="submit" class="btn btn-primary rounded text-uppercase btn-sm">
                             <i class="fa-solid fa-save"></i> Submit

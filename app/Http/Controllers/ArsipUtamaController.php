@@ -428,8 +428,12 @@ class ArsipUtamaController extends Controller
         }
 
         $doc = $documentTag->taggable;
-        if ($doc && !empty($doc->file_arsip)) {
-            return redirect()->away($doc->file_arsip);
+        $fileUrl = $doc?->file_arsip ?? $doc?->file ?? null;
+        if (!empty($fileUrl)) {
+            if (!str_starts_with($fileUrl, 'http://') && !str_starts_with($fileUrl, 'https://')) {
+                $fileUrl = asset($fileUrl);
+            }
+            return redirect()->away($fileUrl);
         }
 
         return redirect()->route('arsiputama.shared');

@@ -102,7 +102,11 @@ class PedomanController extends Controller
                 $data['file'] = "https://drive.google.com/file/d/{$fileId}/view";
             }
 
-            Pedoman::create($data);
+            unset($data['tagged_users']);
+            $created = Pedoman::create($data);
+            if (\Illuminate\Support\Facades\Schema::hasTable('document_tags')) {
+                $created->syncTaggedUsers($request->input('tagged_users', []), Auth::id());
+            }
 
             Alert::success('Berhasil', 'Pedoman Berhasil Ditambahkan')
                 ->autoclose(4000)
@@ -214,7 +218,11 @@ class PedomanController extends Controller
                 unset($data['file']);
             }
 
+            unset($data['tagged_users']);
             $pedoman->update($data);
+            if (\Illuminate\Support\Facades\Schema::hasTable('document_tags')) {
+                $pedoman->syncTaggedUsers($request->input('tagged_users', []), Auth::id());
+            }
 
             Alert::success('Berhasil', 'Data Berhasil Diubah')
                 ->autoclose(3000)

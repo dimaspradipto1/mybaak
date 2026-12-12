@@ -108,7 +108,11 @@ class LpjKepanitiaanController extends Controller
                 $data['file'] = "https://drive.google.com/file/d/{$fileId}/view";
             }
 
-            LpjKepanitiaan::create($data);
+            unset($data['tagged_users']);
+            $created = LpjKepanitiaan::create($data);
+            if (\Illuminate\Support\Facades\Schema::hasTable('document_tags')) {
+                $created->syncTaggedUsers($request->input('tagged_users', []), Auth::id());
+            }
 
             Alert::success('Berhasil', 'LPJ Kepanitiaan Berhasil Ditambahkan')
                 ->autoclose(4000)
@@ -223,7 +227,11 @@ class LpjKepanitiaanController extends Controller
                 unset($data['file']);
             }
 
+            unset($data['tagged_users']);
             $lpjkepanitiaan->update($data);
+            if (\Illuminate\Support\Facades\Schema::hasTable('document_tags')) {
+                $lpjkepanitiaan->syncTaggedUsers($request->input('tagged_users', []), Auth::id());
+            }
 
             Alert::success('Berhasil', 'Data Berhasil Diubah')
                 ->autoclose(3000)

@@ -48,7 +48,8 @@ class KurikulumDataTable extends DataTable
                 }
             })
             ->editColumn('users_id', function ($item) {
-                return $item->user ? $item->user->name : '-';
+                $owner = e($item->user ? $item->user->name : '-');
+                return '<div>' . $owner . \App\Models\DocumentTag::renderBadges($item) . '</div>';
             })
             ->filterColumn('users_id', function ($query, $keyword) {
                 $query->whereHas('user', function ($q) use ($keyword) {
@@ -93,11 +94,14 @@ class KurikulumDataTable extends DataTable
      */
     public function query(Kurikulum $model): QueryBuilder
     {
-        $query = $model->newQuery()->with(['user']);
+        $query = $model->newQuery()->with(['user', 'documentTags.user', 'documentTags.tagger']);
 
-        // Jika bukan superadmin atau admin, tampilkan data milik sendiri saja (kecuali memiliki akses view)
+        // Jika bukan superadmin atau admin, tampilkan data milik sendiri atau yang ditag (kecuali memiliki akses view)
         if (Auth::check() && !Auth::user()->is_superadmin && !Auth::user()->is_admin && !Gate::allows('kurikulum_view')) {
-            $query->where('users_id', Auth::id());
+            $query->where(function ($q) {
+                $q->where('users_id', Auth::id())
+                    ->orWhereHas('documentTags', fn ($t) => $t->where('user_id', Auth::id()));
+            });
         }
 
         return $query;

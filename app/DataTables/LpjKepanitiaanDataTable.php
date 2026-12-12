@@ -41,7 +41,8 @@ class LpjKepanitiaanDataTable extends DataTable
                 });
             })
             ->editColumn('users_id', function ($item) {
-                return $item->users ? $item->users->name : '-';
+                $owner = e($item->users ? $item->users->name : '-');
+                return '<div>' . $owner . \App\Models\DocumentTag::renderBadges($item) . '</div>';
             })
             ->filterColumn('users_id', function ($query, $keyword) {
                 $query->whereHas('users', function ($q) use ($keyword) {
@@ -100,7 +101,7 @@ class LpjKepanitiaanDataTable extends DataTable
                 return $btn;
             })
             ->setRowId('DT_RowIndex')
-            ->rawColumns(['action', 'file', 'status']);
+            ->rawColumns(['action', 'file', 'status', 'users_id']);
     }
 
     /**
@@ -110,11 +111,14 @@ class LpjKepanitiaanDataTable extends DataTable
      */
     public function query(LpjKepanitiaan $model): QueryBuilder
     {
-        $query = $model->newQuery()->with(['tahunAkademik', 'users']);
+        $query = $model->newQuery()->with(['tahunAkademik', 'users', 'documentTags.user', 'documentTags.tagger']);
 
-        // Jika bukan superadmin atau admin, hanya tampilkan data milik sendiri (kecuali memiliki akses view)
+        // Jika bukan superadmin atau admin, hanya tampilkan data milik sendiri atau yang ditag (kecuali memiliki akses view)
         if (Auth::check() && !Auth::user()->is_superadmin && !Auth::user()->is_admin && !Gate::allows('lpj_kepanitiaan_view')) {
-            $query->where('users_id', Auth::id());
+            $query->where(function ($q) {
+                $q->where('users_id', Auth::id())
+                    ->orWhereHas('documentTags', fn ($t) => $t->where('user_id', Auth::id()));
+            });
         }
 
         return $query;

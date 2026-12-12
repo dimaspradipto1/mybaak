@@ -63,6 +63,8 @@
                             </div>
                         </div>
 
+                        @include('components.tag-users-input')
+
                         <!-- Submit button -->
                         <button type="submit" class="btn btn-primary rounded text-uppercase btn-sm">
                             <i class="fa-solid fa-save"></i> Submit

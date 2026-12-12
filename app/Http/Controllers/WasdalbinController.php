@@ -100,7 +100,11 @@ class WasdalbinController extends Controller
                 $data['file'] = "https://drive.google.com/file/d/{$fileId}/view";
             }
 
-            Wasdalbin::create($data);
+            unset($data['tagged_users']);
+            $created = Wasdalbin::create($data);
+            if (\Illuminate\Support\Facades\Schema::hasTable('document_tags')) {
+                $created->syncTaggedUsers($request->input('tagged_users', []), Auth::id());
+            }
 
             Alert::success('Berhasil', 'Wasdalbin Berhasil Ditambahkan')
                 ->autoclose(4000)
@@ -211,7 +215,11 @@ class WasdalbinController extends Controller
                 unset($data['file']);
             }
 
+            unset($data['tagged_users']);
             $wasdalbin->update($data);
+            if (\Illuminate\Support\Facades\Schema::hasTable('document_tags')) {
+                $wasdalbin->syncTaggedUsers($request->input('tagged_users', []), Auth::id());
+            }
 
             Alert::success('Berhasil', 'Data Berhasil Diubah')
                 ->autoclose(3000)
