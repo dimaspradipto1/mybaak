@@ -2,6 +2,157 @@
 
 @section('title', 'Custom Isi Surat')
 
+@push('style')
+    <style>
+        .tpl-preview-sticky {
+            position: sticky;
+            top: 84px;
+        }
+        .tpl-preview-frame {
+            background: #eef2f7;
+            border: 1px solid #dbe2ea;
+            border-radius: 10px;
+            padding: 16px;
+        }
+        .tpl-preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: #475569;
+            font-weight: 600;
+        }
+        .tpl-paper {
+            background: #ffffff;
+            border-radius: 6px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+            padding: 20px 24px;
+            color: #111;
+            line-height: 1.38;
+            font-size: 11px;
+            min-height: 620px;
+            display: flex;
+            flex-direction: column;
+        }
+        .tpl-paper.font-arial {
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        .tpl-paper.font-times {
+            font-family: "Times New Roman", Times, serif;
+        }
+        .tpl-kop {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+        }
+        .tpl-kop img {
+            width: 52px;
+            height: auto;
+            flex-shrink: 0;
+        }
+        .tpl-kop-text {
+            flex: 1;
+        }
+        .tpl-kop-text .yayasan {
+            font-size: 11px;
+            font-weight: 700;
+            color: #006600;
+            margin: 0;
+        }
+        .tpl-kop-text .univ {
+            font-size: 17px;
+            font-weight: 800;
+            color: #006600;
+            margin: 1px 0;
+        }
+        .tpl-kop-text .addr {
+            font-size: 8.5px;
+            color: #222;
+            margin: 0;
+        }
+        .tpl-kop-line-thick {
+            border-top: 2.5px solid #006600;
+            margin: 6px 0 2px 0;
+        }
+        .tpl-kop-line-thin {
+            border-top: 1px solid #006600;
+            margin-bottom: 12px;
+        }
+        .tpl-doc-title {
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: underline;
+            margin: 0;
+        }
+        .tpl-doc-no {
+            text-align: center;
+            font-size: 10.5px;
+            margin: 2px 0 10px 0;
+        }
+        .tpl-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 4px 0 8px 18px;
+            font-size: 10.5px;
+        }
+        .tpl-table td {
+            padding: 1.5px 2px;
+            vertical-align: top;
+        }
+        .tpl-table td:first-child {
+            width: 120px;
+        }
+        .tpl-table td:nth-child(2) {
+            width: 10px;
+            text-align: center;
+        }
+        .tpl-qr-placeholder {
+            width: 54px;
+            height: 54px;
+            border: 1.5px dashed #94a3b8;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 6px 0;
+            color: #334155;
+            font-size: 24px;
+            background: #f8fafc;
+        }
+        .tpl-catatan {
+            margin-top: auto;
+            padding-top: 14px;
+            text-align: center;
+            font-size: 8.5px;
+            font-style: italic;
+            color: #555;
+        }
+        .tpl-sig-grid {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            text-align: center;
+            font-size: 10px;
+        }
+        .tpl-sig-grid .sig-col {
+            width: 46%;
+        }
+        .tpl-sig-space {
+            height: 28px;
+        }
+        .tpl-form-card label {
+            font-size: 11px !important;
+            margin-bottom: 4px;
+        }
+        .tpl-form-card .form-control {
+            font-size: 13px;
+        }
+    </style>
+@endpush
+
 @section('content')
     <div class="row">
         <div class="col-12">
@@ -12,7 +163,7 @@
                             <i class="fa-solid fa-file-pen text-success mr-2"></i> Custom Isi Surat
                         </h5>
                         <p class="text-muted small mb-0">
-                            Atur redaksi judul, isi paragraf, lampiran, penutup, dan catatan kaki untuk cetak maupun PDF Google Drive.
+                            Edit redaksi surat di sisi kiri dan lihat hasil preview secara langsung di sisi kanan.
                         </p>
                     </div>
                 </div>
@@ -44,176 +195,344 @@
                     </ul>
 
                     <div class="tab-content" id="templateTabsContent">
-                        {{-- TAB 1: SURAT KETERANGAN AKTIF --}}
+                        {{-- ==================== TAB 1: SURAT KETERANGAN AKTIF ==================== --}}
                         <div class="tab-pane fade {{ $activeTab === 'surat_aktif' ? 'show active' : '' }}"
                             id="pane-surat-aktif" role="tabpanel">
-                            <form action="{{ route('suratTemplate.update', 'surat_aktif') }}" method="POST">
-                                @csrf
-                                @method('PUT')
+                            <div class="row">
+                                {{-- SISI KIRI: FORM EDITOR --}}
+                                <div class="col-lg-6 mb-4 mb-lg-0 tpl-form-card">
+                                    <form action="{{ route('suratTemplate.update', 'surat_aktif') }}" method="POST" id="form-aktif">
+                                        @csrf
+                                        @method('PUT')
 
-                                <div class="row">
-                                    <div class="col-md-5 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Judul Surat</label>
-                                        <input type="text" name="judul_surat" class="form-control"
-                                            value="{{ old('judul_surat', $templateAktif->judul_surat) }}" required>
-                                    </div>
-                                    <div class="col-md-4 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Kode Nomor Surat</label>
-                                        <input type="text" name="kode_nomor_surat" class="form-control"
-                                            value="{{ old('kode_nomor_surat', $templateAktif->kode_nomor_surat) }}"
-                                            placeholder="Contoh: UIS.B1/LL">
-                                        <small class="text-muted">Format akhir: <code>001/[Kode]/XII/2026</code></small>
-                                    </div>
-                                    <div class="col-md-3 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Kota Surat</label>
-                                        <input type="text" name="kota_surat" class="form-control"
-                                            value="{{ old('kota_surat', $templateAktif->kota_surat) }}" required>
-                                    </div>
+                                        <div class="row">
+                                            <div class="col-md-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Judul Surat</label>
+                                                <input type="text" id="aktif_judul_surat" name="judul_surat" class="form-control aktif-live"
+                                                    value="{{ old('judul_surat', $templateAktif->judul_surat) }}" required>
+                                            </div>
+                                            <div class="col-md-7 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Kode Nomor Surat</label>
+                                                <input type="text" id="aktif_kode_nomor" name="kode_nomor_surat" class="form-control aktif-live"
+                                                    value="{{ old('kode_nomor_surat', $templateAktif->kode_nomor_surat) }}"
+                                                    placeholder="Contoh: UIS.B1/LL">
+                                                <small class="text-muted">Format: <code>001/[Kode]/XII/{{ date('Y') }}</code></small>
+                                            </div>
+                                            <div class="col-md-5 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Kota Surat</label>
+                                                <input type="text" id="aktif_kota" name="kota_surat" class="form-control aktif-live"
+                                                    value="{{ old('kota_surat', $templateAktif->kota_surat) }}" required>
+                                            </div>
 
-                                    <div class="col-md-6 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Teks Pembuka (Pejabat)</label>
-                                        <input type="text" name="teks_pembuka" class="form-control"
-                                            value="{{ old('teks_pembuka', $templateAktif->teks_pembuka) }}">
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Teks Sub-Pembuka (Mahasiswa)</label>
-                                        <input type="text" name="teks_sub_pembuka" class="form-control"
-                                            value="{{ old('teks_sub_pembuka', $templateAktif->teks_sub_pembuka) }}">
-                                    </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Teks Pembuka (Pejabat)</label>
+                                                <input type="text" id="aktif_pembuka" name="teks_pembuka" class="form-control aktif-live"
+                                                    value="{{ old('teks_pembuka', $templateAktif->teks_pembuka) }}">
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Teks Sub-Pembuka</label>
+                                                <input type="text" id="aktif_sub_pembuka" name="teks_sub_pembuka" class="form-control aktif-live"
+                                                    value="{{ old('teks_sub_pembuka', $templateAktif->teks_sub_pembuka) }}">
+                                            </div>
 
-                                    <div class="col-md-6 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Jabatan Penandatangan (di Tabel)</label>
-                                        <input type="text" name="jabatan_penandatangan" class="form-control"
-                                            value="{{ old('jabatan_penandatangan', $templateAktif->jabatan_penandatangan) }}">
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Label Jabatan (di Atas QR/TTD)</label>
-                                        <input type="text" name="label_penandatangan" class="form-control"
-                                            value="{{ old('label_penandatangan', $templateAktif->label_penandatangan) }}">
-                                    </div>
+                                            <div class="col-md-7 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Jabatan Penandatangan (Tabel)</label>
+                                                <input type="text" id="aktif_jabatan" name="jabatan_penandatangan" class="form-control aktif-live"
+                                                    value="{{ old('jabatan_penandatangan', $templateAktif->jabatan_penandatangan) }}">
+                                            </div>
+                                            <div class="col-md-5 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Label Jabatan (TTD)</label>
+                                                <input type="text" id="aktif_label_ttd" name="label_penandatangan" class="form-control aktif-live"
+                                                    value="{{ old('label_penandatangan', $templateAktif->label_penandatangan) }}">
+                                            </div>
 
-                                    <div class="col-12 mb-3">
-                                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-1">
-                                            <label class="font-weight-bold small text-uppercase text-muted mb-0">Paragraf Isi Utama</label>
-                                            <div class="small text-muted">
-                                                Klik untuk sisipkan variabel:
-                                                <button type="button" class="btn btn-xs btn-outline-success py-0 px-2 ml-1 insert-var" data-target="#aktif_teks_isi" data-var="{fakultas}">{fakultas}</button>
-                                                <button type="button" class="btn btn-xs btn-outline-success py-0 px-2 ml-1 insert-var" data-target="#aktif_teks_isi" data-var="{semester}">{semester}</button>
-                                                <button type="button" class="btn btn-xs btn-outline-success py-0 px-2 ml-1 insert-var" data-target="#aktif_teks_isi" data-var="{tahun_akademik}">{tahun_akademik}</button>
-                                                <button type="button" class="btn btn-xs btn-outline-success py-0 px-2 ml-1 insert-var" data-target="#aktif_teks_isi" data-var="{prodi}">{prodi}</button>
+                                            <div class="col-12 mb-3">
+                                                <div class="d-flex flex-wrap justify-content-between align-items-center mb-1">
+                                                    <label class="font-weight-bold text-uppercase text-muted mb-0">Paragraf Isi Utama</label>
+                                                    <div class="small text-muted">
+                                                        Variabel:
+                                                        <button type="button" class="btn btn-xs btn-outline-success py-0 px-1 insert-var" data-target="#aktif_teks_isi" data-var="{fakultas}">{fakultas}</button>
+                                                        <button type="button" class="btn btn-xs btn-outline-success py-0 px-1 insert-var" data-target="#aktif_teks_isi" data-var="{semester}">{semester}</button>
+                                                        <button type="button" class="btn btn-xs btn-outline-success py-0 px-1 insert-var" data-target="#aktif_teks_isi" data-var="{tahun_akademik}">{tahun_akademik}</button>
+                                                        <button type="button" class="btn btn-xs btn-outline-success py-0 px-1 insert-var" data-target="#aktif_teks_isi" data-var="{prodi}">{prodi}</button>
+                                                    </div>
+                                                </div>
+                                                <textarea id="aktif_teks_isi" name="teks_isi" rows="3" class="form-control aktif-live">{{ old('teks_isi', $templateAktif->teks_isi) }}</textarea>
+                                            </div>
+
+                                            <div class="col-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Paragraf Penutup</label>
+                                                <textarea id="aktif_penutup" name="teks_penutup" rows="2" class="form-control aktif-live">{{ old('teks_penutup', $templateAktif->teks_penutup) }}</textarea>
+                                            </div>
+
+                                            <div class="col-md-4 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Tembusan</label>
+                                                <textarea id="aktif_tembusan" name="teks_tembusan" rows="3" class="form-control aktif-live" placeholder="- Arsip">{{ old('teks_tembusan', $templateAktif->teks_tembusan) }}</textarea>
+                                            </div>
+                                            <div class="col-md-8 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Catatan Kaki (TTD Elektronik)</label>
+                                                <textarea id="aktif_catatan" name="catatan_kaki" rows="3" class="form-control aktif-live">{{ old('catatan_kaki', $templateAktif->catatan_kaki) }}</textarea>
                                             </div>
                                         </div>
-                                        <textarea id="aktif_teks_isi" name="teks_isi" rows="3" class="form-control">{{ old('teks_isi', $templateAktif->teks_isi) }}</textarea>
-                                    </div>
 
-                                    <div class="col-12 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Paragraf Penutup</label>
-                                        <textarea name="teks_penutup" rows="2" class="form-control">{{ old('teks_penutup', $templateAktif->teks_penutup) }}</textarea>
-                                    </div>
+                                        <hr>
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 10px;">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm px-3"
+                                                onclick="confirmResetTemplate('reset-aktif-form', 'Surat Keterangan Aktif')">
+                                                <i class="fa-solid fa-rotate-left mr-1"></i> Reset Default
+                                            </button>
+                                            <button type="submit" class="btn btn-success px-4 font-weight-bold shadow-sm">
+                                                <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Surat Aktif
+                                            </button>
+                                        </div>
+                                    </form>
 
-                                    <div class="col-md-4 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Tembusan (1 baris per item)</label>
-                                        <textarea name="teks_tembusan" rows="3" class="form-control" placeholder="- Arsip">{{ old('teks_tembusan', $templateAktif->teks_tembusan) }}</textarea>
-                                    </div>
-                                    <div class="col-md-8 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Catatan Kaki (Tanda Tangan Elektronik)</label>
-                                        <textarea name="catatan_kaki" rows="3" class="form-control">{{ old('catatan_kaki', $templateAktif->catatan_kaki) }}</textarea>
-                                    </div>
+                                    <form id="reset-aktif-form" action="{{ route('suratTemplate.reset', 'surat_aktif') }}" method="POST" class="d-none">
+                                        @csrf
+                                    </form>
                                 </div>
 
-                                <hr>
-                                <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 10px;">
-                                    <button type="button" class="btn btn-outline-secondary btn-sm px-3"
-                                        onclick="confirmResetTemplate('reset-aktif-form', 'Surat Keterangan Aktif')">
-                                        <i class="fa-solid fa-rotate-left mr-1"></i> Reset ke Default
-                                    </button>
-                                    <button type="submit" class="btn btn-success px-4 font-weight-bold shadow-sm">
-                                        <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Template Surat Aktif
-                                    </button>
-                                </div>
-                            </form>
+                                {{-- SISI KANAN: LIVE PREVIEW SURAT AKTIF --}}
+                                <div class="col-lg-6">
+                                    <div class="tpl-preview-sticky">
+                                        <div class="tpl-preview-frame">
+                                            <div class="tpl-preview-header">
+                                                <span><i class="fa-solid fa-eye text-success mr-1"></i> Live Preview Surat Keterangan Aktif</span>
+                                                <span class="badge badge-success px-2 py-1">A4 1 Lembar</span>
+                                            </div>
 
-                            <form id="reset-aktif-form" action="{{ route('suratTemplate.reset', 'surat_aktif') }}" method="POST" class="d-none">
-                                @csrf
-                            </form>
+                                            <div class="tpl-paper font-arial">
+                                                <div class="tpl-kop">
+                                                    <img src="{{ asset('assets/images/logouis.png') }}" alt="Logo UIS">
+                                                    <div class="tpl-kop-text">
+                                                        <p class="yayasan">YAYASAN PENDIDIKAN IBNU SINA BATAM (YAPISTA)</p>
+                                                        <p class="univ">UNIVERSITAS IBNU SINA (UIS)</p>
+                                                        <p class="addr">Jalan Teuku Umar, Lubuk Baja Kota Batam Indonesia Telp. 0778 425391</p>
+                                                        <p class="addr">Email: info@uis.ac.id/ibnusina@gmail.com | Website: uis.ac.id</p>
+                                                    </div>
+                                                </div>
+                                                <div class="tpl-kop-line-thick"></div>
+                                                <div class="tpl-kop-line-thin"></div>
+
+                                                <p class="tpl-doc-title" id="prev_aktif_judul">{{ $templateAktif->judul_surat }}</p>
+                                                <p class="tpl-doc-no">No: 474/<span id="prev_aktif_kode">{{ $templateAktif->kode_nomor_surat ?: 'UIS.B1/LL' }}</span>/XII/{{ date('Y') }}</p>
+
+                                                <p class="mb-1" id="prev_aktif_pembuka">{{ $templateAktif->teks_pembuka }}</p>
+                                                <table class="tpl-table">
+                                                    <tr><td>Nama</td><td>:</td><td>Leni Utami, S.Si, MKM</td></tr>
+                                                    <tr><td>Jabatan</td><td>:</td><td id="prev_aktif_jabatan">{{ $templateAktif->jabatan_penandatangan }}</td></tr>
+                                                </table>
+
+                                                <p class="mb-1" id="prev_aktif_sub_pembuka">{{ $templateAktif->teks_sub_pembuka }}</p>
+                                                <table class="tpl-table">
+                                                    <tr><td>Nama Mahasiswa</td><td>:</td><td>M. ALDWI REFANSA</td></tr>
+                                                    <tr><td>Tempat/Tgl Lahir</td><td>:</td><td>Batam, 19 November 2006</td></tr>
+                                                    <tr><td>NPM</td><td>:</td><td>261726201206</td></tr>
+                                                    <tr><td>Program Studi</td><td>:</td><td>S1-TEKNIK INDUSTRI</td></tr>
+                                                    <tr><td>Jenjang Pendidikan</td><td>:</td><td>S-1</td></tr>
+                                                </table>
+
+                                                <p class="mb-2 text-justify" id="prev_aktif_isi"></p>
+                                                <p class="mb-2 text-justify" id="prev_aktif_penutup"></p>
+
+                                                <div class="d-flex justify-content-end mt-2">
+                                                    <div style="width: 190px; font-size: 10.5px;">
+                                                        <p class="mb-0"><span id="prev_aktif_kota">{{ $templateAktif->kota_surat }}</span>, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</p>
+                                                        <p class="mb-0">Universitas Ibnu Sina</p>
+                                                        <p class="mb-0" id="prev_aktif_label_ttd">{{ $templateAktif->label_penandatangan }}</p>
+                                                        <div class="tpl-qr-placeholder" title="QR Code Validasi Otomatis">
+                                                            <i class="fa-solid fa-qrcode"></i>
+                                                        </div>
+                                                        <p class="mb-0 font-weight-bold" style="text-decoration: underline;">Leni Utami, S.Si, MKM</p>
+                                                        <p class="mb-0">NUP. 7770708444</p>
+                                                    </div>
+                                                </div>
+
+                                                <div id="prev_aktif_tembusan_wrap" class="mt-2" style="font-size: 10.5px;">
+                                                    <p class="mb-0">Tembusan:</p>
+                                                    <div id="prev_aktif_tembusan" style="margin-left: 12px;"></div>
+                                                </div>
+
+                                                <div id="prev_aktif_catatan_wrap" class="tpl-catatan">
+                                                    <p class="mb-0" id="prev_aktif_catatan"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
-                        {{-- TAB 2: SURAT LAYANAN AKADEMIK --}}
+                        {{-- ==================== TAB 2: SURAT LAYANAN AKADEMIK ==================== --}}
                         <div class="tab-pane fade {{ $activeTab === 'surat_akademik' ? 'show active' : '' }}"
                             id="pane-surat-akademik" role="tabpanel">
-                            <form action="{{ route('suratTemplate.update', 'surat_akademik') }}" method="POST">
-                                @csrf
-                                @method('PUT')
+                            <div class="row">
+                                {{-- SISI KIRI: FORM EDITOR --}}
+                                <div class="col-lg-6 mb-4 mb-lg-0 tpl-form-card">
+                                    <form action="{{ route('suratTemplate.update', 'surat_akademik') }}" method="POST" id="form-akademik">
+                                        @csrf
+                                        @method('PUT')
 
-                                <div class="row">
-                                    <div class="col-md-5 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Judul Formulir / Surat</label>
-                                        <input type="text" name="judul_surat" class="form-control"
-                                            value="{{ old('judul_surat', $templateAkademik->judul_surat) }}" required>
-                                    </div>
-                                    <div class="col-md-4 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Kode Nomor Surat</label>
-                                        <input type="text" name="kode_nomor_surat" class="form-control"
-                                            value="{{ old('kode_nomor_surat', $templateAkademik->kode_nomor_surat) }}"
-                                            placeholder="Contoh: UIS.B1/LA">
-                                        <small class="text-muted">Format akhir: <code>001/[Kode]/XII/2026</code></small>
-                                    </div>
-                                    <div class="col-md-3 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Kota Surat</label>
-                                        <input type="text" name="kota_surat" class="form-control"
-                                            value="{{ old('kota_surat', $templateAkademik->kota_surat) }}" required>
-                                    </div>
+                                        <div class="row">
+                                            <div class="col-md-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Judul Formulir / Surat</label>
+                                                <input type="text" id="akad_judul" name="judul_surat" class="form-control akad-live"
+                                                    value="{{ old('judul_surat', $templateAkademik->judul_surat) }}" required>
+                                            </div>
+                                            <div class="col-md-7 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Kode Nomor Surat</label>
+                                                <input type="text" id="akad_kode_nomor" name="kode_nomor_surat" class="form-control akad-live"
+                                                    value="{{ old('kode_nomor_surat', $templateAkademik->kode_nomor_surat) }}"
+                                                    placeholder="Contoh: UIS.B1/LA">
+                                                <small class="text-muted">Format PDF: <code>001/[Kode]/XII/{{ date('Y') }}</code></small>
+                                            </div>
+                                            <div class="col-md-5 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Kota Surat</label>
+                                                <input type="text" id="akad_kota" name="kota_surat" class="form-control akad-live"
+                                                    value="{{ old('kota_surat', $templateAkademik->kota_surat) }}" required>
+                                            </div>
 
-                                    <div class="col-md-6 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Teks Pembuka</label>
-                                        <input type="text" name="teks_pembuka" class="form-control"
-                                            value="{{ old('teks_pembuka', $templateAkademik->teks_pembuka) }}">
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Label Pemohon (di Atas TTD Mahasiswa)</label>
-                                        <input type="text" name="label_penandatangan" class="form-control"
-                                            value="{{ old('label_penandatangan', $templateAkademik->label_penandatangan) }}"
-                                            placeholder="Contoh: Hormat Saya">
-                                    </div>
+                                            <div class="col-md-7 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Teks Pembuka</label>
+                                                <input type="text" id="akad_pembuka" name="teks_pembuka" class="form-control akad-live"
+                                                    value="{{ old('teks_pembuka', $templateAkademik->teks_pembuka) }}">
+                                            </div>
+                                            <div class="col-md-5 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Label Pemohon (TTD)</label>
+                                                <input type="text" id="akad_label_ttd" name="label_penandatangan" class="form-control akad-live"
+                                                    value="{{ old('label_penandatangan', $templateAkademik->label_penandatangan) }}"
+                                                    placeholder="Contoh: Hormat Saya">
+                                            </div>
 
-                                    <div class="col-12 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Kalimat Pengantar Lampiran</label>
-                                        <input type="text" name="teks_isi" class="form-control"
-                                            value="{{ old('teks_isi', $templateAkademik->teks_isi) }}">
-                                    </div>
+                                            <div class="col-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Kalimat Pengantar Lampiran</label>
+                                                <input type="text" id="akad_isi" name="teks_isi" class="form-control akad-live"
+                                                    value="{{ old('teks_isi', $templateAkademik->teks_isi) }}">
+                                            </div>
 
-                                    <div class="col-12 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Daftar Lampiran (1 baris per poin bernomor)</label>
-                                        <textarea name="teks_lampiran" rows="4" class="form-control">{{ old('teks_lampiran', $templateAkademik->teks_lampiran) }}</textarea>
-                                        <small class="text-muted">Setiap baris baru akan otomatis diberi nomor urut (1, 2, 3, dst).</small>
-                                    </div>
+                                            <div class="col-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Daftar Lampiran (1 baris per poin)</label>
+                                                <textarea id="akad_lampiran" name="teks_lampiran" rows="4" class="form-control akad-live">{{ old('teks_lampiran', $templateAkademik->teks_lampiran) }}</textarea>
+                                                <small class="text-muted">Setiap baris baru otomatis diberi nomor urut (1, 2, 3, dst).</small>
+                                            </div>
 
-                                    <div class="col-12 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Kalimat Penutup</label>
-                                        <textarea name="teks_penutup" rows="2" class="form-control">{{ old('teks_penutup', $templateAkademik->teks_penutup) }}</textarea>
-                                    </div>
+                                            <div class="col-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Kalimat Penutup</label>
+                                                <textarea id="akad_penutup" name="teks_penutup" rows="2" class="form-control akad-live">{{ old('teks_penutup', $templateAkademik->teks_penutup) }}</textarea>
+                                            </div>
 
-                                    <div class="col-12 mb-3">
-                                        <label class="font-weight-bold small text-uppercase text-muted">Catatan Kaki (Opsional)</label>
-                                        <textarea name="catatan_kaki" rows="2" class="form-control" placeholder="Kosongkan jika tidak perlu catatan kaki">{{ old('catatan_kaki', $templateAkademik->catatan_kaki) }}</textarea>
-                                    </div>
+                                            <div class="col-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Catatan Kaki (Opsional)</label>
+                                                <textarea id="akad_catatan" name="catatan_kaki" rows="2" class="form-control akad-live" placeholder="Kosongkan jika tidak perlu catatan kaki">{{ old('catatan_kaki', $templateAkademik->catatan_kaki) }}</textarea>
+                                            </div>
+                                        </div>
+
+                                        <hr>
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 10px;">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm px-3"
+                                                onclick="confirmResetTemplate('reset-akademik-form', 'Surat Layanan Akademik')">
+                                                <i class="fa-solid fa-rotate-left mr-1"></i> Reset Default
+                                            </button>
+                                            <button type="submit" class="btn btn-success px-4 font-weight-bold shadow-sm">
+                                                <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Surat Akademik
+                                            </button>
+                                        </div>
+                                    </form>
+
+                                    <form id="reset-akademik-form" action="{{ route('suratTemplate.reset', 'surat_akademik') }}" method="POST" class="d-none">
+                                        @csrf
+                                    </form>
                                 </div>
 
-                                <hr>
-                                <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 10px;">
-                                    <button type="button" class="btn btn-outline-secondary btn-sm px-3"
-                                        onclick="confirmResetTemplate('reset-akademik-form', 'Surat Layanan Akademik')">
-                                        <i class="fa-solid fa-rotate-left mr-1"></i> Reset ke Default
-                                    </button>
-                                    <button type="submit" class="btn btn-success px-4 font-weight-bold shadow-sm">
-                                        <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Template Surat Akademik
-                                    </button>
-                                </div>
-                            </form>
+                                {{-- SISI KANAN: LIVE PREVIEW SURAT AKADEMIK --}}
+                                <div class="col-lg-6">
+                                    <div class="tpl-preview-sticky">
+                                        <div class="tpl-preview-frame">
+                                            <div class="tpl-preview-header">
+                                                <span><i class="fa-solid fa-eye text-primary mr-1"></i> Live Preview Surat Layanan Akademik</span>
+                                                <span class="badge badge-primary px-2 py-1">A4 1 Lembar</span>
+                                            </div>
 
-                            <form id="reset-akademik-form" action="{{ route('suratTemplate.reset', 'surat_akademik') }}" method="POST" class="d-none">
-                                @csrf
-                            </form>
+                                            <div class="tpl-paper font-times">
+                                                <div class="tpl-kop">
+                                                    <img src="{{ asset('assets/images/logouis.png') }}" alt="Logo UIS">
+                                                    <div class="tpl-kop-text">
+                                                        <p class="yayasan">YAYASAN PENDIDIKAN IBNU SINA BATAM (YAPISTA)</p>
+                                                        <p class="univ">UNIVERSITAS IBNU SINA (UIS)</p>
+                                                        <p class="addr">Jalan Teuku Umar, Lubuk Baja Kota Batam Indonesia Telp. 0778 425391</p>
+                                                        <p class="addr">Email: info@uis.ac.id/ibnusina@gmail.com | Website: uis.ac.id</p>
+                                                    </div>
+                                                </div>
+                                                <div class="tpl-kop-line-thick"></div>
+                                                <div class="tpl-kop-line-thin"></div>
+
+                                                <p class="tpl-doc-title" style="text-decoration: none;" id="prev_akad_judul">{{ $templateAkademik->judul_surat }}</p>
+                                                <p class="tpl-doc-no text-muted" style="font-size: 9.5px;">No PDF: 006/<span id="prev_akad_kode">{{ $templateAkademik->kode_nomor_surat ?: 'UIS.B1/LA' }}</span>/XII/{{ date('Y') }}</p>
+
+                                                <p class="mb-1">Fakultas &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : Fakultas Sains dan Teknologi</p>
+                                                <p class="mb-1" id="prev_akad_pembuka">{{ $templateAkademik->teks_pembuka }}</p>
+
+                                                <table class="tpl-table">
+                                                    <tr><td>NAMA</td><td>:</td><td>Rinaldi letasado</td></tr>
+                                                    <tr><td>NPM</td><td>:</td><td>261736201054</td></tr>
+                                                    <tr><td>Semester</td><td>:</td><td>I (Satu)</td></tr>
+                                                    <tr><td>Prodi</td><td>:</td><td>S1-TEKNIK PERKAPALAN</td></tr>
+                                                    <tr><td>Sudah/Belum Pernah Cuti</td><td>:</td><td>Belum Pernah Cuti</td></tr>
+                                                    <tr><td>Mengajukan Permohonan</td><td>:</td><td>Pindah Kelas</td></tr>
+                                                    <tr><td>Alasan Cuti Akademik</td><td>:</td><td>Pindah kelas malam karena bekerja</td></tr>
+                                                </table>
+
+                                                <p class="mb-1" id="prev_akad_isi"></p>
+                                                <ol id="prev_akad_lampiran" class="pl-4 mb-2" style="font-size: 10.5px;"></ol>
+                                                <p class="mb-2" id="prev_akad_penutup"></p>
+
+                                                <div class="tpl-sig-grid">
+                                                    <div class="sig-col">
+                                                        <p class="mb-0">Mengetahui/Menyetujui</p>
+                                                        <p class="mb-0">Pembimbing Akademik</p>
+                                                        <div class="tpl-sig-space"></div>
+                                                        <p class="mb-0 font-weight-bold" style="text-decoration: underline;">YUNI HARDI, ST., MM</p>
+                                                        <p class="mb-0">NIDN: 1026067406</p>
+                                                    </div>
+                                                    <div class="sig-col">
+                                                        <p class="mb-0"><span id="prev_akad_kota">{{ $templateAkademik->kota_surat }}</span>, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</p>
+                                                        <p class="mb-0" id="prev_akad_label_ttd">{{ $templateAkademik->label_penandatangan }}</p>
+                                                        <div class="tpl-sig-space"></div>
+                                                        <p class="mb-0 font-weight-bold" style="text-decoration: underline;">Rinaldi letasado</p>
+                                                        <p class="mb-0">261736201054</p>
+                                                    </div>
+                                                </div>
+
+                                                <div class="text-center mt-2" style="font-size: 10px;">
+                                                    <p class="mb-0">Ketua Prodi</p>
+                                                    <div class="tpl-sig-space" style="height: 22px;"></div>
+                                                    <p class="mb-0 font-weight-bold" style="text-decoration: underline;">YUNI HARDI, ST., MM</p>
+                                                    <p class="mb-0">NUP: 1026067406</p>
+                                                </div>
+
+                                                <div class="tpl-sig-grid mt-2">
+                                                    <div class="sig-col">
+                                                        <p class="mb-0">Ka. BAAK</p>
+                                                        <div class="tpl-sig-space" style="height: 22px;"></div>
+                                                        <p class="mb-0 font-weight-bold" style="text-decoration: underline;">Leni Utami, S.Si, MKM</p>
+                                                        <p class="mb-0">NUP. 7770708444</p>
+                                                    </div>
+                                                    <div class="sig-col">
+                                                        <p class="mb-0">Ka. BAUK</p>
+                                                        <div class="tpl-sig-space" style="height: 22px;"></div>
+                                                        <p class="mb-0 font-weight-bold" style="text-decoration: underline;">Andi Hidayatul Fadlilah, S.E., M.Si.AK</p>
+                                                        <p class="mb-0">NUP. 1011088401</p>
+                                                    </div>
+                                                </div>
+
+                                                <div id="prev_akad_catatan_wrap" class="tpl-catatan" style="display: none;">
+                                                    <p class="mb-0" id="prev_akad_catatan"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -224,24 +543,113 @@
 
 @push('scripts')
     <script>
-        $(document).ready(function () {
-            $('.insert-var').on('click', function () {
-                const target = $($(this).data('target'));
-                const token = $(this).data('var');
-                if (!target.length) return;
-                const el = target[0];
-                const start = el.selectionStart || el.value.length;
-                const end = el.selectionEnd || el.value.length;
-                el.value = el.value.substring(0, start) + token + el.value.substring(end);
-                el.focus();
-                el.selectionStart = el.selectionEnd = start + token.length;
-            });
+        (function () {
+            function escapeHtml(text) {
+                return (text || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
 
-            $('#templateTabs a[data-toggle="tab"]').on('shown.bs.tab', function () {
-                $('#templateTabs a').removeClass('bg-light text-dark');
-                $('#templateTabs a:not(.active)').addClass('bg-light text-dark');
+            function nl2br(text) {
+                return escapeHtml(text).replace(/\r?\n/g, '<br>');
+            }
+
+            function renderAktifPreview() {
+                $('#prev_aktif_judul').text($('#aktif_judul_surat').val() || 'SURAT KETERANGAN');
+                $('#prev_aktif_kode').text($('#aktif_kode_nomor').val() || 'UIS.B1/LL');
+                $('#prev_aktif_kota').text($('#aktif_kota').val() || 'Batam');
+                $('#prev_aktif_pembuka').text($('#aktif_pembuka').val() || '');
+                $('#prev_aktif_sub_pembuka').text($('#aktif_sub_pembuka').val() || '');
+                $('#prev_aktif_jabatan').text($('#aktif_jabatan').val() || '');
+                $('#prev_aktif_label_ttd').text($('#aktif_label_ttd').val() || 'Kepala BAAK');
+
+                let isi = $('#aktif_teks_isi').val() || '';
+                isi = isi
+                    .replace(/\{fakultas\}/g, 'Fakultas Sains dan Teknologi')
+                    .replace(/\{semester\}/g, 'Gasal')
+                    .replace(/\{tahun_akademik\}/g, '2026/2027')
+                    .replace(/\{prodi\}/g, 'S1-TEKNIK INDUSTRI')
+                    .replace(/\{nama\}/g, 'M. ALDWI REFANSA')
+                    .replace(/\{npm\}/g, '261726201206');
+                $('#prev_aktif_isi').html(nl2br(isi));
+                $('#prev_aktif_penutup').html(nl2br($('#aktif_penutup').val() || ''));
+
+                const tembusanLines = ($('#aktif_tembusan').val() || '')
+                    .split(/\r?\n/)
+                    .map(s => s.trim())
+                    .filter(Boolean);
+                if (tembusanLines.length > 0) {
+                    $('#prev_aktif_tembusan_wrap').show();
+                    $('#prev_aktif_tembusan').html(tembusanLines.map(l => '<p class="mb-0">' + escapeHtml(l) + '</p>').join(''));
+                } else {
+                    $('#prev_aktif_tembusan_wrap').hide();
+                }
+
+                const catatan = ($('#aktif_catatan').val() || '').trim();
+                if (catatan) {
+                    $('#prev_aktif_catatan_wrap').show();
+                    $('#prev_aktif_catatan').html(nl2br(catatan));
+                } else {
+                    $('#prev_aktif_catatan_wrap').hide();
+                }
+            }
+
+            function renderAkademikPreview() {
+                $('#prev_akad_judul').text($('#akad_judul').val() || 'FORMULIR LAYANAN AKADEMIK');
+                $('#prev_akad_kode').text($('#akad_kode_nomor').val() || 'UIS.B1/LA');
+                $('#prev_akad_kota').text($('#akad_kota').val() || 'Batam');
+                $('#prev_akad_pembuka').text($('#akad_pembuka').val() || '');
+                $('#prev_akad_label_ttd').text($('#akad_label_ttd').val() || 'Hormat Saya');
+                $('#prev_akad_isi').html(nl2br($('#akad_isi').val() || ''));
+                $('#prev_akad_penutup').html(nl2br($('#akad_penutup').val() || ''));
+
+                const lampiranLines = ($('#akad_lampiran').val() || '')
+                    .split(/\r?\n/)
+                    .map(s => s.trim())
+                    .filter(Boolean);
+                if (lampiranLines.length > 0) {
+                    $('#prev_akad_lampiran').show().html(lampiranLines.map(l => '<li>' + escapeHtml(l) + '</li>').join(''));
+                } else {
+                    $('#prev_akad_lampiran').hide().empty();
+                }
+
+                const catatan = ($('#akad_catatan').val() || '').trim();
+                if (catatan) {
+                    $('#prev_akad_catatan_wrap').show();
+                    $('#prev_akad_catatan').html(nl2br(catatan));
+                } else {
+                    $('#prev_akad_catatan_wrap').hide();
+                }
+            }
+
+            $(document).ready(function () {
+                renderAktifPreview();
+                renderAkademikPreview();
+
+                $('.aktif-live').on('input change', renderAktifPreview);
+                $('.akad-live').on('input change', renderAkademikPreview);
+
+                $('.insert-var').on('click', function () {
+                    const target = $($(this).data('target'));
+                    const token = $(this).data('var');
+                    if (!target.length) return;
+                    const el = target[0];
+                    const start = el.selectionStart || el.value.length;
+                    const end = el.selectionEnd || el.value.length;
+                    el.value = el.value.substring(0, start) + token + el.value.substring(end);
+                    el.focus();
+                    el.selectionStart = el.selectionEnd = start + token.length;
+                    target.trigger('input');
+                });
+
+                $('#templateTabs a[data-toggle="tab"]').on('shown.bs.tab', function () {
+                    $('#templateTabs a').removeClass('bg-light text-dark');
+                    $('#templateTabs a:not(.active)').addClass('bg-light text-dark');
+                });
             });
-        });
+        })();
 
         function confirmResetTemplate(formId, label) {
             if (typeof Swal !== 'undefined') {
