@@ -23,32 +23,35 @@
                         @csrf
                         @method('PUT')
                         <div class="form-group row">
-                            <label class="col-sm-2 col-form-label">Pegawai</label>
+                            <label class="col-sm-2 col-form-label">Akun Pengguna (Login)</label>
                             <div class="col-sm-10">
                                 <select name="users_id" id="users_id"
                                     class="form-control rounded @error('users_id') is-invalid @enderror"
                                     data-live-search="true">
                                     @foreach ($users as $user)
-                                        <option value="{{ $user->id }}"
+                                        <option value="{{ $user->id }}" data-name="{{ $user->name }}"
                                             {{ old('users_id', $pegawai->users_id) == $user->id ? 'selected' : '' }}>
-                                            {{ $user->name }}
+                                            {{ $user->name }} ({{ $user->email }})
                                         </option>
                                     @endforeach
                                 </select>
+                                <small class="text-muted">Menghubungkan data pegawai ini dengan akun login sistem.</small>
                                 @error('users_id')
-                                    <span class="text-danger small">{{ $message }}</span>
+                                    <span class="text-danger small d-block">{{ $message }}</span>
                                 @enderror
                             </div>
                         </div>
 
                         <div class="form-group row">
-                            <label class="col-sm-2 col-form-label">Nama Staff Lengkap dengan Gelar</label>
+                            <label class="col-sm-2 col-form-label">Nama Lengkap & Gelar</label>
                             <div class="col-sm-10">
                                 <input type="text" name="nama_staff" id="nama_staff"
                                     value="{{ old('nama_staff', $pegawai->nama_staff) }}"
+                                    placeholder="Nama beserta gelar akademik untuk surat resmi"
                                     class="form-control rounded @error('nama_staff') is-invalid @enderror">
+                                <small class="text-muted">Nama beserta gelar akademik yang akan tercetak pada surat resmi.</small>
                                 @error('nama_staff')
-                                    <span class="text-danger small">{{ $message }}</span>
+                                    <span class="text-danger small d-block">{{ $message }}</span>
                                 @enderror
                             </div>
                         </div>
@@ -143,8 +146,7 @@
                             <label class="col-sm-2 col-form-label">HOMEBASE</label>
                             <div class="col-sm-10">
                                 <select name="homebase" id="homebase" class="form-control rounded">
-                                    <option value="">Pilih Program Studi</option>
-                                    <option value="">=====================</option>
+                                    <option value="">-- Pilih Homebase / Unit --</option>
                                     <option value='Rektorat'
                                         {{ old('homebase', $pegawai->homebase) == 'Rektorat' ? 'selected' : '' }}>
                                         Rektorat</option>
@@ -202,13 +204,11 @@
         $(document).ready(function() {
             $('#users_id').select2();
 
-            // Auto-fill nama_staff saat pegawai dipilih
+            // Auto-fill nama_staff saat akun pengguna dipilih
             $('#users_id').on('change', function() {
-                var selectedName = $(this).find('option:selected').text().trim();
-                if (selectedName && selectedName !== 'Pilih Pegawai') {
+                var selectedName = $(this).find('option:selected').data('name') || '';
+                if (selectedName) {
                     $('#nama_staff').val(selectedName);
-                } else {
-                    $('#nama_staff').val('');
                 }
             });
 
