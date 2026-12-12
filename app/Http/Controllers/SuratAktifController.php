@@ -215,11 +215,32 @@ class SuratAktifController extends Controller
     public function show(SuratAktif $suratAktif)
     {
         $no_surat = $suratAktif->no_surat;
-        $program_studi = ProgramStudi::find($suratAktif->program_studi_id)->program_studi;
+        $program_studi = ProgramStudi::find($suratAktif->program_studi_id)->program_studi ?? '-';
         $pegawai = \App\Models\Pegawai::where('jabatan', 'LIKE', '%BIRO ADMINISTRASI AKADEMIK%')->first();
         $user = $pegawai ? $pegawai->user : null;
         $bulanRomawi = $this->getBulanRomawi();
         return view('pages.suratAktif.show', compact('suratAktif', 'no_surat', 'program_studi', 'bulanRomawi', 'user', 'pegawai'));
+    }
+
+    /**
+     * Download PDF Surat Keterangan Aktif langsung dari halaman preview.
+     */
+    public function downloadPdf(SuratAktif $suratAktif)
+    {
+        $no_surat = $suratAktif->no_surat;
+        $noUrut = sprintf('%03d', (int) ($no_surat ?? $suratAktif->id));
+        $program_studi = ProgramStudi::find($suratAktif->program_studi_id)->program_studi ?? '-';
+        $pegawai = \App\Models\Pegawai::where('jabatan', 'LIKE', '%BIRO ADMINISTRASI AKADEMIK%')->first();
+        $user = $pegawai ? $pegawai->user : null;
+        $bulanRomawi = $this->getBulanRomawi();
+        $tahun = $suratAktif->created_at ? $suratAktif->created_at->format('Y') : date('Y');
+        $mahasiswaName = Str::slug($suratAktif->users->name ?? 'mahasiswa', '_');
+        $filename = "{$noUrut}_Surat_Keterangan_Aktif_{$mahasiswaName}_{$tahun}.pdf";
+
+        $pdf = Pdf::loadView('pages.suratAktif.pdf', compact('suratAktif', 'no_surat', 'program_studi', 'bulanRomawi', 'user', 'pegawai'))
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->download($filename);
     }
 
     /**

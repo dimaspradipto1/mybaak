@@ -7,133 +7,217 @@
     <title>Surat Keterangan Aktif</title>
     <!-- Favicon icon -->
     <link rel="icon" href="{{ asset('assets/images/logouis.png') }}" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body {
+        @page {
+            size: A4 portrait;
+            margin: 12mm 16mm;
+        }
+
+        html, body {
             font-family: Arial, sans-serif;
-            background-color: #525659;
+            background-color: #eef2f7;
             margin: 0;
             padding: 0;
             line-height: 1.4;
-            color: #333;
+            color: #222;
             font-size: 13px;
+        }
+
+        /* Toolbar Preview di Atas (tidak ikut tercetak) */
+        .preview-wrapper {
+            max-width: 210mm;
+            margin: 10px auto 12px auto;
+            padding: 0 12px;
+            box-sizing: border-box;
+        }
+
+        .preview-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            padding: 2px 0;
+        }
+
+        .preview-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .preview-btn-download {
+            background-color: #0284c7;
+            color: #ffffff;
+        }
+        .preview-btn-download:hover {
+            background-color: #0369a1;
+        }
+
+        .preview-btn-print {
+            background-color: #046B26;
+            color: #ffffff;
+        }
+        .preview-btn-print:hover {
+            background-color: #03541e;
+        }
+
+        .preview-divider {
+            border: none;
+            border-top: 1.5px solid #cbd5e1;
+            margin: 8px 0 12px 0;
+        }
+
+        .paper-stage {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow: hidden;
         }
 
         .page {
             width: 210mm;
-            min-height: 297mm;
-            margin: 20px auto;
+            min-width: 210mm;
+            min-height: 273mm;
             background: #fff;
-            padding: 20px 50px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
-            position: relative;
+            padding: 14mm 18mm;
+            box-sizing: border-box;
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.12);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            transform-origin: top center;
+            flex-shrink: 0;
+        }
+
+        .page-body {
+            flex: 1 0 auto;
         }
 
         @media print {
-            body {
-                background: none;
+            html, body {
+                width: 100%;
+                height: auto;
+                overflow: hidden;
+                background: #fff !important;
                 margin: 0;
                 padding: 0;
             }
 
-            .page {
-                margin: 0;
-                padding: 20px 40px;
-                box-shadow: none;
-                width: 100%;
-                min-height: auto;
+            .no-print {
+                display: none !important;
             }
 
-            .catatan {
-                margin-top: 100px !important;
+            .preview-wrapper {
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .paper-stage {
+                height: auto !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+
+            .page {
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                min-height: 268mm !important;
+                max-height: 272mm !important;
+                transform: none !important;
+                page-break-after: avoid;
+                break-after: avoid;
             }
         }
 
         .kop-surat {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 14px;
+            overflow: hidden;
         }
 
         .kop-surat img {
             float: left;
-            width: 100px;
+            width: 84px;
             margin-right: 10px;
         }
 
         .kop-surat h1 {
-            font-size: 20px;
+            font-size: 17px;
             font-weight: bold;
             margin: 0;
             color: green;
         }
 
         .kop-surat h2 {
-            font-size: 36px;
-            margin: 0;
+            font-size: 30px;
+            margin: 2px 0;
             color: green;
         }
 
-        .kop-surat h3 {
-            font-size: 24px;
-            margin: 0;
-            color: red;
-        }
-
         .kop-surat p {
-            font-size: 16px;
-            margin: 5px 0;
+            font-size: 13px;
+            margin: 2px 0;
             color: black;
-            margin-left: 110px;
-        }
-
-        .kop-surat .contact-info {
-            margin-top: 5px;
-            font-size: 14px;
+            margin-left: 94px;
         }
 
         .kop-surat hr {
             border: none;
             border-top: 3px solid green;
-            margin: 2px 0;
+            margin: 6px 0 2px 0;
+            clear: both;
         }
 
         .kop-surat hr.thin {
             border-top: 1px solid green;
+            margin: 0;
         }
 
         .letter-header {
             width: 100%;
-            margin-bottom: 20px;
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 14px;
         }
 
         .letter-header td {
             vertical-align: top;
         }
 
-        .letter-header .left {
-            text-align: left;
-        }
-
-        .letter-header .right {
-            text-align: right;
-        }
-
-        .subject {
-            margin-top: 20px;
-            font-weight: bold;
-        }
-
         .content {
-            margin-top: 10px;
+            margin-top: 8px;
             text-align: justify;
         }
 
+        .content p {
+            margin: 6px 0;
+        }
+
         .details-table {
-            margin: 10px 0;
-            margin-left: 50px;
+            margin: 6px 0 8px 42px;
+            border-collapse: collapse;
         }
 
         .details-table td {
-            padding: 5px 0;
+            padding: 3px 0;
+            vertical-align: top;
         }
 
         .details-table td:first-child {
@@ -141,75 +225,58 @@
         }
 
         .details-table td:nth-child(2) {
-            width: 10px;
-        }
-
-        .footer {
-            margin-top: 40px;
+            width: 14px;
+            text-align: center;
         }
 
         .signature-section {
-            margin-top: 40px;
-            position: relative;
-            width: 100%;
-            height: 150px;
+            margin-top: 24px;
+            display: flex;
+            justify-content: flex-end;
+            page-break-inside: avoid;
+        }
+
+        .signature-box {
             text-align: left;
+            width: 260px;
+            font-size: 13px;
         }
 
-        .signature-section img.stamp {
-            width: 230px;
-            opacity: 1;
-            position: relative;
-            margin-left: -130px;
-            margin-top: -20px;
+        .signature-box p {
+            margin: 1px 0;
         }
 
-        .signature-section img.cap {
-            width: 150px;
-            opacity: 1;
-            position: relative;
-            margin-left: -80px;
-            margin-top: -30px;
-            margin-bottom: -10px;
+        .footer-tembusan {
+            margin-top: 24px;
+            font-size: 13px;
         }
 
-        .signature-section .text {
-            position: absolute;
-            top: 20px;
-            right: 0;
-            text-align: left;
-        }
-
-        .signature-section .text p {
+        .footer-tembusan p {
             margin: 0;
-            font-size: 14px;
         }
 
-        .signature-section .text strong {
-            font-size: 14px;
-            margin-bottom: 200px;
+        .catatan {
+            margin-top: auto;
+            padding-top: 18px;
+            font-size: 10px;
+            font-style: italic;
+            text-align: center;
+            color: #444;
+            page-break-inside: avoid;
         }
 
-        .footer {
-            font-size: 14px;
-        }
-
-        .signature-section .tembusan {
-            float: left;
-            margin-left: 0;
-            text-align: left;
+        .catatan p {
+            margin: 2px 0;
         }
     </style>
-
 </head>
 
-<body @if (!isset($is_preview) || !$is_preview) onload="window.print()" @endif>
+<body>
     <?php
     use Carbon\Carbon;
-    
-    // Set locale ke Bahasa Indonesia
+
     Carbon::setLocale('id');
-    
+
     $bulan = Carbon::now()->format('F Y');
     $petaRomawi = [
         'January' => 'I',
@@ -228,160 +295,188 @@
     $bulanRomawi = $petaRomawi[date('F', strtotime($bulan))];
     ?>
 
-    <div class="page">
-        <!-- Kop Surat Section -->
-        <div class="kop-surat">
-            <!-- Logo Universitas Ibnu Sina -->
-            <img src="{{ asset('assets/images/logouis.png') }}" alt="Logo Universitas Ibnu Sina">
-
-            <!-- Informasi Universitas -->
-            <div class="text-center">
-                <h1>YAYASAN PENDIDIKAN IBNU SINA BATAM (YAPISTA)</h1>
-                <h2>UNIVERSITAS IBNU SINA (UIS)</h2>
-                <p>Jalan Teuku Umar, Lubuk Baja Kota Batam Indonesia Telp. 0778 425391</p>
-                <p>Email: info@uis.ac.id/ibnusina@gmail.com | Website: uis.ac.id</p>
+    <div class="preview-wrapper">
+        <div id="previewHeader" class="no-print">
+            {{-- Tombol Aksi Kanan Atas --}}
+            <div class="preview-toolbar">
+                <a href="{{ route('suratAktif.download', $suratAktif) }}" class="preview-btn preview-btn-download">
+                    <i class="fa-solid fa-download"></i> Download PDF
+                </a>
+                <button type="button" onclick="window.print()" class="preview-btn preview-btn-print">
+                    <i class="fa-solid fa-print"></i> Cetak
+                </button>
             </div>
 
-            <!-- Garis Pembatas -->
-            <hr>
-            <hr class="thin">
+            {{-- Garis Pembatas HR Setelah Tombol --}}
+            <hr class="preview-divider">
         </div>
 
-        <!-- Letter Content Section -->
-        <table class="letter-header" style="width: 100%; text-align: center; margin-top: 20px;">
-            <tr>
-                <td colspan="3"
-                    style="text-align: center; font-size: 20px; font-weight: bold; text-decoration: underline; margin-bottom: 10px;">
-                    SURAT KETERANGAN</td>
-            </tr>
-            <tr>
-                <td class="left" style="text-align: center;">No:
-                    {{ str_pad($no_surat, 3, '0', STR_PAD_LEFT) }}/UIS.B1/LL/{{ $bulanRomawi }}/{{ \Carbon\Carbon::now()->format('Y') }}
-                </td>
-            </tr>
-        </table>
-
-
-
-        <div class="content">
-            <p>
-                Yang bertanda tangan di bawah ini:
-            </p>
-        </div>
-
-        <table class="details-table">
-            <tr>
-                <td>Nama</td>
-                <td>:</td>
-                <td>
-                    {{ $pegawai->nama_staff ?? 'Data tidak ditemukan' }}
-                </td>
-            </tr>
-            <tr>
-                <td>Jabatan</td>
-                <td>:</td>
-                <td>Kepala Biro Administrasi Akademik Kemahasiswaan</td>
-            </tr>
-        </table>
-        <div class="content">
-            <p>
-                Dengan ini menerangkan bahwa:
-            </p>
-        </div>
-        <table class="details-table">
-            <tr>
-                <td>Nama Mahasiswa</td>
-                <td>:</td>
-                <td>{{ $suratAktif->users->name }}</td>
-            </tr>
-            <tr>
-                <td>Tempat/Tgl Lahir</td>
-                <td>:</td>
-                <td>{{ $suratAktif->tempat_lahir }},
-                    {{ \Carbon\Carbon::parse($suratAktif->tgl_lahir)->translatedFormat('d F Y') }}
-                </td>
-            </tr>
-            <tr>
-                <td>NPM</td>
-                <td>:</td>
-                <td>{{ $suratAktif->npm }}</td>
-            </tr>
-            <tr>
-                <td>Program Studi</td>
-                <td>:</td>
-                <td>{{ $program_studi }}</td>
-            </tr>
-            <tr>
-                <td>Jenjang Pendidikan</td>
-                <td>:</td>
-                <td>{{ $suratAktif->jenjang_pendidikan }}</td>
-            </tr>
-        </table>
-
-        <div class="content">
-            <p>
-                Adalah benar mahasiswa {{ $suratAktif->fakultas }} Universitas Ibnu Sina yang aktif dalam perkuliahan
-                dan
-                kegiatan akademik pada Semester {{ $suratAktif->status_semester }} Tahun Akademik
-                {{ $suratAktif->tahun_akademik }}.
-            </p>
-            <p>
-                Demikian surat keterangan ini dibuat dengan sesungguhnya untuk dipergunakan sebagaimana mestinya.
-            </p>
-        </div>
-
-        <!-- Signature Section with Stamp -->
-        <div class="signature-section">
-            <div style="margin-top: 15px; display: flex; justify-content: flex-end;">
-                <div style="text-align: left; width: 280px;">
-                    <p style="margin: 0;">Batam, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</p>
-                    <p style="margin: 0;">Universitas Ibnu Sina</p>
-                    <p style="margin: 0;">Kepala BAAK</p>
-
-                    <div style="margin-top: 10px; margin-bottom: 5px;">
-                        @php
-                            $dns2d = new \Milon\Barcode\DNS2D();
-                            echo $dns2d->getBarcodeSVG(route('suratAktif.validasi', $suratAktif), 'QRCODE', 2.5, 2.5);
-                        @endphp
+        {{-- Area Preview Lembar A4 (Otomatis menyesuaikan tinggi layar tanpa scroll) --}}
+        <div id="paperStage" class="paper-stage">
+            <div id="paperSheet" class="page">
+                <div class="page-body">
+                    <!-- Kop Surat Section -->
+                    <div class="kop-surat">
+                        <img src="{{ asset('assets/images/logouis.png') }}" alt="Logo Universitas Ibnu Sina">
+                        <div class="text-center">
+                            <h1>YAYASAN PENDIDIKAN IBNU SINA BATAM (YAPISTA)</h1>
+                            <h2>UNIVERSITAS IBNU SINA (UIS)</h2>
+                            <p>Jalan Teuku Umar, Lubuk Baja Kota Batam Indonesia Telp. 0778 425391</p>
+                            <p>Email: info@uis.ac.id/ibnusina@gmail.com | Website: uis.ac.id</p>
+                        </div>
+                        <hr>
+                        <hr class="thin">
                     </div>
 
-                    <p style="margin: 0; font-weight: bold; text-decoration: underline;">
-                        {{ $pegawai->nama_staff ?? 'Data tidak ditemukan' }}
-                    </p>
-                    <p style="margin: 0;">NUP. {{ $pegawai->nup ?? 'Data tidak ditemukan' }}</p>
+                    <!-- Letter Header -->
+                    <table class="letter-header">
+                        <tr>
+                            <td style="text-align: center; font-size: 18px; font-weight: bold; text-decoration: underline;">
+                                SURAT KETERANGAN
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center; font-size: 13px; padding-top: 2px;">
+                                No: {{ str_pad($no_surat, 3, '0', STR_PAD_LEFT) }}/UIS.B1/LL/{{ $bulanRomawi }}/{{ \Carbon\Carbon::now()->format('Y') }}
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div class="content">
+                        <p>Yang bertanda tangan di bawah ini:</p>
+                    </div>
+
+                    <table class="details-table">
+                        <tr>
+                            <td>Nama</td>
+                            <td>:</td>
+                            <td>{{ $pegawai->nama_staff ?? 'Data tidak ditemukan' }}</td>
+                        </tr>
+                        <tr>
+                            <td>Jabatan</td>
+                            <td>:</td>
+                            <td>Kepala Biro Administrasi Akademik Kemahasiswaan</td>
+                        </tr>
+                    </table>
+
+                    <div class="content">
+                        <p>Dengan ini menerangkan bahwa:</p>
+                    </div>
+
+                    <table class="details-table">
+                        <tr>
+                            <td>Nama Mahasiswa</td>
+                            <td>:</td>
+                            <td>{{ $suratAktif->users->name }}</td>
+                        </tr>
+                        <tr>
+                            <td>Tempat/Tgl Lahir</td>
+                            <td>:</td>
+                            <td>{{ $suratAktif->tempat_lahir }}, {{ \Carbon\Carbon::parse($suratAktif->tgl_lahir)->translatedFormat('d F Y') }}</td>
+                        </tr>
+                        <tr>
+                            <td>NPM</td>
+                            <td>:</td>
+                            <td>{{ $suratAktif->npm }}</td>
+                        </tr>
+                        <tr>
+                            <td>Program Studi</td>
+                            <td>:</td>
+                            <td>{{ $program_studi }}</td>
+                        </tr>
+                        <tr>
+                            <td>Jenjang Pendidikan</td>
+                            <td>:</td>
+                            <td>{{ $suratAktif->jenjang_pendidikan }}</td>
+                        </tr>
+                    </table>
+
+                    <div class="content">
+                        <p>
+                            Adalah benar mahasiswa {{ $suratAktif->fakultas }} Universitas Ibnu Sina yang aktif dalam perkuliahan
+                            dan kegiatan akademik pada Semester {{ $suratAktif->status_semester }} Tahun Akademik
+                            {{ $suratAktif->tahun_akademik }}.
+                        </p>
+                        <p>
+                            Demikian surat keterangan ini dibuat dengan sesungguhnya untuk dipergunakan sebagaimana mestinya.
+                        </p>
+                    </div>
+
+                    <!-- Signature Section -->
+                    <div class="signature-section">
+                        <div class="signature-box">
+                            <p>Batam, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</p>
+                            <p>Universitas Ibnu Sina</p>
+                            <p>Kepala BAAK</p>
+
+                            <div style="margin: 8px 0 6px 0;">
+                                @php
+                                    $dns2d = new \Milon\Barcode\DNS2D();
+                                    echo $dns2d->getBarcodeSVG(route('suratAktif.validasi', $suratAktif), 'QRCODE', 2.4, 2.4);
+                                @endphp
+                            </div>
+
+                            <p style="font-weight: bold; text-decoration: underline;">
+                                {{ $pegawai->nama_staff ?? 'Data tidak ditemukan' }}
+                            </p>
+                            <p>NUP. {{ $pegawai->nup ?? 'Data tidak ditemukan' }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Tembusan -->
+                    <div class="footer-tembusan">
+                        <p>Tembusan:</p>
+                        <p style="margin-left: 18px;">- Arsip</p>
+                    </div>
+                </div>
+
+                <!-- Catatan Elektronik (tetap di bawah halaman 1) -->
+                <div class="catatan">
+                    <p>Dokumen ini telah ditandatangani secara elektronik yang diterbitkan oleh Biro
+                        Administrasi Akademik dan Kemahasiswaan (BAAK)<br>Universitas Ibnu Sina (UIS)</p>
                 </div>
             </div>
-        </div>
-
-        <!-- Footer Section -->
-        <div class="footer" style="margin-top: 80px;">
-            <p style="margin: 0;">Tembusan:</p>
-            <p style="margin-left: 20px; margin-bottom: 2px; margin-top: 0;">- Arsip</p>
-        </div>
-
-        <!-- catatan Section -->
-        <div class="catatan"
-            style="margin-top: 100px; padding-top: 2px; font-size: 10px; font-style: italic; text-align: center;">
-            <p style="margin: 2px 0;">Dokumen ini telah ditandatangani secara elektronik yang diterbitkan oleh Biro
-                Administrasi Akademik danKemahasiswaan (BAAK)<br>Universitas Ibnu Sina (UIS)</p>
         </div>
     </div>
 
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            // Array nama bulan dalam bahasa Indonesia
-            var bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September",
-                "Oktober", "November", "Desember"
-            ];
-            var tanggalSekarang = new Date();
-            var tanggal = tanggalSekarang.getDate();
-            var namaBulan = bulan[tanggalSekarang.getMonth()];
-            var tahun = tanggalSekarang.getFullYear();
-            var tanggalIndonesia = `Batam, ${tanggal} ${namaBulan} ${tahun}`;
-            document.getElementById("tanggal").textContent = tanggalIndonesia;
-        });
-    </script>
+        (function () {
+            function fitPaperToViewport() {
+                const paper = document.getElementById('paperSheet');
+                const stage = document.getElementById('paperStage');
+                const header = document.getElementById('previewHeader');
+                if (!paper || !stage) return;
 
+                paper.style.transform = 'none';
+                stage.style.height = 'auto';
+
+                const headerHeight = header ? header.offsetHeight : 60;
+                const availableHeight = Math.max(320, window.innerHeight - headerHeight - 36);
+                const availableWidth = Math.max(280, window.innerWidth - 32);
+
+                const paperHeight = paper.scrollHeight;
+                const paperWidth = paper.offsetWidth;
+
+                const scaleByHeight = availableHeight / paperHeight;
+                const scaleByWidth = availableWidth / paperWidth;
+                const scale = Math.min(scaleByHeight, scaleByWidth, 0.92);
+
+                paper.style.transform = 'scale(' + scale.toFixed(4) + ')';
+                stage.style.height = Math.ceil(paperHeight * scale + 12) + 'px';
+            }
+
+            window.addEventListener('DOMContentLoaded', fitPaperToViewport);
+            window.addEventListener('load', fitPaperToViewport);
+            window.addEventListener('resize', fitPaperToViewport);
+            window.addEventListener('beforeprint', function () {
+                const paper = document.getElementById('paperSheet');
+                const stage = document.getElementById('paperStage');
+                if (paper) paper.style.transform = 'none';
+                if (stage) stage.style.height = 'auto';
+            });
+            window.addEventListener('afterprint', fitPaperToViewport);
+        })();
+    </script>
 </body>
 
 </html>
