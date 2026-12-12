@@ -28,6 +28,18 @@ class PegawaiDataTable extends DataTable
             ->addColumn('users_name', function ($item) {
                 return $item->user ? $item->user->name : '-';
             })
+            ->editColumn('nama_staff', function ($item) {
+                $foto = $item->user?->profile?->foto;
+                $defaultAvatar = asset('assets/images/user.png');
+                $avatarUrl = $foto ? asset('storage/' . $foto) : $defaultAvatar;
+                $nama = e($item->nama_staff ?: ($item->user->name ?? '-'));
+
+                return '<div class="d-flex align-items-center" style="gap: 10px;">'
+                    . '<img src="' . $avatarUrl . '" onerror="this.onerror=null;this.src=\'' . $defaultAvatar . '\';" '
+                    . 'alt="Avatar" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1.5px solid #e2e8f0; flex-shrink: 0;">'
+                    . '<span class="font-weight-medium text-dark">' . $nama . '</span>'
+                    . '</div>';
+            })
             ->editColumn('kategori', function ($item) {
                 $kat = $item->kategori ?: 'Tendik';
                 $cls = strtolower($kat) === 'dosen' ? 'badge-success' : 'badge-info';
@@ -62,7 +74,7 @@ class PegawaiDataTable extends DataTable
                 }
                 return '<span class="text-muted small">-</span>';
             })
-            ->rawColumns(['action', 'file', 'kategori'])
+            ->rawColumns(['action', 'file', 'kategori', 'nama_staff'])
             ->setRowId('id')
             ->filterColumn('users_name', function ($query, $keyword) {
                 $query->whereHas('user', function ($query) use ($keyword) {
@@ -82,7 +94,7 @@ class PegawaiDataTable extends DataTable
      */
     public function query(Pegawai $model): QueryBuilder
     {
-        return $model->newQuery()->with('user')->select('pegawais.*');
+        return $model->newQuery()->with('user.profile')->select('pegawais.*');
     }
 
     /**
