@@ -6,34 +6,45 @@
     <style>
         .tpl-preview-sticky {
             position: sticky;
-            top: 84px;
+            top: 76px;
         }
         .tpl-preview-frame {
             background: #eef2f7;
             border: 1px solid #dbe2ea;
             border-radius: 10px;
-            padding: 16px;
+            padding: 10px 12px;
         }
         .tpl-preview-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
-            font-size: 12px;
+            margin-bottom: 8px;
+            font-size: 11.5px;
             color: #475569;
             font-weight: 600;
+        }
+        .tpl-paper-stage {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow: hidden;
         }
         .tpl-paper {
             background: #ffffff;
             border-radius: 6px;
-            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
-            padding: 20px 24px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+            padding: 16px 22px;
             color: #111;
-            line-height: 1.38;
-            font-size: 11px;
-            min-height: 620px;
+            line-height: 1.32;
+            font-size: 10.5px;
+            width: 560px;
+            min-width: 560px;
+            min-height: 740px;
             display: flex;
             flex-direction: column;
+            transform-origin: top center;
+            flex-shrink: 0;
         }
         .tpl-paper.font-arial {
             font-family: Arial, Helvetica, sans-serif;
@@ -144,11 +155,19 @@
             height: 28px;
         }
         .tpl-form-card label {
-            font-size: 11px !important;
-            margin-bottom: 4px;
+            font-size: 10px !important;
+            margin-bottom: 2px;
         }
         .tpl-form-card .form-control {
-            font-size: 13px;
+            font-size: 12px;
+            padding: 5px 9px;
+            height: auto;
+        }
+        .tpl-form-card .mb-3 {
+            margin-bottom: 0.55rem !important;
+        }
+        .tpl-form-card hr {
+            margin: 0.65rem 0;
         }
     </style>
 @endpush
@@ -157,42 +176,39 @@
     <div class="row">
         <div class="col-12">
             <div class="card border-0 shadow-sm" style="border-radius: 12px; border-top: 4px solid #046B26 !important;">
-                <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center">
-                    <div>
-                        <h5 class="mb-1 font-weight-bold text-dark">
-                            <i class="fa-solid fa-file-pen text-success mr-2"></i> Custom Isi Surat
-                        </h5>
-                        <p class="text-muted small mb-0">
-                            Edit redaksi surat di sisi kiri dan lihat hasil preview secara langsung di sisi kanan.
-                        </p>
+                <div class="card-header bg-white border-bottom py-2 px-4 d-flex flex-wrap justify-content-between align-items-center">
+                    <div class="d-flex flex-wrap align-items-center" style="gap: 12px;">
+                        <h6 class="mb-0 font-weight-bold text-dark">
+                            <i class="fa-solid fa-file-pen text-success mr-1"></i> Custom Isi Surat
+                        </h6>
+                        <span class="text-muted small d-none d-md-inline">Edit redaksi di kiri, lihat live preview di kanan.</span>
                     </div>
+                    {{-- Tab Navigasi --}}
+                    <ul class="nav nav-pills mb-0" id="templateTabs" role="tablist" style="gap: 6px;">
+                        <li class="nav-item">
+                            <a class="nav-link font-weight-bold px-3 py-1 small {{ $activeTab === 'surat_aktif' ? 'active' : 'bg-light text-dark' }}"
+                                id="tab-surat-aktif" data-toggle="tab" href="#pane-surat-aktif" role="tab">
+                                <i class="fa-solid fa-file-circle-check mr-1"></i> Surat Keterangan Aktif
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link font-weight-bold px-3 py-1 small {{ $activeTab === 'surat_akademik' ? 'active' : 'bg-light text-dark' }}"
+                                id="tab-surat-akademik" data-toggle="tab" href="#pane-surat-akademik" role="tab">
+                                <i class="fa-solid fa-file-signature mr-1"></i> Surat Layanan Akademik
+                            </a>
+                        </li>
+                    </ul>
                 </div>
 
-                <div class="card-body p-4">
+                <div class="card-body p-3">
                     @if (!$tableReady)
-                        <div class="alert alert-warning d-flex align-items-center" role="alert">
+                        <div class="alert alert-warning d-flex align-items-center py-2 mb-3" role="alert">
                             <i class="fa-solid fa-triangle-exclamation mr-2"></i>
-                            <div>
+                            <div class="small">
                                 Tabel <code>surat_templates</code> belum tersedia di database. Jalankan <code>php artisan migrate</code> terlebih dahulu agar perubahan dapat disimpan.
                             </div>
                         </div>
                     @endif
-
-                    {{-- Tab Navigasi --}}
-                    <ul class="nav nav-pills mb-4" id="templateTabs" role="tablist" style="gap: 8px;">
-                        <li class="nav-item">
-                            <a class="nav-link font-weight-bold px-4 py-2 {{ $activeTab === 'surat_aktif' ? 'active' : 'bg-light text-dark' }}"
-                                id="tab-surat-aktif" data-toggle="tab" href="#pane-surat-aktif" role="tab">
-                                <i class="fa-solid fa-file-circle-check mr-2"></i> Surat Keterangan Aktif
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link font-weight-bold px-4 py-2 {{ $activeTab === 'surat_akademik' ? 'active' : 'bg-light text-dark' }}"
-                                id="tab-surat-akademik" data-toggle="tab" href="#pane-surat-akademik" role="tab">
-                                <i class="fa-solid fa-file-signature mr-2"></i> Surat Layanan Akademik
-                            </a>
-                        </li>
-                    </ul>
 
                     <div class="tab-content" id="templateTabsContent">
                         {{-- ==================== TAB 1: SURAT KETERANGAN AKTIF ==================== --}}
@@ -301,7 +317,8 @@
                                                 <span class="badge badge-success px-2 py-1">A4 1 Lembar</span>
                                             </div>
 
-                                            <div class="tpl-paper font-arial">
+                                            <div class="tpl-paper-stage" id="stage_aktif">
+                                                <div class="tpl-paper font-arial" id="paper_aktif">
                                                 <div class="tpl-kop">
                                                     <img src="{{ asset('assets/images/logouis.png') }}" alt="Logo UIS">
                                                     <div class="tpl-kop-text">
@@ -355,6 +372,7 @@
 
                                                 <div id="prev_aktif_catatan_wrap" class="tpl-catatan">
                                                     <p class="mb-0" id="prev_aktif_catatan"></p>
+                                                </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -453,7 +471,8 @@
                                                 <span class="badge badge-primary px-2 py-1">A4 1 Lembar</span>
                                             </div>
 
-                                            <div class="tpl-paper font-times">
+                                            <div class="tpl-paper-stage" id="stage_akademik">
+                                                <div class="tpl-paper font-times" id="paper_akademik">
                                                 <div class="tpl-kop">
                                                     <img src="{{ asset('assets/images/logouis.png') }}" alt="Logo UIS">
                                                     <div class="tpl-kop-text">
@@ -527,6 +546,7 @@
 
                                                 <div id="prev_akad_catatan_wrap" class="tpl-catatan" style="display: none;">
                                                     <p class="mb-0" id="prev_akad_catatan"></p>
+                                                </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -624,12 +644,46 @@
                 }
             }
 
+            function fitPaperPreview(stageId, paperId) {
+                const stage = document.getElementById(stageId);
+                const paper = document.getElementById(paperId);
+                if (!stage || !paper || stage.offsetParent === null) return;
+
+                paper.style.transform = 'none';
+                stage.style.height = 'auto';
+
+                const stageRect = stage.getBoundingClientRect();
+                const availHeight = Math.max(360, window.innerHeight - stageRect.top - 28);
+                const availWidth = Math.max(240, stage.clientWidth - 8);
+
+                const paperHeight = paper.scrollHeight;
+                const paperWidth = paper.offsetWidth;
+
+                const scale = Math.min(availHeight / paperHeight, availWidth / paperWidth, 0.92);
+                paper.style.transform = 'scale(' + scale.toFixed(4) + ')';
+                stage.style.height = Math.ceil(paperHeight * scale + 8) + 'px';
+            }
+
+            function fitAllPreviews() {
+                fitPaperPreview('stage_aktif', 'paper_aktif');
+                fitPaperPreview('stage_akademik', 'paper_akademik');
+            }
+
             $(document).ready(function () {
                 renderAktifPreview();
                 renderAkademikPreview();
+                fitAllPreviews();
 
-                $('.aktif-live').on('input change', renderAktifPreview);
-                $('.akad-live').on('input change', renderAkademikPreview);
+                $('.aktif-live').on('input change', function () {
+                    renderAktifPreview();
+                    fitPaperPreview('stage_aktif', 'paper_aktif');
+                });
+                $('.akad-live').on('input change', function () {
+                    renderAkademikPreview();
+                    fitPaperPreview('stage_akademik', 'paper_akademik');
+                });
+
+                $(window).on('load resize', fitAllPreviews);
 
                 $('.insert-var').on('click', function () {
                     const target = $($(this).data('target'));
@@ -647,6 +701,7 @@
                 $('#templateTabs a[data-toggle="tab"]').on('shown.bs.tab', function () {
                     $('#templateTabs a').removeClass('bg-light text-dark');
                     $('#templateTabs a:not(.active)').addClass('bg-light text-dark');
+                    fitAllPreviews();
                 });
             });
         })();
