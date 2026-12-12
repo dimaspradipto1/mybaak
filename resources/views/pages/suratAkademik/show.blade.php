@@ -27,7 +27,7 @@
         /* Toolbar Preview di Atas (tidak ikut tercetak) */
         .preview-wrapper {
             max-width: 210mm;
-            margin: 20px auto 32px auto;
+            margin: 10px auto 12px auto;
             padding: 0 12px;
             box-sizing: border-box;
         }
@@ -38,14 +38,14 @@
             align-items: center;
             gap: 10px;
             font-family: 'Segoe UI', Arial, sans-serif;
-            padding: 4px 0;
+            padding: 2px 0;
         }
 
         .preview-btn {
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            padding: 9px 18px;
+            padding: 8px 16px;
             border-radius: 8px;
             font-size: 13px;
             font-weight: 600;
@@ -75,17 +75,28 @@
         .preview-divider {
             border: none;
             border-top: 1.5px solid #cbd5e1;
-            margin: 12px 0 18px 0;
+            margin: 8px 0 12px 0;
+        }
+
+        .paper-stage {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow: hidden;
         }
 
         .paper-sheet {
             background: #ffffff;
-            width: 100%;
+            width: 210mm;
+            min-width: 210mm;
             min-height: 270mm;
-            padding: 14mm 18mm;
+            padding: 12mm 16mm;
             box-sizing: border-box;
             box-shadow: 0 6px 24px rgba(15, 23, 42, 0.12);
             border-radius: 6px;
+            transform-origin: top center;
+            flex-shrink: 0;
         }
 
         @media print {
@@ -103,7 +114,15 @@
                 margin: 0 !important;
                 padding: 0 !important;
             }
+            .paper-stage {
+                height: auto !important;
+                overflow: visible !important;
+                display: block !important;
+            }
             .paper-sheet {
+                width: 100% !important;
+                min-width: 0 !important;
+                transform: none !important;
                 box-shadow: none !important;
                 border-radius: 0 !important;
                 padding: 0 !important;
@@ -283,21 +302,24 @@
     ?>
 
     <div class="preview-wrapper">
-        {{-- Tombol Aksi Kanan Atas --}}
-        <div class="preview-toolbar no-print">
-            <a href="{{ route('suratAkademik.download', $suratAkademik) }}" class="preview-btn preview-btn-download">
-                <i class="fa-solid fa-download"></i> Download PDF
-            </a>
-            <button type="button" onclick="window.print()" class="preview-btn preview-btn-print">
-                <i class="fa-solid fa-print"></i> Cetak
-            </button>
+        <div id="previewHeader" class="no-print">
+            {{-- Tombol Aksi Kanan Atas --}}
+            <div class="preview-toolbar">
+                <a href="{{ route('suratAkademik.download', $suratAkademik) }}" class="preview-btn preview-btn-download">
+                    <i class="fa-solid fa-download"></i> Download PDF
+                </a>
+                <button type="button" onclick="window.print()" class="preview-btn preview-btn-print">
+                    <i class="fa-solid fa-print"></i> Cetak
+                </button>
+            </div>
+
+            {{-- Garis Pembatas HR Setelah Tombol --}}
+            <hr class="preview-divider">
         </div>
 
-        {{-- Garis Pembatas HR Setelah Tombol --}}
-        <hr class="preview-divider no-print">
-
-        {{-- Area Preview Lembar A4 --}}
-        <div class="paper-sheet">
+        {{-- Area Preview Lembar A4 (Otomatis menyesuaikan tinggi layar tanpa scroll) --}}
+        <div id="paperStage" class="paper-stage">
+            <div id="paperSheet" class="paper-sheet">
 
     <!-- Kop Surat Section -->
     <div class="kop-surat">
@@ -466,8 +488,48 @@
         </div>
     </div>
 
+            </div>
         </div>
     </div>
+
+    <script>
+        (function () {
+            function fitPaperToViewport() {
+                const paper = document.getElementById('paperSheet');
+                const stage = document.getElementById('paperStage');
+                const header = document.getElementById('previewHeader');
+                if (!paper || !stage) return;
+
+                paper.style.transform = 'none';
+                stage.style.height = 'auto';
+
+                const headerHeight = header ? header.offsetHeight : 60;
+                const availableHeight = Math.max(320, window.innerHeight - headerHeight - 36);
+                const availableWidth = Math.max(280, window.innerWidth - 32);
+
+                const paperHeight = paper.scrollHeight;
+                const paperWidth = paper.offsetWidth;
+
+                const scaleByHeight = availableHeight / paperHeight;
+                const scaleByWidth = availableWidth / paperWidth;
+                const scale = Math.min(scaleByHeight, scaleByWidth, 0.92);
+
+                paper.style.transform = 'scale(' + scale.toFixed(4) + ')';
+                stage.style.height = Math.ceil(paperHeight * scale + 12) + 'px';
+            }
+
+            window.addEventListener('DOMContentLoaded', fitPaperToViewport);
+            window.addEventListener('load', fitPaperToViewport);
+            window.addEventListener('resize', fitPaperToViewport);
+            window.addEventListener('beforeprint', function () {
+                const paper = document.getElementById('paperSheet');
+                const stage = document.getElementById('paperStage');
+                if (paper) paper.style.transform = 'none';
+                if (stage) stage.style.height = 'auto';
+            });
+            window.addEventListener('afterprint', fitPaperToViewport);
+        })();
+    </script>
 
 </body>
 
