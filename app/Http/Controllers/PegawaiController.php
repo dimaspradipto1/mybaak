@@ -11,6 +11,9 @@ use App\Http\Requests\PegawaiRequest;
 use Illuminate\Support\Facades\Storage;
 use RealRashid\SweetAlert\Facades\Alert;
 use Illuminate\Support\Facades\File;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Imports\PegawaiImport;
+use App\Exports\PegawaiTemplateExport;
 
 class PegawaiController extends Controller
 {
@@ -21,6 +24,34 @@ class PegawaiController extends Controller
     {
         $title = 'Pegawai';
         return $pegawaiDataTable->render('pages.pegawai.index', compact('title'));
+    }
+
+    public function exportTemplate()
+    {
+        return Excel::download(new PegawaiTemplateExport, 'template_pegawai.xlsx');
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|mimes:xlsx,xls,csv',
+        ]);
+
+        try {
+            Excel::import(new PegawaiImport, $request->file('file'));
+            Alert::success('Berhasil', 'Data Pegawai berhasil diimport')
+                ->autoclose(3000)
+                ->toToast()
+                ->timerProgressBar();
+        } catch (\Throwable $e) {
+            Log::error('Import Pegawai Error: ' . $e->getMessage());
+            Alert::error('Gagal', 'Terjadi kesalahan saat import: ' . $e->getMessage())
+                ->autoclose(5000)
+                ->toToast()
+                ->timerProgressBar();
+        }
+
+        return redirect()->route('pegawai.index');
     }
 
     /**

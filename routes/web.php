@@ -78,6 +78,8 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::resource('mahasiswa', MahasiswaController::class);
     Route::resource('programStudi', ProgramStudiController::class);
     Route::resource('jenissk', JenisSKController::class);
+    Route::post('/pegawai/import', [PegawaiController::class, 'import'])->name('pegawai.import');
+    Route::get('/pegawai/export-template', [PegawaiController::class, 'exportTemplate'])->name('pegawai.export-template');
     Route::resource('pegawai', PegawaiController::class);
     Route::post('/dosen/import', [DosenController::class, 'import'])->name('dosen.import');
     Route::get('/dosen/export-template', [DosenController::class, 'exportTemplate'])->name('dosen.export-template');
