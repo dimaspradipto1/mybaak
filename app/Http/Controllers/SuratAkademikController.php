@@ -195,7 +195,35 @@ class SuratAkademikController extends Controller
         $fakultas = $mahasiswa->fakultas;
         $user = User::find($suratAkademik->users_id);
         $no_surat = sprintf('%03d', (int) ($suratAkademik->no_surat ?? $suratAkademik->id));
-        return view('pages.suratAkademik.show', compact('suratAkademik', 'mahasiswa', 'programStudi', 'user', 'no_surat', 'fakultas', 'dosen', 'kaprodi', 'kabaak', 'kabauk')); //
+        return view('pages.suratAkademik.show', compact('suratAkademik', 'mahasiswa', 'programStudi', 'user', 'no_surat', 'fakultas', 'dosen', 'kaprodi', 'kabaak', 'kabauk'));
+    }
+
+    /**
+     * Download PDF Formulir Layanan Akademik langsung ke perangkat pengguna.
+     */
+    public function downloadPdf(SuratAkademik $suratAkademik)
+    {
+        if (Auth::user()->is_mahasiswa && $suratAkademik->status !== 'diterima') {
+            Alert::warning('Belum Dapat Diunduh', 'Surat Akademik hanya dapat diunduh setelah statusnya Diterima.')
+                ->autoclose(4000)->toToast()->timerProgressBar();
+            return redirect()->route('suratAkademik.index');
+        }
+
+        $noUrut = sprintf('%03d', (int) ($suratAkademik->no_surat ?? $suratAkademik->id));
+        $bulanRomawi = $this->getBulanRomawi();
+        $tahun = $suratAkademik->created_at ? $suratAkademik->created_at->format('Y') : date('Y');
+        $slug = $suratAkademik->slug ?: Str::slug($suratAkademik->user->name ?? 'mahasiswa');
+        $filename = "Surat_Layanan_Akademik_{$noUrut}_{$slug}_{$tahun}.pdf";
+
+        $dosen = Dosen::find($suratAkademik->dosen_pembimbing_akademik);
+        $kaprodi = Dosen::find($suratAkademik->kaprodi);
+        $kabaak = Pegawai::where('jabatan', 'LIKE', '%BIRO ADMINISTRASI AKADEMIK%')->first();
+        $kabauk = Pegawai::where('jabatan', 'LIKE', '%BIRO ADMINISTRASI UMUM%')->first();
+        $mahasiswa = Mahasiswa::where('users_id', $suratAkademik->users_id)->first();
+        $fakultas = $mahasiswa->fakultas ?? 'Fakultas Sains dan Teknologi';
+
+        $pdf = Pdf::loadView('pages.suratAkademik.pdf', compact('suratAkademik', 'dosen', 'kaprodi', 'kabaak', 'kabauk', 'fakultas', 'bulanRomawi'));
+        return $pdf->download($filename);
     }
 
     /**

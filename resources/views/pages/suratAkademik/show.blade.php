@@ -7,6 +7,7 @@
     <title>Surat Layanan Akademik</title>
     <!-- Favicon icon -->
     <link rel="icon" href="{{ asset('assets/images/logouis.png') }}" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @page {
             size: A4 portrait;
@@ -20,6 +21,71 @@
             font-size: 12px;
             line-height: 1.3;
             color: #000;
+            background-color: #eef2f7;
+        }
+
+        /* Toolbar Preview di Atas (tidak ikut tercetak) */
+        .preview-wrapper {
+            max-width: 210mm;
+            margin: 20px auto 32px auto;
+            padding: 0 12px;
+            box-sizing: border-box;
+        }
+
+        .preview-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            padding: 4px 0;
+        }
+
+        .preview-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .preview-btn-download {
+            background-color: #0284c7;
+            color: #ffffff;
+        }
+        .preview-btn-download:hover {
+            background-color: #0369a1;
+        }
+
+        .preview-btn-print {
+            background-color: #046B26;
+            color: #ffffff;
+        }
+        .preview-btn-print:hover {
+            background-color: #03541e;
+        }
+
+        .preview-divider {
+            border: none;
+            border-top: 1.5px solid #cbd5e1;
+            margin: 12px 0 18px 0;
+        }
+
+        .paper-sheet {
+            background: #ffffff;
+            width: 100%;
+            min-height: 270mm;
+            padding: 14mm 18mm;
+            box-sizing: border-box;
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.12);
+            border-radius: 6px;
         }
 
         @media print {
@@ -27,6 +93,21 @@
                 width: 100%;
                 height: auto;
                 overflow: hidden;
+                background-color: #ffffff !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .preview-wrapper {
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .paper-sheet {
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+                min-height: auto !important;
             }
         }
 
@@ -178,7 +259,7 @@
 
 </head>
 
-<body onload="window.print()">
+<body>
     <?php
     use Carbon\Carbon;
     Carbon::setLocale('id');
@@ -200,6 +281,23 @@
     ];
     $bulanRomawi = $petaRomawi[date('F', strtotime($bulan))];
     ?>
+
+    <div class="preview-wrapper">
+        {{-- Tombol Aksi Kanan Atas --}}
+        <div class="preview-toolbar no-print">
+            <a href="{{ route('suratAkademik.download', $suratAkademik) }}" class="preview-btn preview-btn-download">
+                <i class="fa-solid fa-download"></i> Download PDF
+            </a>
+            <button type="button" onclick="window.print()" class="preview-btn preview-btn-print">
+                <i class="fa-solid fa-print"></i> Cetak
+            </button>
+        </div>
+
+        {{-- Garis Pembatas HR Setelah Tombol --}}
+        <hr class="preview-divider no-print">
+
+        {{-- Area Preview Lembar A4 --}}
+        <div class="paper-sheet">
 
     <!-- Kop Surat Section -->
     <div class="kop-surat">
@@ -368,26 +466,8 @@
         </div>
     </div>
 
-    <!-- Footer Section -->
-    {{-- <div class="footer" style="margin-top: 90px;">
-        <p>Tembusan:</p>
-        <p style="margin-left: 25px; margin-bottom: 30px; margin-top: -10px;">- Arsip</p>
-    </div> --}}
-
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            // Array nama bulan dalam bahasa Indonesia
-            var bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September",
-                "Oktober", "November", "Desember"
-            ];
-            var tanggalSekarang = new Date();
-            var tanggal = tanggalSekarang.getDate();
-            var namaBulan = bulan[tanggalSekarang.getMonth()];
-            var tahun = tanggalSekarang.getFullYear();
-            var tanggalIndonesia = `Batam, ${tanggal} ${namaBulan} ${tahun}`;
-            document.getElementById("tanggal").textContent = tanggalIndonesia;
-        });
-    </script>
+        </div>
+    </div>
 
 </body>
 
