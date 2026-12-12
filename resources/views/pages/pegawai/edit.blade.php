@@ -31,7 +31,7 @@
                                     @foreach ($users as $user)
                                         <option value="{{ $user->id }}"
                                             {{ old('users_id', $pegawai->users_id) == $user->id ? 'selected' : '' }}>
-                                            {{ $user->name }} ({{ $user->email }})
+                                            {{ $user->name }}
                                         </option>
                                     @endforeach
                                 </select>

@@ -31,7 +31,7 @@
                                     <option value="">-- Pilih Pegawai (Akun Pengguna) --</option>
                                     @foreach ($users as $user)
                                         <option value="{{ $user->id }}"
-                                            {{ old('users_id') == $user->id ? 'selected' : '' }}>{{ $user->name }} ({{ $user->email }})
+                                            {{ old('users_id') == $user->id ? 'selected' : '' }}>{{ $user->name }}
                                         </option>
                                     @endforeach
                                 </select>
