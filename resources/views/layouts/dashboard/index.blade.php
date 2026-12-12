@@ -475,7 +475,7 @@
                                 <p class="text-muted small mb-2">Pengajuan Anda telah disetujui dan siap dicetak.</p>
                                 <a href="{{ $latestSubmission['show_url'] }}" target="_blank"
                                     class="btn btn-success btn-sm rounded-pill mt-1 px-4 shadow-sm">
-                                    <i class="fas fa-print mr-1"></i> Cetak / Unduh Surat
+                                    <i class="fas fa-print mr-1"></i> Cetak
                                 </a>
                             @elseif($latestSubmission['status'] === 'ditolak')
                                 <div class="badge badge-danger p-3 rounded-pill mb-3 px-4">
