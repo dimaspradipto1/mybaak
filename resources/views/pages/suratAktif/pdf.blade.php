@@ -5,50 +5,50 @@
     <title>Surat Keterangan Aktif</title>
     <style>
         @page {
-            margin: 2cm 2cm 2cm 2cm;
+            margin: 14mm 18mm 14mm 18mm;
             size: A4 portrait;
         }
         body {
-            font-family: "Times New Roman", Times, serif;
+            font-family: Arial, Helvetica, sans-serif;
             margin: 0;
             padding: 0;
-            font-size: 12pt;
+            font-size: 10.5pt;
             line-height: 1.4;
-            color: #000;
+            color: #111;
         }
         .kop-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
         }
         .kop-table td {
             vertical-align: middle;
         }
         .kop-logo {
-            width: 85px;
+            width: 82px;
             text-align: center;
         }
         .kop-logo img {
-            width: 80px;
+            width: 78px;
             height: auto;
         }
         .kop-text {
             text-align: center;
         }
         .kop-text h1 {
-            font-size: 13pt;
+            font-size: 12.5pt;
             font-weight: bold;
             margin: 0;
             color: #006600;
         }
         .kop-text h2 {
-            font-size: 18pt;
+            font-size: 19pt;
             font-weight: bold;
             margin: 2px 0;
             color: #006600;
         }
         .kop-text p {
-            font-size: 9pt;
+            font-size: 9.5pt;
             margin: 1px 0;
             color: #000;
         }
@@ -59,53 +59,81 @@
         }
         .line-thin {
             border-top: 1px solid #006600;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
         .title-section {
             text-align: center;
-            margin-top: 15px;
-            margin-bottom: 20px;
+            margin-top: 8px;
+            margin-bottom: 16px;
         }
         .title-section h3 {
-            font-size: 14pt;
+            font-size: 13.5pt;
             font-weight: bold;
             text-decoration: underline;
-            margin: 0 0 4px 0;
+            margin: 0 0 3px 0;
         }
         .title-section p {
-            font-size: 11pt;
+            font-size: 10.5pt;
             margin: 0;
         }
         .content {
             text-align: justify;
-            margin-bottom: 12px;
-            font-size: 11pt;
+            margin-bottom: 10px;
+            font-size: 10.5pt;
         }
         .details-table {
             width: 100%;
             border-collapse: collapse;
-            margin-left: 20px;
-            margin-bottom: 15px;
-            font-size: 11pt;
+            margin-left: 32px;
+            margin-bottom: 12px;
+            font-size: 10.5pt;
         }
         .details-table td {
             padding: 3px 0;
             vertical-align: top;
         }
         .details-table td.label {
-            width: 180px;
+            width: 150px;
         }
         .details-table td.colon {
-            width: 15px;
+            width: 14px;
             text-align: center;
         }
         .signature-table {
             width: 100%;
-            margin-top: 30px;
+            margin-top: 22px;
             border-collapse: collapse;
         }
         .signature-table td {
             vertical-align: top;
+            font-size: 10.5pt;
+        }
+        .qr-wrapper {
+            margin: 8px 0 6px 0;
+        }
+        .qr-wrapper img {
+            width: 82px;
+            height: 82px;
+        }
+        .tembusan {
+            margin-top: 22px;
+            font-size: 10.5pt;
+        }
+        .tembusan p {
+            margin: 0;
+        }
+        .catatan {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 8.5pt;
+            font-style: italic;
+            color: #444;
+        }
+        .catatan p {
+            margin: 2px 0;
         }
     </style>
 </head>
@@ -117,7 +145,28 @@
             $logoData = file_get_contents($logoPath);
             $logoBase64 = 'data:image/png;base64,' . base64_encode($logoData);
         }
+
         $tahun = $suratAktif->created_at ? $suratAktif->created_at->format('Y') : date('Y');
+        $validationUrl = route('suratAktif.validasi', $suratAktif);
+
+        $qrImgSrc = '';
+        try {
+            $dns2d = new \Milon\Barcode\DNS2D();
+            $qrPng = $dns2d->getBarcodePNG($validationUrl, 'QRCODE', 4, 4);
+            if (!empty($qrPng)) {
+                $qrImgSrc = 'data:image/png;base64,' . $qrPng;
+            }
+        } catch (\Throwable $e) {
+            try {
+                $dns2d = new \Milon\Barcode\DNS2D();
+                $qrSvg = $dns2d->getBarcodeSVG($validationUrl, 'QRCODE', 2.5, 2.5);
+                if (!empty($qrSvg)) {
+                    $qrImgSrc = 'data:image/svg+xml;base64,' . base64_encode($qrSvg);
+                }
+            } catch (\Throwable $e2) {
+                $qrImgSrc = '';
+            }
+        }
     @endphp
 
     <table class="kop-table">
@@ -151,12 +200,12 @@
         <tr>
             <td class="label">Nama</td>
             <td class="colon">:</td>
-            <td><strong>{{ $pegawai->nama_staff ?? 'Kepala BAAK' }}</strong></td>
+            <td>{{ $pegawai->nama_staff ?? 'Kepala BAAK' }}</td>
         </tr>
         <tr>
             <td class="label">Jabatan</td>
             <td class="colon">:</td>
-            <td>Kepala Biro Administrasi Akademik dan Kemahasiswaan</td>
+            <td>Kepala Biro Administrasi Akademik Kemahasiswaan</td>
         </tr>
     </table>
 
@@ -168,7 +217,7 @@
         <tr>
             <td class="label">Nama Mahasiswa</td>
             <td class="colon">:</td>
-            <td><strong>{{ $suratAktif->users->name ?? '-' }}</strong></td>
+            <td>{{ $suratAktif->users->name ?? '-' }}</td>
         </tr>
         <tr>
             <td class="label">Tempat/Tgl Lahir</td>
@@ -193,7 +242,7 @@
     </table>
 
     <div class="content">
-        Adalah benar mahasiswa {{ $suratAktif->fakultas ?? 'Universitas Ibnu Sina' }} yang aktif dalam perkuliahan dan kegiatan akademik pada Semester {{ $suratAktif->status_semester ?? ($suratAktif->semester ?? '-') }} Tahun Akademik {{ $suratAktif->tahun_akademik ?? '-' }}.
+        Adalah benar mahasiswa {{ $suratAktif->fakultas ? $suratAktif->fakultas . ' ' : '' }}Universitas Ibnu Sina yang aktif dalam perkuliahan dan kegiatan akademik pada Semester {{ $suratAktif->status_semester ?? ($suratAktif->semester ?? '-') }} Tahun Akademik {{ $suratAktif->tahun_akademik ?? '-' }}.
     </div>
 
     <div class="content">
@@ -202,17 +251,33 @@
 
     <table class="signature-table">
         <tr>
-            <td style="width: 55%;"></td>
-            <td style="width: 45%; text-align: center;">
-                Batam, {{ \Carbon\Carbon::parse($suratAktif->created_at)->translatedFormat('d F Y') }}<br>
+            <td style="width: 58%;"></td>
+            <td style="width: 42%; text-align: left;">
+                Batam, {{ \Carbon\Carbon::parse($suratAktif->created_at ?? now())->translatedFormat('d F Y') }}<br>
                 Universitas Ibnu Sina<br>
-                Ka. BAAK,<br>
-                <br><br><br><br>
+                Kepala BAAK<br>
+
+                <div class="qr-wrapper">
+                    @if($qrImgSrc)
+                        <img src="{{ $qrImgSrc }}" alt="QR Validasi">
+                    @else
+                        <br><br><br>
+                    @endif
+                </div>
+
                 <strong><u>{{ $pegawai->nama_staff ?? 'Kepala BAAK' }}</u></strong><br>
-                NIDN/NIP: {{ $pegawai->nip ?? ($pegawai->nidn ?? '-') }}
+                NUP. {{ $pegawai->nup ?? ($pegawai->nip ?? ($pegawai->nidn ?? '-')) }}
             </td>
         </tr>
     </table>
+
+    <div class="tembusan">
+        <p>Tembusan:</p>
+        <p style="margin-left: 18px;">- Arsip</p>
+    </div>
+
+    <div class="catatan">
+        <p>Dokumen ini telah ditandatangani secara elektronik yang diterbitkan oleh Biro Administrasi Akademik dan Kemahasiswaan (BAAK)<br>Universitas Ibnu Sina (UIS)</p>
+    </div>
 </body>
 </html>
-
