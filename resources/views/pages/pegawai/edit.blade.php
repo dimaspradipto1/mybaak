@@ -22,21 +22,16 @@
                     <form action="{{ route('pegawai.update', $pegawai->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
+                        <input type="hidden" name="users_id" value="{{ old('users_id', $pegawai->users_id) }}">
+
                         <div class="form-group row">
                             <label class="col-sm-2 col-form-label">Nama Pegawai</label>
                             <div class="col-sm-10">
-                                <select name="users_id" id="users_id"
-                                    class="form-control rounded @error('users_id') is-invalid @enderror"
-                                    data-live-search="true">
-                                    @foreach ($users as $user)
-                                        <option value="{{ $user->id }}"
-                                            {{ old('users_id', $pegawai->users_id) == $user->id ? 'selected' : '' }}>
-                                            {{ $user->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                <small class="text-muted">Nama pegawai otomatis mengikuti nama lengkap & gelar pada akun pengguna.</small>
-                                @error('users_id')
+                                <input type="text" name="nama_staff" id="nama_staff"
+                                    value="{{ old('nama_staff', $pegawai->nama_staff ?: ($pegawai->user->name ?? '')) }}"
+                                    class="form-control rounded @error('nama_staff') is-invalid @enderror" required>
+                                <small class="text-muted">Perubahan nama di sini akan otomatis memperbarui nama di data Pengguna (dan Dosen jika kategori Dosen).</small>
+                                @error('nama_staff')
                                     <span class="text-danger small d-block">{{ $message }}</span>
                                 @enderror
                             </div>
