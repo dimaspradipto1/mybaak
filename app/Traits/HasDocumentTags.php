@@ -55,7 +55,10 @@ trait HasDocumentTags
             ->map(fn ($id) => (int) $id)
             ->all();
 
-        $newUserIds = $cleanIds->diff($existingUserIds);
+        // Tag baru hanya untuk pengguna yang tercatat di OTK
+        $newUserIds = DocumentTag::taggableUsers()
+            ->whereKey($cleanIds->diff($existingUserIds)->all())
+            ->pluck('id');
 
         foreach ($newUserIds as $uid) {
             $this->documentTags()->create([

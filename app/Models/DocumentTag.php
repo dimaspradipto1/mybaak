@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -38,28 +39,41 @@ class DocumentTag extends Model
     }
 
     /**
-     * Ambil daftar pengguna (non-mahasiswa) dikelompokkan berdasarkan Unit Kerja / Role
-     * untuk dropdown multi-tag di seluruh modul arsip.
+     * Pengguna yang boleh di-tag: akun aktif yang tercatat di struktur OTK (data Pegawai).
      */
-    public static function getGroupedTaggableUsers(?int $excludeUserId = null): Collection
+    public static function taggableUsers(): Builder
     {
-        $excludeId = $excludeUserId ?? Auth::id();
+        return User::where('is_active', 1)->whereHas('pegawai');
+    }
 
-        return User::with(['role.unitKerja'])
-            ->when($excludeId, fn ($q) => $q->where('id', '!=', $excludeId))
-            ->where(function ($q) {
-                $q->whereDoesntHave('role', function ($r) {
-                    $r->where('nama_role', 'LIKE', '%MAHASISWA%');
-                })->orWhereNull('role_id');
-            })
-            ->orderBy('name', 'asc')
+    /**
+     * Ambil daftar pengguna OTK, dikelompokkan per homebase dan diurutkan sesuai
+     * hierarki jabatan, untuk dropdown multi-tag di seluruh modul arsip.
+     *
+     * Pengguna yang sudah telanjur di-tag tetap disertakan agar tag-nya
+     * tidak hilang diam-diam saat dokumen disimpan ulang.
+     */
+    public static function getGroupedTaggableUsers(array $selectedIds = []): Collection
+    {
+        $grouped = Pegawai::with('user')
+            ->whereIn('users_id', static::taggableUsers()->whereKeyNot(Auth::id())->select('id'))
+            ->urutanOtk()
             ->get()
-            ->groupBy(function ($u) {
-                return $u->role?->unitKerja?->nama_unit
-                    ?? $u->role?->nama_role
-                    ?? 'Pengguna Lainnya';
-            })
-            ->sortKeys();
+            ->unique('users_id')
+            ->groupBy(fn ($pegawai) => $pegawai->homebase ?: 'Lainnya')
+            ->map(fn ($items) => $items->map(fn ($pegawai) => [
+                'id' => $pegawai->users_id,
+                'label' => $pegawai->user->name . ' — ' . $pegawai->jabatan,
+            ]))
+            ->toBase();
+
+        $missingIds = array_diff($selectedIds, $grouped->flatten(1)->pluck('id')->all());
+        $alreadyTagged = User::whereKey($missingIds)->orderBy('name')->get()
+            ->map(fn ($user) => ['id' => $user->id, 'label' => $user->name]);
+
+        return $alreadyTagged->isEmpty()
+            ? $grouped
+            : $grouped->put('Sudah di-tag', $alreadyTagged->toBase());
     }
 
     /**

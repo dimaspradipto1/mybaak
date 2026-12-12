@@ -10,7 +10,6 @@ use App\Models\ArsipUtama;
 use App\Models\DocumentTag;
 use App\Models\KategoriArsip;
 use App\Models\UnitKerja;
-use App\Models\User;
 use App\Traits\HandleGoogleDrive;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -53,27 +52,6 @@ class ArsipUtamaController extends Controller
     }
 
     /**
-     * Ambil daftar pengguna aktif (non-mahasiswa) dikelompokkan berdasarkan Unit Kerja / Role untuk Select2 Multi-Tag.
-     */
-    protected function getGroupedTaggableUsers()
-    {
-        return User::with(['role.unitKerja'])
-            ->where('is_active', 1)
-            ->where('id', '!=', Auth::id())
-            ->whereHas('role', function ($q) {
-                $q->whereRaw('UPPER(nama_role) != ?', ['MAHASISWA']);
-            })
-            ->orderBy('name', 'asc')
-            ->get()
-            ->groupBy(function ($user) {
-                return $user->role?->unitKerja?->nama_unit
-                    ?? $user->role?->nama_role
-                    ?? 'Lainnya';
-            })
-            ->sortKeys();
-    }
-
-    /**
      * Cek apakah user saat ini berhak mengubah / menghapus arsip.
      * Hanya Superadmin, Admin, atau pemilik dokumen asli.
      */
@@ -95,8 +73,7 @@ class ArsipUtamaController extends Controller
     {
         $title = 'Form Arsip Utama';
         $kategoriArsips = KategoriArsip::orderBy('kategori_arsip', 'asc')->get();
-        $groupedUsers = $this->getGroupedTaggableUsers();
-        return view('pages.arsiputama.create', compact('title', 'kategoriArsips', 'groupedUsers'));
+        return view('pages.arsiputama.create', compact('title', 'kategoriArsips'));
     }
 
     public function store(ArsipUtamaRequest $request)
@@ -200,12 +177,11 @@ class ArsipUtamaController extends Controller
 
         $title = 'Edit Arsip Utama';
         $kategoriArsips = KategoriArsip::orderBy('kategori_arsip', 'asc')->get();
-        $groupedUsers = $this->getGroupedTaggableUsers();
         $selectedTagIds = Schema::hasTable('document_tags')
             ? $arsiputama->documentTags()->pluck('user_id')->map(fn ($id) => (int) $id)->all()
             : [];
 
-        return view('pages.arsiputama.edit', compact('title', 'arsiputama', 'kategoriArsips', 'groupedUsers', 'selectedTagIds'));
+        return view('pages.arsiputama.edit', compact('title', 'arsiputama', 'kategoriArsips', 'selectedTagIds'));
     }
 
     public function update(ArsipUtamaRequest $request, ArsipUtama $arsiputama)

@@ -1,10 +1,10 @@
 @php
-    $groupedUsers = $groupedUsers ?? \App\Models\DocumentTag::getGroupedTaggableUsers();
     $selectedTagIds = old('tagged_users', $selectedTagIds ?? []);
     if (!is_array($selectedTagIds)) {
         $selectedTagIds = [];
     }
     $selectedTagIds = array_map('intval', $selectedTagIds);
+    $groupedUsers = \App\Models\DocumentTag::getGroupedTaggableUsers($selectedTagIds);
 @endphp
 
 <div class="form-group row">
@@ -14,9 +14,7 @@
             @foreach ($groupedUsers as $groupLabel => $users)
                 <optgroup label="{{ $groupLabel }}">
                     @foreach ($users as $u)
-                        <option value="{{ $u->id }}" {{ in_array((int) $u->id, $selectedTagIds, true) ? 'selected' : '' }}>
-                            {{ $u->name }}{{ $u->role ? ' — ' . $u->role->nama_role : '' }}
-                        </option>
+                        <option value="{{ $u['id'] }}" {{ in_array((int) $u['id'], $selectedTagIds, true) ? 'selected' : '' }}>{{ $u['label'] }}</option>
                     @endforeach
                 </optgroup>
             @endforeach

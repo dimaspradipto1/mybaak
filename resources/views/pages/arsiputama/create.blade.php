@@ -144,30 +144,7 @@
                             </div>
                         </div>
 
-                        <div class="form-group row">
-                            <label class="col-sm-2 col-form-label">Tag Pengguna Lain</label>
-                            <div class="col-sm-10">
-                                <select name="tagged_users[]" id="tagged_users" class="form-control" multiple="multiple" style="width: 100%;">
-                                    @foreach ($groupedUsers as $groupLabel => $users)
-                                        <optgroup label="{{ $groupLabel }}">
-                                            @foreach ($users as $u)
-                                                <option value="{{ $u->id }}"
-                                                    {{ in_array($u->id, old('tagged_users', [])) ? 'selected' : '' }}>
-                                                    {{ $u->name }}{{ $u->role ? ' — ' . $u->role->nama_role : '' }}
-                                                </option>
-                                            @endforeach
-                                        </optgroup>
-                                    @endforeach
-                                </select>
-                                <small class="text-muted mt-1 d-block">
-                                    <i class="fa-solid fa-info-circle text-success mr-1"></i>
-                                    Opsional. Bisa memilih lebih dari satu pengguna. Pengguna yang di-tag otomatis mendapatkan akses lihat (Read-Only) dan notifikasi dokumen ini.
-                                </small>
-                                @error('tagged_users')
-                                    <div class="text-danger small mt-1">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
+                        @include('components.tag-users-input')
 
                         <div class="form-group row">
                             <label class="col-sm-2 col-form-label">Upload Dokumen (PDF)</label>
@@ -254,13 +231,6 @@
             $('#kategori_arsip_id').select2({
                 placeholder: "-- Pilih Kategori Arsip --",
                 allowClear: true
-            });
-
-            $('#tagged_users').select2({
-                placeholder: "Cari & pilih pengguna yang ingin di-tag (bisa lebih dari satu)...",
-                allowClear: true,
-                closeOnSelect: false,
-                width: '100%'
             });
         });
 
