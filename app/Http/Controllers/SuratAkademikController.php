@@ -227,7 +227,12 @@ class SuratAkademikController extends Controller
             'status',
         ]));
 
-        Alert::success('Berhasil', 'Data surat akademik berhasil diperbarui')->autoclose(3000)->toToast();
+        $autoArchived = $this->autoArchiveIfApproved($suratAkademik);
+
+        $msg = $autoArchived
+            ? 'Data surat akademik berhasil diperbarui & berkas PDF otomatis diarsipkan ke Google Drive.'
+            : 'Data surat akademik berhasil diperbarui';
+        Alert::success('Berhasil', $msg)->autoclose(4000)->toToast();
         return redirect()->route('suratAkademik.index');
     }
 
@@ -290,8 +295,21 @@ class SuratAkademikController extends Controller
 
         $count = SuratAkademik::whereIn('id', $ids)->update(['status' => $request->status]);
 
+        $archivedCount = 0;
+        if ($request->status === 'diterima') {
+            $surats = SuratAkademik::whereIn('id', $ids)->where(function ($q) {
+                $q->whereNull('file')->orWhere('file', '');
+            })->get();
+            foreach ($surats as $surat) {
+                if ($this->autoArchiveIfApproved($surat)) {
+                    $archivedCount++;
+                }
+            }
+        }
+
         $statusText = ucfirst($request->status);
-        Alert::success('Berhasil!', "Status {$count} data surat akademik berhasil diubah menjadi {$statusText}")
+        $extra = $archivedCount > 0 ? " ({$archivedCount} berkas PDF otomatis diarsipkan ke Google Drive)" : '';
+        Alert::success('Berhasil!', "Status {$count} data surat akademik berhasil diubah menjadi {$statusText}{$extra}")
             ->autoclose(3000)
             ->toToast()
             ->timerProgressBar()
@@ -324,6 +342,7 @@ class SuratAkademikController extends Controller
 
         // Update hanya field yang diperlukan
         $suratAkademik->update($validated);
+        $this->autoArchiveIfApproved($suratAkademik);
 
         Alert::success('Success', 'Status surat akademik berhasil diupdate!')
             ->autoclose(3000)
@@ -432,77 +451,106 @@ class SuratAkademikController extends Controller
     }
 
     /**
+     * Core helper: Generate PDF Formulir Layanan Akademik, upload ke Google Drive, dan sinkron ke Arsip Utama.
+     */
+    protected function archivePdfToDrive(SuratAkademik $suratAkademik): array
+    {
+        $noUrut = sprintf('%03d', (int) ($suratAkademik->no_surat ?? $suratAkademik->id));
+        $bulanRomawi = $this->getBulanRomawi();
+        $tahun = $suratAkademik->created_at ? $suratAkademik->created_at->format('Y') : date('Y');
+
+        $nomorSurat = "{$noUrut}/UIS.B1/LA/{$bulanRomawi}/{$tahun}";
+        $nomorSuratClean = "{$noUrut}-UIS.B1-LA-{$bulanRomawi}-{$tahun}";
+        $permohonanSlug = Str::slug(($suratAkademik->permohonan ?? 'Layanan') . '_' . ($suratAkademik->user->name ?? 'Mahasiswa'), '_');
+
+        // Format nama berkas sesuai nomor urut dan nomor surat
+        $filename = "{$noUrut}_{$nomorSuratClean}_{$permohonanSlug}.pdf";
+
+        $dosen = Dosen::find($suratAkademik->dosen_pembimbing_akademik);
+        $kaprodi = Dosen::find($suratAkademik->kaprodi);
+        $kabaak = Pegawai::where('jabatan', 'LIKE', '%BIRO ADMINISTRASI AKADEMIK%')->first();
+        $kabauk = Pegawai::where('jabatan', 'LIKE', '%BIRO ADMINISTRASI UMUM%')->first();
+        $mahasiswa = Mahasiswa::where('users_id', $suratAkademik->users_id)->first();
+        $fakultas = $mahasiswa->fakultas ?? 'Fakultas Sains dan Teknologi';
+
+        $pdf = Pdf::loadView('pages.suratAkademik.pdf', compact('suratAkademik', 'dosen', 'kaprodi', 'kabaak', 'kabauk', 'fakultas', 'bulanRomawi'));
+        $pdfContent = $pdf->output();
+
+        $service = $this->driveService();
+        $folderId = env('GOOGLE_DRIVE_SURAT_LAYANAN_AKADEMIK_FOLDER_ID', '1Qo-lkub8YdsMpfyNHkt-sU-Xiw1n2Ral');
+
+        if (!$folderId) {
+            throw new \Exception('GOOGLE_DRIVE_SURAT_LAYANAN_AKADEMIK_FOLDER_ID tidak ditemukan di .env');
+        }
+
+        $fileMetadata = new \Google\Service\Drive\DriveFile([
+            'name' => $filename,
+            'parents' => [$folderId],
+        ]);
+
+        $file = $service->files->create($fileMetadata, [
+            'data' => $pdfContent,
+            'mimeType' => 'application/pdf',
+            'uploadType' => 'multipart',
+            'fields' => 'id',
+        ]);
+
+        $fileId = $file->getId();
+        $this->makeDriveFilePublic($fileId);
+        $driveUrl = "https://drive.google.com/file/d/{$fileId}/view";
+
+        // Hapus file lama di Drive jika ada
+        if ($suratAkademik->file) {
+            $this->deleteDriveFile($suratAkademik->file);
+        }
+
+        $suratAkademik->update(['file' => $driveUrl]);
+
+        // Sinkronkan ke Arsip Utama
+        $kategori = KategoriArsip::firstOrCreate(['kategori_arsip' => 'Surat Layanan Akademik']);
+        ArsipUtama::updateOrCreate(
+            [
+                'kategori_arsip_id' => $kategori->id,
+                'nama_arsip' => "Surat Layanan Akademik - No. {$nomorSurat} - " . ($suratAkademik->user->name ?? '-') . " ({$suratAkademik->permohonan})",
+            ],
+            [
+                'user_id' => Auth::id() ?? ($suratAkademik->users_id ?? 1),
+                'tahun_arsip' => $tahun,
+                'file_arsip' => $driveUrl,
+                'is_active' => 1,
+            ]
+        );
+
+        return ['filename' => $filename, 'url' => $driveUrl];
+    }
+
+    /**
+     * Otomatis arsipkan PDF ke Google Drive jika status diterima dan berkas belum ada.
+     */
+    protected function autoArchiveIfApproved(SuratAkademik $suratAkademik): bool
+    {
+        if ($suratAkademik->status !== 'diterima' || !empty($suratAkademik->file)) {
+            return false;
+        }
+
+        try {
+            $this->archivePdfToDrive($suratAkademik);
+            return true;
+        } catch (\Throwable $e) {
+            Log::error('Auto-Archive Surat Akademik Error (ID ' . $suratAkademik->id . '): ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
      * Otomatis generate PDF Formulir Layanan Akademik dan simpan ke folder Google Drive Arsip.
      */
     public function generateArsip(SuratAkademik $suratAkademik)
     {
         try {
-            $noUrut = sprintf('%03d', (int) ($suratAkademik->no_surat ?? $suratAkademik->id));
-            $bulanRomawi = $this->getBulanRomawi();
-            $tahun = $suratAkademik->created_at ? $suratAkademik->created_at->format('Y') : date('Y');
+            $result = $this->archivePdfToDrive($suratAkademik);
 
-            $nomorSurat = "{$noUrut}/UIS.B1/LA/{$bulanRomawi}/{$tahun}";
-            $nomorSuratClean = "{$noUrut}-UIS.B1-LA-{$bulanRomawi}-{$tahun}";
-            $permohonanSlug = Str::slug(($suratAkademik->permohonan ?? 'Layanan') . '_' . ($suratAkademik->user->name ?? 'Mahasiswa'), '_');
-
-            // Format nama berkas sesuai nomor urut dan nomor surat
-            $filename = "{$noUrut}_{$nomorSuratClean}_{$permohonanSlug}.pdf";
-
-            $dosen = Dosen::find($suratAkademik->dosen_pembimbing_akademik);
-            $kaprodi = Dosen::find($suratAkademik->kaprodi);
-            $kabaak = Pegawai::where('jabatan', 'LIKE', '%BIRO ADMINISTRASI AKADEMIK%')->first();
-            $kabauk = Pegawai::where('jabatan', 'LIKE', '%BIRO ADMINISTRASI UMUM%')->first();
-            $fakultas = $suratAkademik->mahasiswa->fakultas ?? 'Fakultas Sains dan Teknologi';
-
-            $pdf = Pdf::loadView('pages.suratAkademik.pdf', compact('suratAkademik', 'dosen', 'kaprodi', 'kabaak', 'kabauk', 'fakultas', 'bulanRomawi'));
-            $pdfContent = $pdf->output();
-
-            $service = $this->driveService();
-            $folderId = env('GOOGLE_DRIVE_SURAT_LAYANAN_AKADEMIK_FOLDER_ID', '1Qo-lkub8YdsMpfyNHkt-sU-Xiw1n2Ral');
-
-            if (!$folderId) {
-                throw new \Exception('GOOGLE_DRIVE_SURAT_LAYANAN_AKADEMIK_FOLDER_ID tidak ditemukan di .env');
-            }
-
-            $fileMetadata = new \Google\Service\Drive\DriveFile([
-                'name' => $filename,
-                'parents' => [$folderId],
-            ]);
-
-            $file = $service->files->create($fileMetadata, [
-                'data' => $pdfContent,
-                'mimeType' => 'application/pdf',
-                'uploadType' => 'multipart',
-                'fields' => 'id',
-            ]);
-
-            $fileId = $file->getId();
-            $this->makeDriveFilePublic($fileId);
-            $driveUrl = "https://drive.google.com/file/d/{$fileId}/view";
-
-            // Hapus file lama di Drive jika ada
-            if ($suratAkademik->file) {
-                $this->deleteDriveFile($suratAkademik->file);
-            }
-
-            $suratAkademik->update(['file' => $driveUrl]);
-
-            // Sinkronkan ke Arsip Utama
-            $kategori = KategoriArsip::firstOrCreate(['kategori_arsip' => 'Surat Layanan Akademik']);
-            ArsipUtama::updateOrCreate(
-                [
-                    'kategori_arsip_id' => $kategori->id,
-                    'nama_arsip' => "Surat Layanan Akademik - No. {$nomorSurat} - " . ($suratAkademik->user->name ?? '-') . " ({$suratAkademik->permohonan})",
-                ],
-                [
-                    'user_id' => Auth::id() ?? ($suratAkademik->users_id ?? 1),
-                    'tahun_arsip' => $tahun,
-                    'file_arsip' => $driveUrl,
-                    'is_active' => 1,
-                ]
-            );
-
-            Alert::success('Berhasil', "PDF Surat Akademik {$filename} berhasil dibuat dan diarsipkan di Google Drive.")
+            Alert::success('Berhasil', "PDF Surat Akademik {$result['filename']} berhasil dibuat dan diarsipkan di Google Drive.")
                 ->autoclose(4000)->toToast()->timerProgressBar();
 
         } catch (\Throwable $e) {
@@ -529,11 +577,18 @@ class SuratAkademikController extends Controller
         ]);
 
         $suratAkademik->update(['status' => $validated['status']]);
+        $autoArchived = $this->autoArchiveIfApproved($suratAkademik);
+
+        $message = 'Status Surat Akademik berhasil diubah menjadi ' . ucfirst($validated['status']);
+        if ($autoArchived) {
+            $message .= ' & berkas PDF otomatis diarsipkan ke Google Drive.';
+        }
 
         return response()->json([
             'success' => true,
             'status' => $validated['status'],
-            'message' => 'Status Surat Akademik berhasil diubah menjadi ' . ucfirst($validated['status']),
+            'archived' => $autoArchived,
+            'message' => $message,
         ]);
     }
 }
