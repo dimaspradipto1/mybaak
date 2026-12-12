@@ -3,10 +3,82 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class SuratAkademik extends Model
 {
     protected $guarded = [];
+
+    protected static function booted(): void
+    {
+        static::creating(function (SuratAkademik $surat) {
+            if (empty($surat->slug) && Schema::hasColumn('surat_akademiks', 'slug')) {
+                $userName = $surat->user?->name ?? User::find($surat->users_id)?->name;
+                $surat->slug = static::generateUniqueSlug($userName);
+            }
+        });
+    }
+
+    public static function generateUniqueSlug(?string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name ?: 'mahasiswa');
+        if ($base === '') {
+            $base = 'mahasiswa';
+        }
+
+        $slug = $base;
+        $counter = 2;
+        while (
+            static::where('slug', $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = $base . '-' . $counter;
+            $counter++;
+        }
+
+        return $slug;
+    }
+
+    public function getRouteKey()
+    {
+        if (!empty($this->slug)) {
+            return $this->slug;
+        }
+
+        $name = $this->relationLoaded('user') ? $this->user?->name : null;
+        if ($name) {
+            return Str::slug($name) . '-' . $this->id;
+        }
+
+        return $this->getKey();
+    }
+
+    public function resolveRouteBinding($value, $field = null)
+    {
+        if ($field) {
+            return $this->where($field, $value)->first();
+        }
+
+        if (Schema::hasColumn('surat_akademiks', 'slug')) {
+            $found = $this->where('slug', $value)->first();
+            if ($found) {
+                return $found;
+            }
+        }
+
+        if (is_numeric($value)) {
+            return $this->where($this->getKeyName(), (int) $value)->first();
+        }
+
+        // Fallback untuk format slug-id (misal: rinaldi-letasado-6)
+        if (preg_match('/-(\d+)$/', (string) $value, $matches)) {
+            return $this->where($this->getKeyName(), (int) $matches[1])->first();
+        }
+
+        return null;
+    }
 
     public function user()
     {

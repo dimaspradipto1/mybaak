@@ -8,97 +8,102 @@
     <!-- Favicon icon -->
     <link rel="icon" href="{{ asset('assets/images/logouis.png') }}" type="image/x-icon">
     <style>
-        body {
+        @page {
+            size: A4 portrait;
+            margin: 12mm 16mm;
+        }
+
+        html, body {
             font-family: "Times New Roman", Times, serif;
             margin: 0;
             padding: 0;
             font-size: 12px;
-            line-height: 1.2;
+            line-height: 1.3;
+            color: #000;
+        }
+
+        @media print {
+            html, body {
+                width: 100%;
+                height: auto;
+                overflow: hidden;
+            }
         }
 
         .kop-surat {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 12px;
+            overflow: hidden;
         }
 
         .kop-surat img {
             float: left;
-            width: 100px;
+            width: 82px;
             margin-right: 10px;
         }
 
         .kop-surat h1 {
-            font-size: 20px;
+            font-size: 17px;
             font-weight: bold;
             margin: 0;
             color: green;
         }
 
         .kop-surat h2 {
-            font-size: 36px;
-            margin: 0;
+            font-size: 28px;
+            margin: 2px 0;
             color: green;
         }
 
         .kop-surat h3 {
-            font-size: 24px;
+            font-size: 20px;
             margin: 0;
             color: red;
         }
 
         .kop-surat p {
-            font-size: 16px;
-            margin: 5px 0;
+            font-size: 13px;
+            margin: 2px 0;
             color: black;
-            margin-left: 110px;
+            margin-left: 92px;
         }
 
         .kop-surat .contact-info {
-            margin-top: 5px;
-            font-size: 14px;
+            margin-top: 3px;
+            font-size: 12px;
         }
 
         .kop-surat hr {
             border: none;
             border-top: 3px solid green;
-            margin: 2px 0;
+            margin: 4px 0 2px 0;
+            clear: both;
         }
 
         .kop-surat hr.thin {
             border-top: 1px solid green;
+            margin: 0;
         }
 
         .letter-header {
             width: 100%;
-            margin-bottom: 20px;
+            margin-top: 6px;
+            margin-bottom: 10px;
         }
 
         .letter-header td {
             vertical-align: top;
         }
 
-        .letter-header .left {
-            text-align: left;
-        }
-
-        .letter-header .right {
-            text-align: right;
-        }
-
-        .subject {
-            margin-top: 20px;
-            font-weight: bold;
-        }
-
         .content {
-            margin-top: 20px;
+            margin-top: 8px;
             text-align: justify;
         }
 
         .row {
             display: flex;
             justify-content: flex-start;
-            margin: 5px 0;
+            margin: 4px 0;
         }
 
         .col {
@@ -110,73 +115,64 @@
         }
 
         .details-table {
-            margin: 20px 0;
-            margin-left: 15px;
+            margin: 8px 0 10px 15px;
+            border-collapse: collapse;
+            width: calc(100% - 15px);
         }
 
         .details-table td {
             font-size: 12px;
-            line-height: 1.5;
-            padding: 3px 5px;
+            line-height: 1.4;
+            padding: 2px 4px;
             text-align: left;
+            vertical-align: top;
         }
 
         .details-table td:first-child {
-            width: 200px;
+            width: 195px;
         }
 
         .details-table td:nth-child(2) {
-            width: 15px;
+            width: 14px;
             text-align: center;
         }
 
         .details-table td:last-child {
-            padding-left: 5px;
-        }
-
-
-        .footer {
-            margin-top: 40px;
+            padding-left: 4px;
         }
 
         .signature-section {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
             width: 100%;
-            margin-top: 40px;
-            height: 150px;
+            margin-top: 16px;
+            page-break-inside: avoid;
+        }
+
+        .signature-section.centered {
+            justify-content: center;
+            margin-top: 14px;
         }
 
         .signature-item {
-            width: 30%;
+            width: 44%;
             text-align: center;
         }
 
         .signature-item.center {
-            width: 35%;
+            width: 50%;
             text-align: center;
-            flex-grow: 1;
         }
 
         .signature-item p {
-            margin-top: 5px;
+            margin: 2px 0;
             font-size: 12px;
+            line-height: 1.3;
         }
 
-        .signature-item strong {
-            margin-top: 10px;
-            font-size: 12px;
-        }
-
-        .footer {
-            font-size: 14px;
-        }
-
-        .signature-section .tembusan {
-            float: left;
-            margin-left: 0;
-            text-align: left;
+        .signature-space {
+            height: 52px;
         }
     </style>
 
@@ -224,9 +220,9 @@
     </div>
 
     <!-- Letter Content Section -->
-    <table class="letter-header" style="width: 100%; text-align: center; margin-top: -20px;">
+    <table class="letter-header" style="width: 100%; text-align: center;">
         <tr>
-            <td colspan="3" style="text-align: center; font-size: 20px; font-weight: bold; margin-bottom: 10px;">
+            <td colspan="3" style="text-align: center; font-size: 18px; font-weight: bold;">
                 FORMULIR LAYANAN AKADEMIK</td>
         </tr>
     </table>
@@ -323,52 +319,52 @@
         </p>
     </div>
 
-    <!-- Signature Section with multiple signatures -->
+    <!-- Signature Section 1: Pembimbing Akademik & Mahasiswa -->
     <div class="signature-section">
-        <!-- Signature 1: Pembimbing Akademik -->
-        <div class="signature-item" style="margin-top: -60px; width: 45%;">
+        <div class="signature-item">
             <p>Mengetahui/Menyetujui</p>
-            <p style="margin-top: -10px;">Pembimbing Akademik</p>
-            <p style="margin-top: 70px; text-decoration: underline; font-weight: bold; white-space: nowrap;">{{ $dosen->nama_dosen }}</p>
-            <p style="margin-top: -12px;">NIDN: {{ $dosen->nidn }}</p>
+            <p>Pembimbing Akademik</p>
+            <div class="signature-space"></div>
+            <p style="text-decoration: underline; font-weight: bold; white-space: nowrap;">{{ $dosen->nama_dosen }}</p>
+            <p>NIDN: {{ $dosen->nidn }}</p>
         </div>
 
-        <!-- Signature 2: Hormat Saya -->
-        <div class="signature-item" style="margin-top: -60px; width: 30%;">
+        <div class="signature-item">
             <p>Batam, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</p>
-            <p style="margin-top: -10px;">Hormat Saya</p>
-            <p style="margin-top: 70px; text-decoration: underline; font-weight: bold; white-space: nowrap;">
+            <p>Hormat Saya</p>
+            <div class="signature-space"></div>
+            <p style="text-decoration: underline; font-weight: bold; white-space: nowrap;">
                 {{ $suratAkademik->user->name }}</p>
-            <p style="margin-top: -12px;">{{ $suratAkademik->npm }}</p>
+            <p>{{ $suratAkademik->npm }}</p>
         </div>
     </div>
 
-    <!-- Signature Section with "Ka. Prodi" centered -->
-    <div class="signature-section" style="margin-top: -85px;">
-        <!-- Signature 3: Ka. Prodi (Centered) -->
+    <!-- Signature Section 2: Ketua Prodi (Centered) -->
+    <div class="signature-section centered">
         <div class="signature-item center">
             <p>Ketua Prodi</p>
-            <p style="margin-top: 70px; text-decoration: underline; font-weight: bold; white-space: nowrap;">{{ $kaprodi->nama_dosen }}</p>
-            <p style="margin-top: -12px;">NUP: {{ $kaprodi->nup }}</p>
+            <div class="signature-space"></div>
+            <p style="text-decoration: underline; font-weight: bold; white-space: nowrap;">{{ $kaprodi->nama_dosen }}</p>
+            <p>NUP: {{ $kaprodi->nup }}</p>
         </div>
     </div>
 
-    <!-- Signature Section with "Ka. BAAK" and "Ka. BAUK" -->
+    <!-- Signature Section 3: Ka. BAAK & Ka. BAUK -->
     <div class="signature-section">
-        <!-- Signature 4: Ka. BAAK -->
-        <div class="signature-item" style="margin-top: -130px; width: 40%;">
+        <div class="signature-item">
             <p>Ka. BAAK</p>
-            <p style="margin-top: 90px; text-decoration: underline; font-weight: bold; white-space: nowrap;">
+            <div class="signature-space"></div>
+            <p style="text-decoration: underline; font-weight: bold; white-space: nowrap;">
                 {{ $kabaak->nama_staff ?? '-' }}</p>
-            <p style="margin-top: -12px;">NUP. {{ $kabaak->nup ?? '-' }}</p>
+            <p>NUP. {{ $kabaak->nup ?? '-' }}</p>
         </div>
 
-        <!-- Signature 5: Ka. BAUK -->
-        <div class="signature-item" style="margin-top: -130px; width: 50%;">
+        <div class="signature-item">
             <p>Ka. BAUK</p>
-            <p style="margin-top: 90px; text-decoration: underline; font-weight: bold; white-space: nowrap;">
+            <div class="signature-space"></div>
+            <p style="text-decoration: underline; font-weight: bold; white-space: nowrap;">
                 {{ $kabauk->nama_staff ?? '-' }}</p>
-            <p style="margin-top: -12px;">NUP. {{ $kabauk->nup ?? '-' }}</p>
+            <p>NUP. {{ $kabauk->nup ?? '-' }}</p>
         </div>
     </div>
 

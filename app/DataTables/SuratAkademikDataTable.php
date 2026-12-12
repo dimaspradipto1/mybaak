@@ -77,7 +77,7 @@ class SuratAkademikDataTable extends DataTable
                     $nama = htmlspecialchars($item->user->name ?? '-', ENT_QUOTES);
                     return '<button type="button" class="btn btn-sm badge ' . $badgeClass . ' text-white px-3 py-2 border-0 shadow-sm btn-quick-status" '
                         . 'style="cursor: pointer; font-size: 11px; border-radius: 20px;" '
-                        . 'data-url="' . route('suratAkademik.quickStatus', $item->id) . '" '
+                        . 'data-url="' . route('suratAkademik.quickStatus', $item) . '" '
                         . 'data-status="' . $status . '" '
                         . 'data-nomor="' . $noUrut . '" '
                         . 'data-name="' . $nama . '" '
@@ -103,8 +103,8 @@ class SuratAkademikDataTable extends DataTable
                             data-nomor="' . sprintf('%03d', (int) ($item->no_surat ?? $item->id)) . '" 
                             data-name="' . htmlspecialchars($item->user->name ?? '-', ENT_QUOTES) . '" 
                             data-file="' . ($item->file ?? '') . '"
-                            data-action-upload="' . route('suratAkademik.uploadArsip', $item->id) . '"
-                            data-action-generate="' . route('suratAkademik.generateArsip', $item->id) . '"
+                            data-action-upload="' . route('suratAkademik.uploadArsip', $item) . '"
+                            data-action-generate="' . route('suratAkademik.generateArsip', $item) . '"
                             title="Kelola Berkas Arsip Google Drive">
                             <i class="fa-brands fa-google-drive"></i><span class="d-none d-md-inline"> Arsip</span>
                         </button>
@@ -112,14 +112,14 @@ class SuratAkademikDataTable extends DataTable
                 }
 
                 if (Gate::check('surat_akademik_edit') || Gate::check('surat_akademik_delete')) {
-                    $actions .= '<a href="' . route('suratAkademik.show', $item->id) . '" class="btn btn-sm btn-success text-white py-2 px-2 px-md-3 mb-1 mr-1 mr-md-2 rounded" title="Cetak Surat" target="_blank"><i class="fa-solid fa-print"></i><span class="d-none d-md-inline"> Cetak</span></a>';
+                    $actions .= '<a href="' . route('suratAkademik.show', $item) . '" class="btn btn-sm btn-success text-white py-2 px-2 px-md-3 mb-1 mr-1 mr-md-2 rounded" title="Cetak Surat" target="_blank"><i class="fa-solid fa-print"></i><span class="d-none d-md-inline"> Cetak</span></a>';
                 }
                 if (Gate::check('surat_akademik_edit')) {
-                    $actions .= '<a href="' . route('suratAkademik.edit', $item->id) . '" class="btn btn-sm btn-warning text-white py-2 px-2 px-md-3 mb-1 mr-1 mr-md-2 rounded" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a>';
+                    $actions .= '<a href="' . route('suratAkademik.edit', $item) . '" class="btn btn-sm btn-warning text-white py-2 px-2 px-md-3 mb-1 mr-1 mr-md-2 rounded" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a>';
                 }
                 if (Gate::check('surat_akademik_delete')) {
                     $actions .= '
-                        <form action="' . route('suratAkademik.destroy', $item->id) . '" method="POST" class="d-inline">
+                        <form action="' . route('suratAkademik.destroy', $item) . '" method="POST" class="d-inline">
                             ' . csrf_field() . '
                             ' . method_field('delete') . '
                             <button type="submit" class="btn btn-danger btn-sm py-2 px-2 px-md-3 mb-1 mr-1 mr-md-2 rounded" title="Hapus" onclick="return confirmDelete(event, this)"><i class="fa-solid fa-trash-can"></i></button>
@@ -136,7 +136,7 @@ class SuratAkademikDataTable extends DataTable
                                 </a>
                             ';
                         }
-                        $actions .= '<a href="' . route('suratAkademik.show', $item->id) . '" class="btn btn-sm btn-success text-white py-2 px-2 px-md-3 mb-1 mr-1 mr-md-2 rounded" title="Cetak Surat" target="_blank"><i class="fa-solid fa-print"></i><span class="d-none d-md-inline"> Cetak</span></a>';
+                        $actions .= '<a href="' . route('suratAkademik.show', $item) . '" class="btn btn-sm btn-success text-white py-2 px-2 px-md-3 mb-1 mr-1 mr-md-2 rounded" title="Cetak Surat" target="_blank"><i class="fa-solid fa-print"></i><span class="d-none d-md-inline"> Cetak</span></a>';
                     } elseif ($item->status === 'pending') {
                         $actions .= '<span class="text-info small font-italic"><i class="fa-solid fa-clock mr-1"></i>Menunggu verifikasi BAAK</span>';
                     } else {

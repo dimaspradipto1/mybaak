@@ -10,7 +10,7 @@
                 </div>
                 <div class="card-block">
                     <h4 class="sub-title">Form Inputs</h4>
-                    <form action="{{ route('suratAkademik.update', $suratAkademik->id) }}" method="POST">
+                    <form action="{{ route('suratAkademik.update', $suratAkademik) }}" method="POST">
                         @csrf
                         @method('PUT')
 
