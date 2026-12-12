@@ -6,9 +6,9 @@
                     <img class="img-fluid" src="{{ asset('assets/images/logouis.png') }}" style="width: 32px; height: 32px; object-fit: contain;"
                         alt="UIS Logo" />
                 </span>
-                <span class="d-flex flex-column text-left" style="line-height: 1.2; white-space: nowrap;">
-                    <span style="font-size: 11.5px; font-weight: 500; color: rgba(255,255,255,0.9); letter-spacing: 0.3px; white-space: nowrap;">MYBAAK</span>
-                    <span style="font-size: 15.5px; font-weight: 700; color: #ffffff; letter-spacing: -0.2px; white-space: nowrap;">Universitas Ibnu Sina</span>
+                <span class="d-flex flex-column text-left" style="line-height: 1.15; white-space: nowrap;">
+                    <span style="font-size: 16.5px; font-weight: 800; color: #ffffff; letter-spacing: 0.4px; white-space: nowrap;">MYBAAK</span>
+                    <span style="font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.9); letter-spacing: 0.2px; white-space: nowrap;">Universitas Ibnu Sina</span>
                 </span>
             </a>
         </div>
