@@ -28,6 +28,16 @@ class PegawaiDataTable extends DataTable
             ->addColumn('users_name', function ($item) {
                 return $item->user ? $item->user->name : '-';
             })
+            ->editColumn('kategori', function ($item) {
+                $kat = $item->kategori ?: 'Tendik';
+                $cls = strtolower($kat) === 'dosen' ? 'badge-success' : 'badge-info';
+                return '<span class="badge ' . $cls . ' px-2 py-1 rounded-pill">' . e($kat) . '</span>';
+            })
+            ->editColumn('nidn', fn ($item) => $item->nidn ?: '-')
+            ->editColumn('nip', fn ($item) => $item->nip ?: '-')
+            ->editColumn('nup', fn ($item) => $item->nup ?: '-')
+            ->editColumn('nuptk', fn ($item) => $item->nuptk ?: '-')
+            ->editColumn('homebase', fn ($item) => $item->homebase ?: '-')
             ->editColumn('file', function ($item) {
                 if ($item->file) {
                     return '<img src="' . asset($item->file) . '" alt="TTD" width="100" class="img-thumbnail">';
@@ -52,7 +62,7 @@ class PegawaiDataTable extends DataTable
                 }
                 return '<span class="text-muted small">-</span>';
             })
-            ->rawColumns(['action', 'file'])
+            ->rawColumns(['action', 'file', 'kategori'])
             ->setRowId('id')
             ->filterColumn('users_name', function ($query, $keyword) {
                 $query->whereHas('user', function ($query) use ($keyword) {
@@ -109,11 +119,20 @@ class PegawaiDataTable extends DataTable
             Column::make('nama_staff')
                 ->title('NAMA PEGAWAI')
                 ->addClass('text-start'),
+            Column::make('kategori')
+                ->title('KATEGORI')
+                ->addClass('text-center'),
             Column::make('nidn')
                 ->title('NIDN')
                 ->addClass('text-center'),
+            Column::make('nip')
+                ->title('NIP')
+                ->addClass('text-center'),
             Column::make('nup')
                 ->title('NUP')
+                ->addClass('text-center'),
+            Column::make('nuptk')
+                ->title('NUPTK')
                 ->addClass('text-center'),
             Column::make('jabatan')
                 ->title('JABATAN')

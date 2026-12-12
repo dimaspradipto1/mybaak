@@ -6,7 +6,7 @@
             <!-- Basic Form Inputs card start -->
             <div class="card">
                 <div class="card-header">
-                    <h5>Form SK</h5>
+                    <h5>Form Tambah Pegawai</h5>
                 </div>
                 <div class="card-block">
                     {{-- @if ($errors->any())
@@ -53,6 +53,37 @@
                         </div>
 
                         <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Kategori</label>
+                            <div class="col-sm-10">
+                                <select name="kategori" id="kategori" class="form-control rounded @error('kategori') is-invalid @enderror">
+                                    <option value="Tendik" {{ old('kategori', 'Tendik') == 'Tendik' ? 'selected' : '' }}>Tendik / Staff</option>
+                                    <option value="Dosen" {{ old('kategori') == 'Dosen' ? 'selected' : '' }}>Dosen (Otomatis Sinkron ke Data Dosen)</option>
+                                </select>
+                                <small class="text-muted">Jika dipilih <strong>Dosen</strong>, data otomatis disinkronkan ke menu Data Dosen.</small>
+                                @error('kategori')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="form-group row" id="prodi-sync-group" style="{{ old('kategori') == 'Dosen' ? '' : 'display:none;' }}">
+                            <label class="col-sm-2 col-form-label">Program Studi (Dosen)</label>
+                            <div class="col-sm-10">
+                                <select name="program_studi_id" id="program_studi_id" class="form-control rounded">
+                                    <option value="">-- Pilih Program Studi (Opsional) --</option>
+                                    @foreach ($programStudis ?? [] as $prodi)
+                                        <option value="{{ $prodi->id }}" {{ old('program_studi_id') == $prodi->id ? 'selected' : '' }}>
+                                            {{ $prodi->program_studi }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('program_studi_id')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
                             <label class="col-sm-2 col-form-label">Jabatan</label>
                             <div class="col-sm-10">
                                 <input type="text" name="jabatan" value="{{ old('jabatan') }}"
@@ -64,10 +95,32 @@
                         </div>
 
                         <div class="form-group row">
-                            <label class="col-sm-2 col-form-label">NUP</label>
+                            <label class="col-sm-2 col-form-label">NIDN <small class="text-muted">(Opsional)</small></label>
                             <div class="col-sm-10">
-                                <input type="number" name="nup" value="{{ old('nup') }}"
+                                <input type="text" name="nidn" value="{{ old('nidn') }}" placeholder="Kosongkan jika bukan dosen / belum punya NIDN"
                                     class="form-control rounded @error('nidn') is-invalid @enderror">
+                                @error('nidn')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">NIP <small class="text-muted">(Opsional)</small></label>
+                            <div class="col-sm-10">
+                                <input type="text" name="nip" value="{{ old('nip') }}" placeholder="Opsional"
+                                    class="form-control rounded @error('nip') is-invalid @enderror">
+                                @error('nip')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">NUP <small class="text-muted">(Opsional)</small></label>
+                            <div class="col-sm-10">
+                                <input type="text" name="nup" value="{{ old('nup') }}" placeholder="Opsional"
+                                    class="form-control rounded @error('nup') is-invalid @enderror">
                                 @error('nup')
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror
@@ -75,11 +128,11 @@
                         </div>
 
                         <div class="form-group row">
-                            <label class="col-sm-2 col-form-label">NIDN</label>
+                            <label class="col-sm-2 col-form-label">NUPTK <small class="text-muted">(Opsional)</small></label>
                             <div class="col-sm-10">
-                                <input type="number" name="nidn" value="{{ old('nidn') }}"
-                                    class="form-control rounded @error('nidn') is-invalid @enderror">
-                                @error('nidn')
+                                <input type="text" name="nuptk" value="{{ old('nuptk') }}" placeholder="Opsional"
+                                    class="form-control rounded @error('nuptk') is-invalid @enderror">
+                                @error('nuptk')
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror
                             </div>
@@ -211,6 +264,16 @@
                     $('#nama_staff').val('');
                 }
             });
+
+            function toggleProdiSync() {
+                if ($('#kategori').val() === 'Dosen') {
+                    $('#prodi-sync-group').show();
+                } else {
+                    $('#prodi-sync-group').hide();
+                }
+            }
+            $('#kategori').on('change', toggleProdiSync);
+            toggleProdiSync();
         });
     </script>
 @endpush

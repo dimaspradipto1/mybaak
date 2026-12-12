@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Pegawai;
+use App\Models\ProgramStudi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use App\DataTables\PegawaiDataTable;
 use App\Http\Requests\PegawaiRequest;
 use Illuminate\Support\Facades\Storage;
@@ -61,7 +63,8 @@ class PegawaiController extends Controller
     {
         $title = 'Form Pegawai';
         $users = User::all();
-        return view('pages.pegawai.create', compact('users', 'title'));
+        $programStudis = ProgramStudi::orderBy('program_studi')->get();
+        return view('pages.pegawai.create', compact('users', 'programStudis', 'title'));
     }
 
     /**
@@ -71,21 +74,31 @@ class PegawaiController extends Controller
     {
         try {
             $pegawai = new Pegawai();
-            $pegawai->users_id = $request->users_id;
+            $pegawai->users_id   = $request->users_id;
             $pegawai->nama_staff = $request->nama_staff;
-            $pegawai->jabatan  = $request->jabatan;
-            $pegawai->nidn     = $request->nidn;
-            $pegawai->nup      = $request->nup;
-            $pegawai->homebase = $request->homebase;
+            $pegawai->jabatan    = $request->jabatan;
+            $pegawai->nidn       = $request->filled('nidn') ? $request->nidn : null;
+            $pegawai->nup        = $request->filled('nup') ? $request->nup : null;
+            $pegawai->homebase   = $request->filled('homebase') ? $request->homebase : null;
+
+            if (Schema::hasColumn('pegawais', 'nip')) {
+                $pegawai->nip = $request->filled('nip') ? $request->nip : null;
+            }
+            if (Schema::hasColumn('pegawais', 'nuptk')) {
+                $pegawai->nuptk = $request->filled('nuptk') ? $request->nuptk : null;
+            }
+            if (Schema::hasColumn('pegawais', 'kategori')) {
+                $pegawai->kategori = $request->input('kategori', 'Tendik');
+            }
+            if (Schema::hasColumn('pegawais', 'program_studi_id')) {
+                $pegawai->program_studi_id = $request->filled('program_studi_id') ? $request->program_studi_id : null;
+            }
 
             if ($request->hasFile('file')) {
                 $file = $request->file('file');
 
-                $extension = $file->extension() ?: $file->getClientOriginalExtension();
-                $extension = $file->extension();
-
                 if ($pegawai->file && file_exists(public_path('storage/pegawai/' . $pegawai->file))) {
-                    unlink(public_path('storage/pegawai/' . $pegawai->file));  // Menghapus file lama
+                    unlink(public_path('storage/pegawai/' . $pegawai->file));
                 }
 
                 $path = $file->storeAs('pegawai', $file->getClientOriginalName(), 'public');
@@ -95,8 +108,13 @@ class PegawaiController extends Controller
             }
 
             $pegawai->save();
+            $pegawai->syncToDosen();
 
-            Alert::success('Success', 'Data created successfully')
+            $msg = strtolower((string) ($pegawai->kategori ?? '')) === 'dosen'
+                ? 'Data Pegawai berhasil disimpan & otomatis disinkronkan ke Data Dosen'
+                : 'Data Pegawai berhasil disimpan';
+
+            Alert::success('Berhasil', $msg)
                 ->autoclose(3000)
                 ->toToast()
                 ->timerProgressBar()
@@ -106,7 +124,7 @@ class PegawaiController extends Controller
         } catch (\Throwable $e) {
             Log::error('Gagal menyimpan pegawai: ' . $e->getMessage());
             Alert::error('Error', 'Gagal menyimpan data: ' . $e->getMessage())
-                ->autoclose(3000)
+                ->autoclose(5000)
                 ->toToast()
                 ->timerProgressBar()
                 ->iconHtml('<i class="fa fa-times-circle"></i>');
@@ -131,7 +149,8 @@ class PegawaiController extends Controller
     {
         $title = 'Form Pegawai';
         $users = User::all();
-        return view('pages.pegawai.edit', compact('pegawai', 'users', 'title'));
+        $programStudis = ProgramStudi::orderBy('program_studi')->get();
+        return view('pages.pegawai.edit', compact('pegawai', 'users', 'programStudis', 'title'));
     }
 
     /**
@@ -141,53 +160,60 @@ class PegawaiController extends Controller
     {
         // Validasi input
         $request->validate([
-            'url'         => 'nullable|image|mimes:jpeg,jpg,png|max:2048', // File opsional
-            'users_id'    => 'required|exists:users,id',
-            'nama_staff'  => 'required|string',
-            'jabatan'     => 'required|string',
-            'nidn'        => 'required|string',
-            'nup'         => 'required|string',
-            'homebase'    => 'required|string',
+            'url'              => 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048',
+            'users_id'         => 'required|exists:users,id',
+            'nama_staff'       => 'required|string|max:255',
+            'jabatan'          => 'required|string|max:255',
+            'kategori'         => 'nullable|in:Tendik,Dosen',
+            'nidn'             => 'nullable|string|max:50',
+            'nip'              => 'nullable|string|max:50',
+            'nup'              => 'nullable|string|max:50',
+            'nuptk'            => 'nullable|string|max:50',
+            'homebase'         => 'nullable|string|max:255',
+            'program_studi_id' => 'nullable|exists:program_studis,id',
         ]);
 
         // Mengupdate data lainnya
         $pegawai->users_id   = $request->users_id;
         $pegawai->nama_staff = $request->nama_staff;
         $pegawai->jabatan    = $request->jabatan;
-        $pegawai->nidn       = $request->nidn;
-        $pegawai->nup        = $request->nup;
-        $pegawai->homebase   = $request->homebase;
+        $pegawai->nidn       = $request->filled('nidn') ? $request->nidn : null;
+        $pegawai->nup        = $request->filled('nup') ? $request->nup : null;
+        $pegawai->homebase   = $request->filled('homebase') ? $request->homebase : null;
+
+        if (Schema::hasColumn('pegawais', 'nip')) {
+            $pegawai->nip = $request->filled('nip') ? $request->nip : null;
+        }
+        if (Schema::hasColumn('pegawais', 'nuptk')) {
+            $pegawai->nuptk = $request->filled('nuptk') ? $request->nuptk : null;
+        }
+        if (Schema::hasColumn('pegawais', 'kategori')) {
+            $pegawai->kategori = $request->input('kategori', 'Tendik');
+        }
+        if (Schema::hasColumn('pegawais', 'program_studi_id')) {
+            $pegawai->program_studi_id = $request->filled('program_studi_id') ? $request->program_studi_id : null;
+        }
 
         // Cek jika ada file gambar yang diupload
         if ($request->hasFile('url')) {
-            // Cek jika pegawai sudah memiliki file
             if ($pegawai->file && file_exists(public_path('storage/pegawai/' . $pegawai->file))) {
-                // Hapus file lama jika ada
-                unlink(public_path('storage/pegawai/' . $pegawai->file));  // Menghapus file lama
-                Log::info('File lama dihapus: ' . public_path('storage/pegawai/' . $pegawai->file)); // Log penghapusan file
+                unlink(public_path('storage/pegawai/' . $pegawai->file));
             }
 
-            // Mengambil file yang diupload
             $file = $request->file('url');
-
-            // Mendapatkan nama asli file yang diupload
-            $filename = $file->getClientOriginalName();  // Nama file yang asli
-
-            // Log nama file yang diupload
-            Log::info('File baru yang diupload: ' . $filename);
-
-            // Simpan file baru dengan nama asli di folder 'pegawai' di storage
+            $filename = $file->getClientOriginalName();
             $file->storeAs('pegawai', $filename, 'public');
-
-            // Memperbarui path file di database
             $pegawai->file = 'storage/pegawai/' . $filename;
         }
 
-        // Simpan perubahan data pegawai
         $pegawai->save();
+        $pegawai->syncToDosen();
 
-        // Menampilkan notifikasi sukses
-        Alert::success('Success', 'Data updated successfully')
+        $msg = strtolower((string) ($pegawai->kategori ?? '')) === 'dosen'
+            ? 'Data Pegawai berhasil diperbarui & otomatis disinkronkan ke Data Dosen'
+            : 'Data Pegawai berhasil diperbarui';
+
+        Alert::success('Berhasil', $msg)
             ->autoclose(3000)
             ->toToast()
             ->timerProgressBar()
