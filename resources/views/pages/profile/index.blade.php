@@ -544,32 +544,6 @@
                                 </div>
                                 <div class="col-md-6">
                                     <table class="table-info-profile">
-                                        @if (!($user->is_mahasiswa || $mahasiswa))
-                                            <tr>
-                                                <td class="profile-info-label">Gelar Depan</td>
-                                                <td style="width: 10px;">:</td>
-                                                <td class="profile-info-value">
-                                                    @if (request('edit'))
-                                                        <input type="text" name="gelar_depan"
-                                                            value="{{ old('gelar_depan', $profile->gelar_depan ?? '') }}">
-                                                    @else
-                                                        {{ $profile->gelar_depan ?? '-' }}
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="profile-info-label">Gelar Belakang</td>
-                                                <td style="width: 10px;">:</td>
-                                                <td class="profile-info-value">
-                                                    @if (request('edit'))
-                                                        <input type="text" name="gelar_belakang"
-                                                            value="{{ old('gelar_belakang', $profile->gelar_belakang ?? '') }}">
-                                                    @else
-                                                        {{ $profile->gelar_belakang ?? '-' }}
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        @endif
                                         <tr>
                                             <td class="profile-info-label">Jenis Kelamin</td>
                                             <td style="width: 10px;">:</td>
