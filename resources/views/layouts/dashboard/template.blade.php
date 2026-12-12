@@ -128,8 +128,8 @@
             @endif
 
             {{-- Arsip --}}
-            @canany(['arsip_utama_view', 'sk_kepanitiaan_view', 'lpj_kepanitiaan_view', 'kurikulum_view', 'pedoman_view', 'sop_akademik_view', 'wasdalbin_view'])
-            <li class="has-sub {{ Str::startsWith($currentRoute, ['arsiputama', 'skkepanitiaan', 'lpjkepanitiaan', 'kurikulum', 'pedoman', 'sopakademik', 'wasdalbin', 'semantic']) ? 'active' : '' }}">
+            @canany(['arsip_utama_view', 'sk_kepanitiaan_view', 'lpj_kepanitiaan_view', 'kurikulum_view', 'pedoman_view', 'sop_akademik_view', 'wasdalbin_view', 'akreditasi_view'])
+            <li class="has-sub {{ Str::startsWith($currentRoute, ['arsiputama', 'skkepanitiaan', 'lpjkepanitiaan', 'kurikulum', 'pedoman', 'sopakademik', 'wasdalbin', 'akreditasi', 'semantic']) ? 'active' : '' }}">
                 <a href="javascript:void(0)"><i class="fa-solid fa-folder-open"></i> Arsip</a>
                 <ul class="uis-submenu">
                     <li><a href="{{ route('semantic.index') }}"><i class="ti-angle-right"></i> Arsip UIS</a></li>
@@ -140,6 +140,7 @@
                     @can('pedoman_view')<li><a href="{{ route('pedoman.index') }}"><i class="ti-angle-right"></i> Pedoman</a></li>@endcan
                     @can('sop_akademik_view')<li><a href="{{ route('sopakademik.index') }}"><i class="ti-angle-right"></i> SOP Akademik</a></li>@endcan
                     @can('wasdalbin_view')<li><a href="{{ route('wasdalbin.index') }}"><i class="ti-angle-right"></i> Wasdalbin</a></li>@endcan
+                    @can('akreditasi_view')<li><a href="{{ route('akreditasi.index') }}"><i class="ti-angle-right"></i> Akreditasi</a></li>@endcan
                 </ul>
             </li>
             @endcanany

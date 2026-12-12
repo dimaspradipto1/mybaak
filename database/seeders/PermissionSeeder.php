@@ -71,6 +71,11 @@ class PermissionSeeder extends Seeder
             ['name' => 'Edit Wasdalbin', 'slug' => 'wasdalbin_edit', 'module' => 'Arsip'],
             ['name' => 'Hapus Wasdalbin', 'slug' => 'wasdalbin_delete', 'module' => 'Arsip'],
 
+            ['name' => 'Lihat Akreditasi', 'slug' => 'akreditasi_view', 'module' => 'Arsip'],
+            ['name' => 'Tambah Akreditasi', 'slug' => 'akreditasi_create', 'module' => 'Arsip'],
+            ['name' => 'Edit Akreditasi', 'slug' => 'akreditasi_edit', 'module' => 'Arsip'],
+            ['name' => 'Hapus Akreditasi', 'slug' => 'akreditasi_delete', 'module' => 'Arsip'],
+
             // Master Data
             ['name' => 'Lihat Role Akses', 'slug' => 'role_view', 'module' => 'Master Data'],
             ['name' => 'Tambah Role Akses', 'slug' => 'role_create', 'module' => 'Master Data'],

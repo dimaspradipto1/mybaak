@@ -34,6 +34,7 @@ use App\Http\Controllers\UserGuidePenggunaMahasiswaController;
 use App\Http\Controllers\UserGuidePenggunaTatausahaController;
 use App\Http\Controllers\UserGuideTatausahaController;
 use App\Http\Controllers\WasdalbinController;
+use App\Http\Controllers\AkreditasiController;
 use App\Http\Controllers\UnitKerjaController;
 use App\Http\Controllers\SemanticArsipController;
 use Illuminate\Support\Facades\Route;
@@ -110,6 +111,7 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::resource('skkepanitiaan', SkKepanitiaanController::class);
     Route::resource('kurikulum', KurikulumController::class);
     Route::resource('wasdalbin', WasdalbinController::class);
+    Route::resource('akreditasi', AkreditasiController::class)->except('show');
     Route::resource('userGuide', UserGuideController::class);
     Route::resource('faq', FAQController::class);
     Route::get('/userguidepengguna', [FAQController::class, 'userguidepengguna'])->name('userguidepengguna');
