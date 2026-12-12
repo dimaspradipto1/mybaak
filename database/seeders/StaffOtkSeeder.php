@@ -41,16 +41,19 @@ class StaffOtkSeeder extends Seeder
             ?? Role::value('id')
             ?? Role::firstOrCreate(['nama_role' => 'Staff'])->id;
 
-        // Kumpulkan email & nama ternormalisasi yang sudah ada di sistem
+        // Kumpulkan user yang sudah ada berdasarkan email & nama ternormalisasi
         $existingUsers = User::all(['id', 'name', 'email']);
-        $existingEmails = [];
-        $existingNames = [];
+        $existingByEmail = [];
+        $existingByName = [];
 
         foreach ($existingUsers as $u) {
-            $existingEmails[strtolower(trim((string) $u->email))] = true;
-            $norm = $this->normalizeName((string) $u->name);
-            if ($norm !== '') {
-                $existingNames[$norm] = true;
+            $eKey = strtolower(trim((string) $u->email));
+            if ($eKey !== '') {
+                $existingByEmail[$eKey] = $u;
+            }
+            $nKey = $this->normalizeName((string) $u->name);
+            if ($nKey !== '') {
+                $existingByName[$nKey] = $u;
             }
         }
 
@@ -891,39 +894,39 @@ class StaffOtkSeeder extends Seeder
   array (
     'name' => 'Dr. Ir. Larisang, S.T., MT., IPU',
     'email' => 'larisang@uis.ac.id',
-    'jabatan' => 'Staff / Pimpinan UIS',
+    'jabatan' => 'REKTOR',
     'homebase' => 'Rektorat',
-    'kategori' => 'Tendik',
+    'kategori' => 'Dosen',
   ),
   105 => 
   array (
     'name' => 'Dr. Fitri Sari Dewi, S.KM., M.KKK',
     'email' => 'fitri.sari@uis.ac.id',
-    'jabatan' => 'Staff / Pimpinan UIS',
+    'jabatan' => 'WAKIL REKTOR I',
     'homebase' => 'Rektorat',
-    'kategori' => 'Tendik',
+    'kategori' => 'Dosen',
   ),
   106 => 
   array (
     'name' => 'Dr. Andi Auliya Ramadhany, SE., M.Ak',
     'email' => 'andi.auliya@uis.ac.id',
-    'jabatan' => 'Staff / Pimpinan UIS',
+    'jabatan' => 'WAKIL REKTOR II',
     'homebase' => 'Rektorat',
-    'kategori' => 'Tendik',
+    'kategori' => 'Dosen',
   ),
   107 => 
   array (
     'name' => 'Dr. Sumardin, SE., M.Si',
     'email' => 'sumardin@uis.ac.id',
-    'jabatan' => 'Staff / Pimpinan UIS',
+    'jabatan' => 'WAKIL REKTOR III',
     'homebase' => 'Rektorat',
-    'kategori' => 'Tendik',
+    'kategori' => 'Dosen',
   ),
   108 => 
   array (
     'name' => 'Andi Hidayatul Fadlilah, SE, M.Si, AK',
     'email' => 'andihidaya@uis.ac.id',
-    'jabatan' => 'Staff / Pimpinan UIS',
+    'jabatan' => 'KA. BIRO ADMINISTRASI UMUM DAN KEUANGAN',
     'homebase' => 'Rektorat',
     'kategori' => 'Tendik',
   ),
@@ -1001,8 +1004,9 @@ class StaffOtkSeeder extends Seeder
   ),
 );
 
-        $inserted = 0;
-        $skipped = 0;
+        $usersInserted = 0;
+        $usersSkipped = 0;
+        $pegawaisInserted = 0;
         $hasKategori = Schema::hasColumn('pegawais', 'kategori');
         $hasNip = Schema::hasColumn('pegawais', 'nip');
         $hasNuptk = Schema::hasColumn('pegawais', 'nuptk');
@@ -1011,26 +1015,28 @@ class StaffOtkSeeder extends Seeder
             $emailKey = strtolower(trim($item['email']));
             $nameKey = $this->normalizeName($item['name']);
 
-            // Jika email atau nama sudah ada di sistem, abaikan
-            if (isset($existingEmails[$emailKey]) || ($nameKey !== '' && isset($existingNames[$nameKey]))) {
-                $skipped++;
-                continue;
+            // Cek apakah user sudah ada di sistem (berdasarkan email atau nama)
+            $user = $existingByEmail[$emailKey] ?? ($nameKey !== '' ? ($existingByName[$nameKey] ?? null) : null);
+
+            if ($user) {
+                $usersSkipped++;
+            } else {
+                $user = User::create([
+                    'name' => $item['name'],
+                    'email' => $emailKey,
+                    'password' => $defaultPassword,
+                    'role_id' => $defaultRoleId,
+                    'is_active' => true,
+                ]);
+
+                $existingByEmail[$emailKey] = $user;
+                if ($nameKey !== '') {
+                    $existingByName[$nameKey] = $user;
+                }
+                $usersInserted++;
             }
 
-            $user = User::create([
-                'name' => $item['name'],
-                'email' => $emailKey,
-                'password' => $defaultPassword,
-                'role_id' => $defaultRoleId,
-                'is_active' => true,
-            ]);
-
-            $existingEmails[$emailKey] = true;
-            if ($nameKey !== '') {
-                $existingNames[$nameKey] = true;
-            }
-
-            // Otomatis buatkan data di tabel pegawais jika belum ada
+            // Tetap buatkan data di tabel pegawais jika user tersebut belum terdaftar di pegawais
             if (Schema::hasTable('pegawais') && !Pegawai::where('users_id', $user->id)->exists()) {
                 $pegawaiData = [
                     'users_id' => $user->id,
@@ -1051,13 +1057,12 @@ class StaffOtkSeeder extends Seeder
                 }
 
                 Pegawai::create($pegawaiData);
+                $pegawaisInserted++;
             }
-
-            $inserted++;
         }
 
         if ($this->command) {
-            $this->command->info("StaffOtkSeeder selesai: {$inserted} pengguna & pegawai baru ditambahkan (password default: ubahsaya), {$skipped} dilewati karena sudah ada.");
+            $this->command->info("StaffOtkSeeder selesai: {$usersInserted} pengguna baru ditambahkan ({$usersSkipped} pengguna sudah ada & dilewati), {$pegawaisInserted} data pegawai baru ditambahkan.");
         }
     }
 }
