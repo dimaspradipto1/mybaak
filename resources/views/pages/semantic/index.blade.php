@@ -645,20 +645,13 @@
         @php
             $user = Auth::user();
 
-            // Pintasan mengikuti hak akses menu di sidebar dashboard
-            $shortcuts = $user
-                ? array_filter([
-                    ['show' => $user->is_mahasiswa || Gate::check('surat_aktif_view'), 'url' => route('suratAktif.index'), 'label' => 'Surat Aktif', 'icon' => 'fa-file-lines', 'bg' => '#fee2e2', 'color' => '#dc2626'],
-                    ['show' => $user->is_mahasiswa || Gate::check('surat_akademik_view'), 'url' => route('suratAkademik.index'), 'label' => 'Surat Akademik', 'icon' => 'fa-file-signature', 'bg' => '#fef3c7', 'color' => '#b45309'],
-                    ['show' => Gate::check('arsip_utama_view'), 'url' => route('arsiputama.index'), 'label' => 'Arsip Utama', 'icon' => 'fa-folder-open', 'bg' => '#dbeafe', 'color' => '#2563eb'],
-                    ['show' => true, 'url' => route('profile.index'), 'label' => 'Profil Saya', 'icon' => 'fa-user', 'bg' => '#dcfce7', 'color' => '#046B26'],
-                ], fn ($item) => $item['show'])
-                : [
-                    ['url' => route('register'), 'label' => 'Daftar Akun', 'icon' => 'fa-user-plus', 'bg' => '#dcfce7', 'color' => '#046B26'],
-                    ['url' => route('login'), 'label' => 'Masuk', 'icon' => 'fa-right-to-bracket', 'bg' => '#dbeafe', 'color' => '#2563eb'],
-                    ['url' => route('suratAktif.create'), 'label' => 'Surat Aktif', 'icon' => 'fa-file-lines', 'bg' => '#fee2e2', 'color' => '#dc2626'],
-                    ['url' => route('suratAkademik.create'), 'label' => 'Surat Akademik', 'icon' => 'fa-file-signature', 'bg' => '#fef3c7', 'color' => '#b45309'],
-                ];
+            // Pintasan hanya untuk pengunjung yang belum login
+            $shortcuts = [
+                ['url' => route('register'), 'label' => 'Daftar Akun', 'icon' => 'fa-user-plus', 'bg' => '#dcfce7', 'color' => '#046B26'],
+                ['url' => route('login'), 'label' => 'Masuk', 'icon' => 'fa-right-to-bracket', 'bg' => '#dbeafe', 'color' => '#2563eb'],
+                ['url' => route('suratAktif.create'), 'label' => 'Surat Aktif', 'icon' => 'fa-file-lines', 'bg' => '#fee2e2', 'color' => '#dc2626'],
+                ['url' => route('suratAkademik.create'), 'label' => 'Surat Akademik', 'icon' => 'fa-file-signature', 'bg' => '#fef3c7', 'color' => '#b45309'],
+            ];
         @endphp
 
         <div class="landing-page">
@@ -730,7 +723,7 @@
                     </form>
                 </div>
 
-                @if (count($shortcuts) > 1)
+                @guest
                     <nav class="landing-shortcuts" aria-label="Pintasan layanan">
                         @foreach ($shortcuts as $item)
                             <a href="{{ $item['url'] }}" class="shortcut-item">
@@ -742,7 +735,7 @@
                             </a>
                         @endforeach
                     </nav>
-                @endif
+                @endguest
             </main>
 
             <footer class="footer">
