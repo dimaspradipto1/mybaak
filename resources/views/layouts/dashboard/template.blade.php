@@ -373,39 +373,51 @@
                     }
                 }
             });
-
-            $(document).on('click', 'button[onclick*="confirm("], a[onclick*="confirm("]', function(e) {
-                var onclickAttr = $(this).attr('onclick') || '';
-                if (!/\bconfirm\s*\(/.test(onclickAttr)) {
-                    return true;
-                }
-                e.preventDefault();
-                e.stopPropagation();
-                var btn = this;
-                var form = btn.closest('form');
-                
-                Swal.fire({
-                    title: 'Konfirmasi Hapus',
-                    text: 'Apakah Anda yakin ingin menghapus data ini?',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#d33',
-                    cancelButtonColor: '#6c757d',
-                    confirmButtonText: 'Ya, Hapus!',
-                    cancelButtonText: 'Batal',
-                    reverseButtons: true
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        if (form) {
-                            form.submit();
-                        } else if (btn.tagName === 'A' && btn.href) {
-                            window.location.href = btn.href;
-                        }
-                    }
-                });
-                return false;
-            });
         });
+
+        // Ganti confirm() bawaan browser pada atribut onclick dengan SweetAlert.
+        // Harus di fase capture (true) agar berjalan sebelum onclick milik tombolnya.
+        document.addEventListener('click', function(e) {
+            var btn = e.target.closest ? e.target.closest('button[onclick*="confirm("], a[onclick*="confirm("]') : null;
+            if (!btn || typeof Swal === 'undefined') {
+                return;
+            }
+
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            var match = btn.getAttribute('onclick').match(/confirm\(\s*(['"])(.*?)\1/);
+            var message = match ? match[2] : 'Apakah Anda yakin?';
+            var isDelete = /hapus/i.test(message);
+            var form = btn.closest('form');
+
+            Swal.fire({
+                title: isDelete ? 'Konfirmasi Hapus' : 'Konfirmasi',
+                text: message,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: isDelete ? '#d33' : '#046B26',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: isDelete ? 'Ya, Hapus!' : 'Ya, Lanjutkan',
+                cancelButtonText: 'Batal',
+                reverseButtons: true
+            }).then(function(result) {
+                if (!result.isConfirmed) {
+                    return;
+                }
+                if (form) {
+                    Swal.fire({
+                        title: 'Sedang Memproses...',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        didOpen: function() { Swal.showLoading(); }
+                    });
+                    form.submit();
+                } else if (btn.tagName === 'A' && btn.href) {
+                    window.location.href = btn.href;
+                }
+            });
+        }, true);
     </script>
 
     @stack('script')
