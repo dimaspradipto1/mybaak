@@ -94,15 +94,36 @@ class ProfileController extends Controller
         // Handle Photo Upload
         if ($request->hasFile('foto')) {
             $request->validate([
-                'foto' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
+                'foto' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
             ]);
 
             $oldFile = $user->profile->foto ?? null;
-            if ($oldFile && Storage::disk('public')->exists($oldFile)) {
-                Storage::disk('public')->delete($oldFile);
+            if ($oldFile) {
+                if (Storage::disk('public')->exists($oldFile)) {
+                    Storage::disk('public')->delete($oldFile);
+                }
+                $oldPublicPath = public_path('storage/' . $oldFile);
+                if (!is_link(public_path('storage')) && is_file($oldPublicPath)) {
+                    @unlink($oldPublicPath);
+                }
             }
 
-            $path = $request->file('foto')->store('profiles', 'public');
+            $file = $request->file('foto');
+            $filename = 'profile_' . $user->id . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('profiles', $filename, 'public');
+
+            // Fallback untuk shared hosting/cPanel jika public/storage bukan symlink
+            if (!is_link(public_path('storage'))) {
+                $targetDir = public_path('storage/profiles');
+                if (!is_dir($targetDir)) {
+                    @mkdir($targetDir, 0755, true);
+                }
+                $sourcePath = Storage::disk('public')->path($path);
+                if (is_file($sourcePath)) {
+                    @copy($sourcePath, $targetDir . DIRECTORY_SEPARATOR . $filename);
+                }
+            }
+
             $profileData['foto'] = $path;
         }
 
@@ -110,6 +131,12 @@ class ProfileController extends Controller
             ['users_id' => $user->id],
             $profileData
         );
+
+        // Jika hanya ganti foto (auto-submit tanpa mode edit), langsung selesai tanpa menyentuh tabel pegawai/mahasiswa
+        $isPhotoOnly = $request->hasFile('foto') && !$request->filled('name') && !$request->has('email_pribadi') && !$request->has('alamat');
+        if ($isPhotoOnly) {
+            return redirect()->route('profile.index')->with('success', 'Foto profil berhasil diperbarui.');
+        }
 
         // Update based on Role (Specific Institutional Info)
         if ($user->is_mahasiswa) {
@@ -123,28 +150,38 @@ class ProfileController extends Controller
                 'status_cuti' => $request->status_cuti ?? ($currentMahasiswa->status_cuti ?? 'Belum Pernah Cuti'),
             ], fn($value) => !is_null($value));
 
-            $mahasiswa = $user->mahasiswa()->updateOrCreate(
-                ['users_id' => $user->id],
-                $mahasiswaData
-            );
-            $profile->update(['mahasiswa_id' => $mahasiswa->id, 'npm' => $mahasiswa->npm]);
+            if ($currentMahasiswa || !empty($mahasiswaData['npm'])) {
+                $mahasiswa = $user->mahasiswa()->updateOrCreate(
+                    ['users_id' => $user->id],
+                    $mahasiswaData
+                );
+                $profile->update(['mahasiswa_id' => $mahasiswa->id, 'npm' => $mahasiswa->npm]);
+            }
         }
 
         if ($user->pegawai || $user->is_tata_usaha || $user->is_staffbaak || $user->is_admin || $user->is_superadmin) {
             $currentPegawai = $user->pegawai;
-            $pegawaiData = array_filter([
-                'nama_staff' => $request->name ?? ($currentPegawai->nama_staff ?? $user->name),
-                'jabatan' => $request->jabatan ?? ($currentPegawai->jabatan ?? null),
-                'nidn' => $request->nidn ?? ($currentPegawai->nidn ?? null),
-                'nup' => $request->nup ?? ($currentPegawai->nup ?? null),
-                'homebase' => $request->homebase ?? ($currentPegawai->homebase ?? null),
-            ], fn($value) => !is_null($value));
+            if ($currentPegawai) {
+                $pegawaiData = array_filter([
+                    'nama_staff' => $request->name ?? $currentPegawai->nama_staff,
+                    'jabatan' => $request->jabatan ?? $currentPegawai->jabatan,
+                    'nidn' => $request->nidn ?? $currentPegawai->nidn,
+                    'nup' => $request->nup ?? $currentPegawai->nup,
+                    'homebase' => $request->homebase ?? $currentPegawai->homebase,
+                ], fn($value) => !is_null($value));
 
-            if (!empty($pegawaiData)) {
-                $pegawai = $user->pegawai()->updateOrCreate(
-                    ['users_id' => $user->id],
-                    $pegawaiData
-                );
+                if (!empty($pegawaiData)) {
+                    $currentPegawai->update($pegawaiData);
+                    $profile->update(['pegawai_id' => $currentPegawai->id]);
+                }
+            } elseif ($request->filled('jabatan') || $request->filled('homebase')) {
+                $pegawai = $user->pegawai()->create([
+                    'nama_staff' => $request->name ?? $user->name,
+                    'jabatan' => $request->jabatan ?? '-',
+                    'nidn' => $request->nidn ?? '-',
+                    'nup' => $request->nup ?? '-',
+                    'homebase' => $request->homebase ?? '-',
+                ]);
                 $profile->update(['pegawai_id' => $pegawai->id]);
             }
         }

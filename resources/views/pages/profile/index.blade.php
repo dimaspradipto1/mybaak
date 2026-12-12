@@ -19,14 +19,23 @@
         }
 
         .btn-photo {
-            background: rgba(255, 255, 255, 0.8);
-            border: none;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid #d1d5db;
             padding: 5px 10px;
             font-size: 12px;
+            font-weight: 600;
             position: absolute;
             top: 10px;
             right: 10px;
-            border-radius: 4px;
+            border-radius: 6px;
+            cursor: pointer;
+            z-index: 5;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+        }
+        .btn-photo:hover {
+            background: #046B26;
+            color: #ffffff;
+            border-color: #046B26;
         }
 
         .profile-info-label {
@@ -238,6 +247,19 @@
                 @if (session('success'))
                     <div class="alert alert-success alert-dismissible fade show" role="alert">
                         {{ session('success') }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <ul class="mb-0 pl-3">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
                         <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
