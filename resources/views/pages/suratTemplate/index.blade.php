@@ -169,6 +169,19 @@
         .tpl-form-card hr {
             margin: 0.65rem 0;
         }
+        .tpl-form-card .select2-container--default .select2-selection--single {
+            height: 32px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .tpl-form-card .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 30px;
+            padding-left: 9px;
+        }
+        .tpl-form-card .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 30px;
+        }
     </style>
 @endpush
 
@@ -734,15 +747,22 @@
             }
 
             $(document).ready(function () {
+                if ($.fn.select2) {
+                    $('#aktif_penandatangan_id, #akad_penandatangan_id, #akad_penandatangan_2_id').select2({
+                        width: '100%',
+                        placeholder: 'Cari nama atau jabatan pegawai...'
+                    });
+                }
+
                 renderAktifPreview();
                 renderAkademikPreview();
                 fitAllPreviews();
 
-                $('.aktif-live').on('input change', function () {
+                $('.aktif-live').on('input change select2:select', function () {
                     renderAktifPreview();
                     fitPaperPreview('stage_aktif', 'paper_aktif');
                 });
-                $('.akad-live').on('input change', function () {
+                $('.akad-live').on('input change select2:select', function () {
                     renderAkademikPreview();
                     fitPaperPreview('stage_akademik', 'paper_akademik');
                 });
