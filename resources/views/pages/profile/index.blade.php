@@ -597,9 +597,19 @@
                                             <td class="profile-info-label">Agama</td>
                                             <td style="width: 10px;">:</td>
                                             <td class="profile-info-value">
+                                                @php
+                                                    $currentAgama = old('agama', $profile->agama ?? '');
+                                                    $agamaOptions = ['Islam', 'Kristen Protestan', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'];
+                                                @endphp
                                                 @if (request('edit'))
-                                                    <input type="text" name="agama"
-                                                        value="{{ old('agama', $profile->agama ?? '') }}">
+                                                    <select name="agama" class="form-control rounded">
+                                                        <option value="">- Pilih Agama -</option>
+                                                        @foreach ($agamaOptions as $ag)
+                                                            <option value="{{ $ag }}" {{ strcasecmp($currentAgama, $ag) === 0 ? 'selected' : '' }}>
+                                                                {{ $ag }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
                                                 @else
                                                     {{ $profile->agama ?? '-' }}
                                                 @endif
