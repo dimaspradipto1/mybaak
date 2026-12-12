@@ -293,6 +293,18 @@
         'December' => 'XII',
     ];
     $bulanRomawi = $petaRomawi[date('F', strtotime($bulan))];
+    $tpl = \App\Models\SuratTemplate::forType(\App\Models\SuratTemplate::KODE_SURAT_AKTIF);
+    $kodeNomor = $tpl->kode_nomor_surat ?: 'UIS.B1/LL';
+    $kotaSurat = $tpl->kota_surat ?: 'Batam';
+    $isiSurat = \App\Models\SuratTemplate::replacePlaceholders($tpl->teks_isi, [
+        '{fakultas}' => $suratAktif->fakultas ?? '',
+        '{semester}' => $suratAktif->status_semester ?? ($suratAktif->semester ?? '-'),
+        '{tahun_akademik}' => $suratAktif->tahun_akademik ?? '-',
+        '{nama}' => $suratAktif->users->name ?? '-',
+        '{npm}' => $suratAktif->npm ?? '-',
+        '{prodi}' => $program_studi ?? '-',
+    ]);
+    $tembusanItems = $tpl->getTembusanItems();
     ?>
 
     <div class="preview-wrapper">
@@ -332,18 +344,18 @@
                     <table class="letter-header">
                         <tr>
                             <td style="text-align: center; font-size: 18px; font-weight: bold; text-decoration: underline;">
-                                SURAT KETERANGAN
+                                {{ $tpl->judul_surat ?: 'SURAT KETERANGAN' }}
                             </td>
                         </tr>
                         <tr>
                             <td style="text-align: center; font-size: 13px; padding-top: 2px;">
-                                No: {{ str_pad($no_surat, 3, '0', STR_PAD_LEFT) }}/UIS.B1/LL/{{ $bulanRomawi }}/{{ \Carbon\Carbon::now()->format('Y') }}
+                                No: {{ str_pad($no_surat, 3, '0', STR_PAD_LEFT) }}/{{ $kodeNomor }}/{{ $bulanRomawi }}/{{ \Carbon\Carbon::now()->format('Y') }}
                             </td>
                         </tr>
                     </table>
 
                     <div class="content">
-                        <p>Yang bertanda tangan di bawah ini:</p>
+                        <p>{{ $tpl->teks_pembuka ?: 'Yang bertanda tangan di bawah ini:' }}</p>
                     </div>
 
                     <table class="details-table">
@@ -355,12 +367,12 @@
                         <tr>
                             <td>Jabatan</td>
                             <td>:</td>
-                            <td>Kepala Biro Administrasi Akademik Kemahasiswaan</td>
+                            <td>{{ $tpl->jabatan_penandatangan ?: 'Kepala Biro Administrasi Akademik Kemahasiswaan' }}</td>
                         </tr>
                     </table>
 
                     <div class="content">
-                        <p>Dengan ini menerangkan bahwa:</p>
+                        <p>{{ $tpl->teks_sub_pembuka ?: 'Dengan ini menerangkan bahwa:' }}</p>
                     </div>
 
                     <table class="details-table">
@@ -392,22 +404,18 @@
                     </table>
 
                     <div class="content">
-                        <p>
-                            Adalah benar mahasiswa {{ $suratAktif->fakultas }} Universitas Ibnu Sina yang aktif dalam perkuliahan
-                            dan kegiatan akademik pada Semester {{ $suratAktif->status_semester }} Tahun Akademik
-                            {{ $suratAktif->tahun_akademik }}.
-                        </p>
-                        <p>
-                            Demikian surat keterangan ini dibuat dengan sesungguhnya untuk dipergunakan sebagaimana mestinya.
-                        </p>
+                        <p>{!! nl2br(e($isiSurat)) !!}</p>
+                        @if(!empty($tpl->teks_penutup))
+                            <p>{!! nl2br(e($tpl->teks_penutup)) !!}</p>
+                        @endif
                     </div>
 
                     <!-- Signature Section -->
                     <div class="signature-section">
                         <div class="signature-box">
-                            <p>Batam, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</p>
+                            <p>{{ $kotaSurat }}, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</p>
                             <p>Universitas Ibnu Sina</p>
-                            <p>Kepala BAAK</p>
+                            <p>{{ $tpl->label_penandatangan ?: 'Kepala BAAK' }}</p>
 
                             <div style="margin: 8px 0 6px 0;">
                                 @php
@@ -423,18 +431,23 @@
                         </div>
                     </div>
 
-                    <!-- Tembusan -->
-                    <div class="footer-tembusan">
-                        <p>Tembusan:</p>
-                        <p style="margin-left: 18px;">- Arsip</p>
-                    </div>
+                    @if(!empty($tembusanItems))
+                        <!-- Tembusan -->
+                        <div class="footer-tembusan">
+                            <p>Tembusan:</p>
+                            @foreach($tembusanItems as $tItem)
+                                <p style="margin-left: 18px;">{{ $tItem }}</p>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
 
-                <!-- Catatan Elektronik (tetap di bawah halaman 1) -->
-                <div class="catatan">
-                    <p>Dokumen ini telah ditandatangani secara elektronik yang diterbitkan oleh Biro
-                        Administrasi Akademik dan Kemahasiswaan (BAAK)<br>Universitas Ibnu Sina (UIS)</p>
-                </div>
+                @if(!empty($tpl->catatan_kaki))
+                    <!-- Catatan Elektronik (tetap di bawah halaman 1) -->
+                    <div class="catatan">
+                        <p>{!! nl2br(e($tpl->catatan_kaki)) !!}</p>
+                    </div>
+                @endif
             </div>
         </div>
     </div>

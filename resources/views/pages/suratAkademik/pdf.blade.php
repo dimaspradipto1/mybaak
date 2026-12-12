@@ -126,6 +126,10 @@
         }
         $tahun = $suratAkademik->created_at ? $suratAkademik->created_at->format('Y') : date('Y');
         $noSuratFormatted = sprintf('%03d', (int) ($suratAkademik->no_surat ?? $suratAkademik->id));
+        $tpl = \App\Models\SuratTemplate::forType(\App\Models\SuratTemplate::KODE_SURAT_AKADEMIK);
+        $kodeNomor = $tpl->kode_nomor_surat ?: 'UIS.B1/LA';
+        $kotaSurat = $tpl->kota_surat ?: 'Batam';
+        $lampiranItems = $tpl->getLampiranItems();
     @endphp
 
     <table class="kop-table">
@@ -147,12 +151,12 @@
     <div class="line-thin"></div>
 
     <div class="title-section">
-        <h3>FORMULIR LAYANAN AKADEMIK</h3>
-        <p>No: {{ $noSuratFormatted }}/UIS.B1/LA/{{ $bulanRomawi }}/{{ $tahun }}</p>
+        <h3>{{ $tpl->judul_surat ?: 'FORMULIR LAYANAN AKADEMIK' }}</h3>
+        <p>No: {{ $noSuratFormatted }}/{{ $kodeNomor }}/{{ $bulanRomawi }}/{{ $tahun }}</p>
     </div>
 
     <div class="content">
-        Yang bertanda tangan di bawah ini:
+        {{ $tpl->teks_pembuka ?: 'Yang bertanda tangan di bawah ini:' }}
     </div>
 
     <table class="details-table">
@@ -203,18 +207,24 @@
         </tr>
     </table>
 
-    <div class="content">
-        Sebagai bahan pertimbangan bersama ini kami lampirkan:
-    </div>
-    <ol class="lampiran-list">
-        <li>Surat Pernyataan Mahasiswa Cuti / Pindah Prodi / Pindah Kelas</li>
-        <li>KHS Terakhir</li>
-        <li>Surat Keterangan lain yang relevan (Surat Keterangan Sakit, Bekerja, dll)</li>
-    </ol>
+    @if(!empty($tpl->teks_isi))
+        <div class="content">
+            {!! nl2br(e($tpl->teks_isi)) !!}
+        </div>
+    @endif
+    @if(!empty($lampiranItems))
+        <ol class="lampiran-list">
+            @foreach($lampiranItems as $lItem)
+                <li>{{ $lItem }}</li>
+            @endforeach
+        </ol>
+    @endif
 
-    <div class="content">
-        Atas perhatian dan kerja sama yang baik, kami ucapkan terima kasih.
-    </div>
+    @if(!empty($tpl->teks_penutup))
+        <div class="content">
+            {!! nl2br(e($tpl->teks_penutup)) !!}
+        </div>
+    @endif
 
     <table class="signature-table">
         <tr>
@@ -226,8 +236,8 @@
                 NIDN: {{ $dosen->nidn ?? '-' }}
             </td>
             <td style="width: 50%;">
-                Batam, {{ \Carbon\Carbon::parse($suratAkademik->created_at)->translatedFormat('d F Y') }}<br>
-                Pemohon,<br>
+                {{ $kotaSurat }}, {{ \Carbon\Carbon::parse($suratAkademik->created_at)->translatedFormat('d F Y') }}<br>
+                {{ $tpl->label_penandatangan ?: 'Hormat Saya' }},<br>
                 <br><br><br>
                 <strong><u>{{ $suratAkademik->user->name ?? '-' }}</u></strong><br>
                 NPM: {{ $suratAkademik->npm }}
@@ -243,6 +253,12 @@
             </td>
         </tr>
     </table>
+
+    @if(!empty($tpl->catatan_kaki))
+        <div style="margin-top: 18px; text-align: center; font-size: 8.5pt; font-style: italic; color: #444;">
+            <p style="margin: 0;">{!! nl2br(e($tpl->catatan_kaki)) !!}</p>
+        </div>
+    @endif
 </body>
 </html>
 

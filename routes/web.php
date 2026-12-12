@@ -151,6 +151,9 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
         Route::post('/run-migrations', [BackupController::class, 'runMigrations'])->name('run-migrations');
     });
     Route::resource('artikel', ArtikelController::class);
+    Route::get('/custom-isi-surat', [\App\Http\Controllers\SuratTemplateController::class, 'index'])->name('suratTemplate.index');
+    Route::put('/custom-isi-surat/{kode}', [\App\Http\Controllers\SuratTemplateController::class, 'update'])->name('suratTemplate.update');
+    Route::post('/custom-isi-surat/{kode}/reset', [\App\Http\Controllers\SuratTemplateController::class, 'reset'])->name('suratTemplate.reset');
     Route::resource('role', RoleController::class);
     Route::get('/role/{role}/permission', [RoleController::class, 'editPermission'])->name('role.edit-permission');
     Route::put('/role/{role}/permission', [RoleController::class, 'updatePermission'])->name('role.update-permission');

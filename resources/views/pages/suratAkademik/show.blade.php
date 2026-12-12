@@ -299,6 +299,9 @@
         'December' => 'XII',
     ];
     $bulanRomawi = $petaRomawi[date('F', strtotime($bulan))];
+    $tpl = \App\Models\SuratTemplate::forType(\App\Models\SuratTemplate::KODE_SURAT_AKADEMIK);
+    $kotaSurat = $tpl->kota_surat ?: 'Batam';
+    $lampiranItems = $tpl->getLampiranItems();
     ?>
 
     <div class="preview-wrapper">
@@ -343,7 +346,7 @@
     <table class="letter-header" style="width: 100%; text-align: center;">
         <tr>
             <td colspan="3" style="text-align: center; font-size: 18px; font-weight: bold;">
-                FORMULIR LAYANAN AKADEMIK</td>
+                {{ $tpl->judul_surat ?: 'FORMULIR LAYANAN AKADEMIK' }}</td>
         </tr>
     </table>
 
@@ -362,7 +365,7 @@
 
     <div class="content">
         <p style="font-size: 12px; line-height: 0.5;">
-            Yang bertanda tangan di bawah ini:
+            {{ $tpl->teks_pembuka ?: 'Yang bertanda tangan di bawah ini:' }}
         </p>
     </div>
 
@@ -426,17 +429,23 @@
     </table>
 
     <div class="content">
-        <p style="font-size: 12px; line-height: 1.5;">
-            Sebagai bahan pertimbangan bersama ini kami lampirkan:
-        </p>
-        <ol style="font-size: 12px; line-height: 1.5; margin-top: -10px;">
-            <li>Surat Pernyataan Mahasiswa Cuti/Pindah Prodi/Pindah Kelas</li>
-            <li>KHS Terakhir</li>
-            <li>Surat Keterangan lain yang relevan (Surat Keterangan Sakit, Surat Keterangan Bekerja dll)</li>
-        </ol>
-        <p style="font-size: 12px; line-height: 1.5;">
-            Atas perhatian saudara kami ucapkan terima kasih.
-        </p>
+        @if(!empty($tpl->teks_isi))
+            <p style="font-size: 12px; line-height: 1.5;">
+                {!! nl2br(e($tpl->teks_isi)) !!}
+            </p>
+        @endif
+        @if(!empty($lampiranItems))
+            <ol style="font-size: 12px; line-height: 1.5; margin-top: -10px;">
+                @foreach($lampiranItems as $lItem)
+                    <li>{{ $lItem }}</li>
+                @endforeach
+            </ol>
+        @endif
+        @if(!empty($tpl->teks_penutup))
+            <p style="font-size: 12px; line-height: 1.5;">
+                {!! nl2br(e($tpl->teks_penutup)) !!}
+            </p>
+        @endif
     </div>
 
     <!-- Signature Section 1: Pembimbing Akademik & Mahasiswa -->
@@ -450,8 +459,8 @@
         </div>
 
         <div class="signature-item">
-            <p>Batam, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</p>
-            <p>Hormat Saya</p>
+            <p>{{ $kotaSurat }}, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</p>
+            <p>{{ $tpl->label_penandatangan ?: 'Hormat Saya' }}</p>
             <div class="signature-space"></div>
             <p style="text-decoration: underline; font-weight: bold; white-space: nowrap;">
                 {{ $suratAkademik->user->name }}</p>
@@ -487,6 +496,12 @@
             <p>NUP. {{ $kabauk->nup ?? '-' }}</p>
         </div>
     </div>
+
+    @if(!empty($tpl->catatan_kaki))
+        <div style="margin-top: 14px; text-align: center; font-size: 10px; font-style: italic; color: #444;">
+            <p style="margin: 0;">{!! nl2br(e($tpl->catatan_kaki)) !!}</p>
+        </div>
+    @endif
 
             </div>
         </div>

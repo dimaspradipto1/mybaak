@@ -149,6 +149,19 @@
         $tahun = $suratAktif->created_at ? $suratAktif->created_at->format('Y') : date('Y');
         $validationUrl = route('suratAktif.validasi', $suratAktif);
 
+        $tpl = \App\Models\SuratTemplate::forType(\App\Models\SuratTemplate::KODE_SURAT_AKTIF);
+        $kodeNomor = $tpl->kode_nomor_surat ?: 'UIS.B1/LL';
+        $kotaSurat = $tpl->kota_surat ?: 'Batam';
+        $isiSurat = \App\Models\SuratTemplate::replacePlaceholders($tpl->teks_isi, [
+            '{fakultas}' => $suratAktif->fakultas ?? '',
+            '{semester}' => $suratAktif->status_semester ?? ($suratAktif->semester ?? '-'),
+            '{tahun_akademik}' => $suratAktif->tahun_akademik ?? '-',
+            '{nama}' => $suratAktif->users->name ?? '-',
+            '{npm}' => $suratAktif->npm ?? '-',
+            '{prodi}' => $program_studi ?? '-',
+        ]);
+        $tembusanItems = $tpl->getTembusanItems();
+
         $qrImgSrc = '';
         try {
             $dns2d = new \Milon\Barcode\DNS2D();
@@ -188,12 +201,12 @@
     <div class="line-thin"></div>
 
     <div class="title-section">
-        <h3>SURAT KETERANGAN</h3>
-        <p>No: {{ str_pad($no_surat, 3, '0', STR_PAD_LEFT) }}/UIS.B1/LL/{{ $bulanRomawi }}/{{ $tahun }}</p>
+        <h3>{{ $tpl->judul_surat ?: 'SURAT KETERANGAN' }}</h3>
+        <p>No: {{ str_pad($no_surat, 3, '0', STR_PAD_LEFT) }}/{{ $kodeNomor }}/{{ $bulanRomawi }}/{{ $tahun }}</p>
     </div>
 
     <div class="content">
-        Yang bertanda tangan di bawah ini:
+        {{ $tpl->teks_pembuka ?: 'Yang bertanda tangan di bawah ini:' }}
     </div>
 
     <table class="details-table">
@@ -205,12 +218,12 @@
         <tr>
             <td class="label">Jabatan</td>
             <td class="colon">:</td>
-            <td>Kepala Biro Administrasi Akademik Kemahasiswaan</td>
+            <td>{{ $tpl->jabatan_penandatangan ?: 'Kepala Biro Administrasi Akademik Kemahasiswaan' }}</td>
         </tr>
     </table>
 
     <div class="content">
-        Dengan ini menerangkan bahwa:
+        {{ $tpl->teks_sub_pembuka ?: 'Dengan ini menerangkan bahwa:' }}
     </div>
 
     <table class="details-table">
@@ -242,20 +255,22 @@
     </table>
 
     <div class="content">
-        Adalah benar mahasiswa {{ $suratAktif->fakultas ? $suratAktif->fakultas . ' ' : '' }}Universitas Ibnu Sina yang aktif dalam perkuliahan dan kegiatan akademik pada Semester {{ $suratAktif->status_semester ?? ($suratAktif->semester ?? '-') }} Tahun Akademik {{ $suratAktif->tahun_akademik ?? '-' }}.
+        {!! nl2br(e($isiSurat)) !!}
     </div>
 
-    <div class="content">
-        Demikian surat keterangan ini dibuat dengan sesungguhnya untuk dipergunakan sebagaimana mestinya.
-    </div>
+    @if(!empty($tpl->teks_penutup))
+        <div class="content">
+            {!! nl2br(e($tpl->teks_penutup)) !!}
+        </div>
+    @endif
 
     <table class="signature-table">
         <tr>
             <td style="width: 58%;"></td>
             <td style="width: 42%; text-align: left;">
-                Batam, {{ \Carbon\Carbon::parse($suratAktif->created_at ?? now())->translatedFormat('d F Y') }}<br>
+                {{ $kotaSurat }}, {{ \Carbon\Carbon::parse($suratAktif->created_at ?? now())->translatedFormat('d F Y') }}<br>
                 Universitas Ibnu Sina<br>
-                Kepala BAAK<br>
+                {{ $tpl->label_penandatangan ?: 'Kepala BAAK' }}<br>
 
                 <div class="qr-wrapper">
                     @if($qrImgSrc)
@@ -271,13 +286,19 @@
         </tr>
     </table>
 
-    <div class="tembusan">
-        <p>Tembusan:</p>
-        <p style="margin-left: 18px;">- Arsip</p>
-    </div>
+    @if(!empty($tembusanItems))
+        <div class="tembusan">
+            <p>Tembusan:</p>
+            @foreach($tembusanItems as $tItem)
+                <p style="margin-left: 18px;">{{ $tItem }}</p>
+            @endforeach
+        </div>
+    @endif
 
-    <div class="catatan">
-        <p>Dokumen ini telah ditandatangani secara elektronik yang diterbitkan oleh Biro Administrasi Akademik dan Kemahasiswaan (BAAK)<br>Universitas Ibnu Sina (UIS)</p>
-    </div>
+    @if(!empty($tpl->catatan_kaki))
+        <div class="catatan">
+            <p>{!! nl2br(e($tpl->catatan_kaki)) !!}</p>
+        </div>
+    @endif
 </body>
 </html>

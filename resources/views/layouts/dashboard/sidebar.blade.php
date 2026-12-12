@@ -165,6 +165,15 @@
                         <span class="pcoded-mcaret"></span>
                     </a>
                     <ul class="pcoded-submenu">
+                        @if(Auth::user()->is_superadmin || Auth::user()->is_admin || Auth::user()->is_staffbaak || Gate::check('role_view') || Gate::check('surat_aktif_edit') || Gate::check('surat_akademik_edit'))
+                        <li class="">
+                            <a href="{{ route('suratTemplate.index') }}" class="waves-effect waves-dark">
+                                <span class="pcoded-micon"><i class="fa-solid fa-file-pen"></i></span>
+                                <span class="pcoded-mtext text-capitalize">custom isi surat</span>
+                                <span class="pcoded-mcaret"></span>
+                            </a>
+                        </li>
+                        @endif
                         @can('role_view')
                         <li class="">
                             <a href="{{ route('role.index') }}" class="waves-effect waves-dark">
