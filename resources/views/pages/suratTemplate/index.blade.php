@@ -264,21 +264,6 @@
                                                     value="{{ old('teks_sub_pembuka', $templateAktif->teks_sub_pembuka) }}">
                                             </div>
 
-                                            <div class="col-md-12 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Pejabat Penandatangan (TTD / QR)</label>
-                                                <select id="aktif_penandatangan_id" name="penandatangan_id" class="form-control aktif-live">
-                                                    <option value="" data-nama="Leni Utami, S.Si, MKM" data-nup="7770708444">-- Otomatis (Kepala BAAK) --</option>
-                                                    @foreach ($pegawais as $pg)
-                                                        <option value="{{ $pg->id }}"
-                                                            data-nama="{{ $pg->nama_staff }}"
-                                                            data-nup="{{ $pg->nup ?: ($pg->nip ?: ($pg->nidn ?: '-')) }}"
-                                                            {{ old('penandatangan_id', $templateAktif->penandatangan_id) == $pg->id ? 'selected' : '' }}>
-                                                            {{ $pg->nama_staff }} — {{ $pg->jabatan }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                            </div>
-
                                             <div class="col-md-7 mb-3">
                                                 <label class="font-weight-bold text-uppercase text-muted">Jabatan Penandatangan (Tabel)</label>
                                                 <input type="text" id="aktif_jabatan" name="jabatan_penandatangan" class="form-control aktif-live"
@@ -316,6 +301,21 @@
                                             <div class="col-md-8 mb-3">
                                                 <label class="font-weight-bold text-uppercase text-muted">Catatan Kaki (TTD Elektronik)</label>
                                                 <textarea id="aktif_catatan" name="catatan_kaki" rows="3" class="form-control aktif-live">{{ old('catatan_kaki', $templateAktif->catatan_kaki) }}</textarea>
+                                            </div>
+
+                                            <div class="col-md-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Pejabat Penandatangan (TTD / QR)</label>
+                                                <select id="aktif_penandatangan_id" name="penandatangan_id" class="form-control aktif-live">
+                                                    <option value="" data-nama="Leni Utami, S.Si, MKM" data-nup="7770708444">-- Otomatis (Kepala BAAK) --</option>
+                                                    @foreach ($pegawais as $pg)
+                                                        <option value="{{ $pg->id }}"
+                                                            data-nama="{{ $pg->nama_staff }}"
+                                                            data-nup="{{ $pg->nup ?: ($pg->nip ?: ($pg->nidn ?: '-')) }}"
+                                                            {{ old('penandatangan_id', $templateAktif->penandatangan_id) == $pg->id ? 'selected' : '' }}>
+                                                            {{ $pg->nama_staff }} — {{ $pg->jabatan }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
                                             </div>
                                         </div>
 
@@ -450,6 +450,28 @@
                                                     placeholder="Contoh: Hormat Saya">
                                             </div>
 
+                                            <div class="col-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Kalimat Pengantar Lampiran</label>
+                                                <input type="text" id="akad_isi" name="teks_isi" class="form-control akad-live"
+                                                    value="{{ old('teks_isi', $templateAkademik->teks_isi) }}">
+                                            </div>
+
+                                            <div class="col-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Daftar Lampiran (1 baris per poin)</label>
+                                                <textarea id="akad_lampiran" name="teks_lampiran" rows="4" class="form-control akad-live">{{ old('teks_lampiran', $templateAkademik->teks_lampiran) }}</textarea>
+                                                <small class="text-muted">Setiap baris baru otomatis diberi nomor urut (1, 2, 3, dst).</small>
+                                            </div>
+
+                                            <div class="col-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Kalimat Penutup</label>
+                                                <textarea id="akad_penutup" name="teks_penutup" rows="2" class="form-control akad-live">{{ old('teks_penutup', $templateAkademik->teks_penutup) }}</textarea>
+                                            </div>
+
+                                            <div class="col-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Catatan Kaki (Opsional)</label>
+                                                <textarea id="akad_catatan" name="catatan_kaki" rows="2" class="form-control akad-live" placeholder="Kosongkan jika tidak perlu catatan kaki">{{ old('catatan_kaki', $templateAkademik->catatan_kaki) }}</textarea>
+                                            </div>
+
                                             <div class="col-md-6 mb-3">
                                                 <label class="font-weight-bold text-uppercase text-muted">Pejabat TTD 1 (Ka. BAAK)</label>
                                                 <select id="akad_penandatangan_id" name="penandatangan_id" class="form-control akad-live">
@@ -477,28 +499,6 @@
                                                         </option>
                                                     @endforeach
                                                 </select>
-                                            </div>
-
-                                            <div class="col-12 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Kalimat Pengantar Lampiran</label>
-                                                <input type="text" id="akad_isi" name="teks_isi" class="form-control akad-live"
-                                                    value="{{ old('teks_isi', $templateAkademik->teks_isi) }}">
-                                            </div>
-
-                                            <div class="col-12 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Daftar Lampiran (1 baris per poin)</label>
-                                                <textarea id="akad_lampiran" name="teks_lampiran" rows="4" class="form-control akad-live">{{ old('teks_lampiran', $templateAkademik->teks_lampiran) }}</textarea>
-                                                <small class="text-muted">Setiap baris baru otomatis diberi nomor urut (1, 2, 3, dst).</small>
-                                            </div>
-
-                                            <div class="col-12 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Kalimat Penutup</label>
-                                                <textarea id="akad_penutup" name="teks_penutup" rows="2" class="form-control akad-live">{{ old('teks_penutup', $templateAkademik->teks_penutup) }}</textarea>
-                                            </div>
-
-                                            <div class="col-12 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Catatan Kaki (Opsional)</label>
-                                                <textarea id="akad_catatan" name="catatan_kaki" rows="2" class="form-control akad-live" placeholder="Kosongkan jika tidak perlu catatan kaki">{{ old('catatan_kaki', $templateAkademik->catatan_kaki) }}</textarea>
                                             </div>
                                         </div>
 
