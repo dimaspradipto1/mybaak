@@ -280,15 +280,6 @@
                                 <li class="list-group-item px-0 py-2 border-0"><a href="#"
                                         class="text-primary font-weight-bold">{{ request('edit') ? 'Edit Detail Profil' : 'Detail Profil' }}</a>
                                 </li>
-                                @if (!request('edit'))
-                                    <li class="list-group-item px-0 py-2 border-0"><a href="#"
-                                            class="text-dark">Jadwal
-                                            Minggu
-                                            Ini</a></li>
-                                    <li class="list-group-item px-0 py-2 border-0"><a href="#"
-                                            class="text-dark">Akademik</a>
-                                    </li>
-                                @endif
                             </ul>
                         </div>
                         <div class="col-md-10 border-left">
@@ -371,14 +362,87 @@
                                             @endif
                                         @else
                                             <tr>
+                                                <td class="profile-info-label">Kategori</td>
+                                                <td style="width: 10px;">:</td>
+                                                <td class="profile-info-value">
+                                                    @php
+                                                        $currentKategori = old('kategori', $pegawai->kategori ?? ($dosen ? 'Dosen' : 'Tendik'));
+                                                    @endphp
+                                                    @if (request('edit'))
+                                                        <select name="kategori" id="profile_kategori" class="form-control rounded">
+                                                            <option value="Tendik" {{ $currentKategori === 'Tendik' ? 'selected' : '' }}>Tendik / Staff</option>
+                                                            <option value="Dosen" {{ $currentKategori === 'Dosen' ? 'selected' : '' }}>Dosen (Auto-Sync Data Dosen)</option>
+                                                        </select>
+                                                    @else
+                                                        <span class="badge {{ strtolower($currentKategori) === 'dosen' ? 'badge-success' : 'badge-info' }} px-3 py-1 rounded-pill">
+                                                            {{ $currentKategori }}
+                                                        </span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            <tr id="profile-prodi-row" style="{{ $currentKategori === 'Dosen' ? '' : 'display:none;' }}">
+                                                <td class="profile-info-label">Program Studi</td>
+                                                <td style="width: 10px;">:</td>
+                                                <td class="profile-info-value">
+                                                    @php
+                                                        $currentProdiId = old('program_studi_id', $pegawai->program_studi_id ?? ($dosen->program_studi_id ?? ''));
+                                                    @endphp
+                                                    @if (request('edit'))
+                                                        <select name="program_studi_id" class="form-control rounded">
+                                                            <option value="">-- Pilih Program Studi --</option>
+                                                            @foreach ($programStudis as $ps)
+                                                                <option value="{{ $ps->id }}" {{ $currentProdiId == $ps->id ? 'selected' : '' }}>
+                                                                    {{ $ps->program_studi }}
+                                                                </option>
+                                                            @endforeach
+                                                        </select>
+                                                    @else
+                                                        {{ $pegawai?->programStudi?->program_studi ?? ($dosen?->programStudi?->program_studi ?? '-') }}
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="profile-info-label">Jabatan</td>
+                                                <td style="width: 10px;">:</td>
+                                                <td class="profile-info-value">
+                                                    @if (request('edit'))
+                                                        <input type="text" name="jabatan"
+                                                            value="{{ old('jabatan', $pegawai->jabatan ?? '') }}" placeholder="Jabatan di kampus">
+                                                    @else
+                                                        {{ $pegawai->jabatan ?? '-' }}
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="profile-info-label">Homebase</td>
+                                                <td style="width: 10px;">:</td>
+                                                <td class="profile-info-value">
+                                                    @php
+                                                        $currentHomebase = old('homebase', $pegawai->homebase ?? '');
+                                                    @endphp
+                                                    @if (request('edit'))
+                                                        <select name="homebase" class="form-control rounded">
+                                                            <option value="">-- Pilih Homebase --</option>
+                                                            <option value="Rektorat" {{ $currentHomebase === 'Rektorat' ? 'selected' : '' }}>Rektorat</option>
+                                                            <option value="Fakultas Ekonomi dan Bisnis (FEB)" {{ $currentHomebase === 'Fakultas Ekonomi dan Bisnis (FEB)' ? 'selected' : '' }}>Fakultas Ekonomi dan Bisnis (FEB)</option>
+                                                            <option value="Fakultas Sains dan Teknologi (FST)" {{ $currentHomebase === 'Fakultas Sains dan Teknologi (FST)' ? 'selected' : '' }}>Fakultas Sains dan Teknologi (FST)</option>
+                                                            <option value="Fakultas Ilmu Kesehatan (FIKES)" {{ $currentHomebase === 'Fakultas Ilmu Kesehatan (FIKES)' ? 'selected' : '' }}>Fakultas Ilmu Kesehatan (FIKES)</option>
+                                                            <option value="BAAK (Biro Administrasi Akademik dan Kemahasiswaan)" {{ $currentHomebase === 'BAAK (Biro Administrasi Akademik dan Kemahasiswaan)' ? 'selected' : '' }}>BAAK (Biro Administrasi Akademik dan Kemahasiswaan)</option>
+                                                        </select>
+                                                    @else
+                                                        {{ $pegawai->homebase ?? '-' }}
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            <tr>
                                                 <td class="profile-info-label">NIP</td>
                                                 <td style="width: 10px;">:</td>
                                                 <td class="profile-info-value">
                                                     @if (request('edit'))
                                                         <input type="text" name="nip"
-                                                            value="{{ old('nip', $profile->nip ?? ($pegawai->nip ?? ($dosen->nip ?? ''))) }}">
+                                                            value="{{ old('nip', $pegawai->nip ?? ($profile->nip ?? ($dosen->nip ?? ''))) }}">
                                                     @else
-                                                        {{ $profile->nip ?? ($pegawai->nip ?? ($dosen->nip ?? '-')) }}
+                                                        {{ $pegawai->nip ?? ($profile->nip ?? ($dosen->nip ?? '-')) }}
                                                     @endif
                                                 </td>
                                             </tr>
@@ -388,9 +452,21 @@
                                                 <td class="profile-info-value">
                                                     @if (request('edit'))
                                                         <input type="text" name="nidn"
-                                                            value="{{ old('nidn', $profile->nidn ?? ($pegawai->nidn ?? ($dosen->nidn ?? ''))) }}">
+                                                            value="{{ old('nidn', $pegawai->nidn ?? ($profile->nidn ?? ($dosen->nidn ?? ''))) }}">
                                                     @else
-                                                        {{ $profile->nidn ?? ($pegawai->nidn ?? ($dosen->nidn ?? '-')) }}
+                                                        {{ $pegawai->nidn ?? ($profile->nidn ?? ($dosen->nidn ?? '-')) }}
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="profile-info-label">NUP</td>
+                                                <td style="width: 10px;">:</td>
+                                                <td class="profile-info-value">
+                                                    @if (request('edit'))
+                                                        <input type="text" name="nup"
+                                                            value="{{ old('nup', $pegawai->nup ?? ($dosen->nup ?? '')) }}">
+                                                    @else
+                                                        {{ $pegawai->nup ?? ($dosen->nup ?? '-') }}
                                                     @endif
                                                 </td>
                                             </tr>
@@ -400,9 +476,9 @@
                                                 <td class="profile-info-value">
                                                     @if (request('edit'))
                                                         <input type="text" name="nuptk"
-                                                            value="{{ old('nuptk', $profile->nuptk ?? ($dosen->nuptk ?? '')) }}">
+                                                            value="{{ old('nuptk', $pegawai->nuptk ?? ($profile->nuptk ?? ($dosen->nuptk ?? ''))) }}">
                                                     @else
-                                                        {{ $profile->nuptk ?? ($dosen->nuptk ?? '-') }}
+                                                        {{ $pegawai->nuptk ?? ($profile->nuptk ?? ($dosen->nuptk ?? '-')) }}
                                                     @endif
                                                 </td>
                                             </tr>
@@ -722,6 +798,17 @@
                     this.closest('form').submit();
                 @endif
             }
+        }
+
+        const kategoriSelect = document.getElementById('profile_kategori');
+        if (kategoriSelect) {
+            const prodiRow = document.getElementById('profile-prodi-row');
+            const toggleProdiRow = () => {
+                if (!prodiRow) return;
+                prodiRow.style.display = kategoriSelect.value === 'Dosen' ? '' : 'none';
+            };
+            kategoriSelect.addEventListener('change', toggleProdiRow);
+            toggleProdiRow();
         }
     </script>
 @endpush

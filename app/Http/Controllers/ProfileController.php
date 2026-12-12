@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Profile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
@@ -159,29 +160,41 @@ class ProfileController extends Controller
             }
         }
 
-        if ($user->pegawai || $user->is_tata_usaha || $user->is_staffbaak || $user->is_admin || $user->is_superadmin) {
+        if (!$user->is_mahasiswa) {
             $currentPegawai = $user->pegawai;
-            if ($currentPegawai) {
-                $pegawaiData = array_filter([
-                    'nama_staff' => $request->name ?? $currentPegawai->nama_staff,
-                    'jabatan' => $request->jabatan ?? $currentPegawai->jabatan,
-                    'nidn' => $request->nidn ?? $currentPegawai->nidn,
-                    'nup' => $request->nup ?? $currentPegawai->nup,
-                    'homebase' => $request->homebase ?? $currentPegawai->homebase,
-                ], fn($value) => !is_null($value));
+            $hasNip = Schema::hasColumn('pegawais', 'nip');
+            $hasNuptk = Schema::hasColumn('pegawais', 'nuptk');
+            $hasKategori = Schema::hasColumn('pegawais', 'kategori');
+            $hasProdi = Schema::hasColumn('pegawais', 'program_studi_id');
 
-                if (!empty($pegawaiData)) {
-                    $currentPegawai->update($pegawaiData);
-                    $profile->update(['pegawai_id' => $currentPegawai->id]);
-                }
-            } elseif ($request->filled('jabatan') || $request->filled('homebase')) {
-                $pegawai = $user->pegawai()->create([
-                    'nama_staff' => $request->name ?? $user->name,
-                    'jabatan' => $request->jabatan ?? '-',
-                    'nidn' => $request->nidn ?? '-',
-                    'nup' => $request->nup ?? '-',
-                    'homebase' => $request->homebase ?? '-',
-                ]);
+            $pegawaiPayload = [
+                'nama_staff' => $request->filled('name') ? $request->name : ($currentPegawai->nama_staff ?? $user->name),
+                'jabatan' => $request->has('jabatan') ? ($request->jabatan ?: '-') : ($currentPegawai->jabatan ?? '-'),
+                'nidn' => $request->has('nidn') ? ($request->nidn ?: null) : ($currentPegawai->nidn ?? null),
+                'nup' => $request->has('nup') ? ($request->nup ?: null) : ($currentPegawai->nup ?? null),
+                'homebase' => $request->has('homebase') ? ($request->homebase ?: null) : ($currentPegawai->homebase ?? null),
+            ];
+
+            if ($hasNip) {
+                $pegawaiPayload['nip'] = $request->has('nip') ? ($request->nip ?: null) : ($currentPegawai->nip ?? null);
+            }
+            if ($hasNuptk) {
+                $pegawaiPayload['nuptk'] = $request->has('nuptk') ? ($request->nuptk ?: null) : ($currentPegawai->nuptk ?? null);
+            }
+            if ($hasKategori) {
+                $pegawaiPayload['kategori'] = $request->has('kategori') ? ($request->kategori ?: 'Tendik') : ($currentPegawai->kategori ?? 'Tendik');
+            }
+            if ($hasProdi) {
+                $pegawaiPayload['program_studi_id'] = $request->has('program_studi_id') ? ($request->program_studi_id ?: null) : ($currentPegawai->program_studi_id ?? null);
+            }
+
+            if ($currentPegawai) {
+                $currentPegawai->update($pegawaiPayload);
+                $currentPegawai->syncToDosen();
+                $profile->update(['pegawai_id' => $currentPegawai->id]);
+            } elseif ($request->hasAny(['kategori', 'jabatan', 'homebase', 'nidn', 'nip', 'nup', 'nuptk'])) {
+                $pegawai = $user->pegawai()->create($pegawaiPayload);
+                $pegawai->syncToDosen();
                 $profile->update(['pegawai_id' => $pegawai->id]);
             }
         }
