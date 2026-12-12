@@ -53,6 +53,7 @@ class SuratAktifController extends Controller
      */
     public function index(SuratAktifDataTable $dataTable)
     {
+        app(\App\Services\AutoApproveSuratService::class)->runIfDue();
         $title = 'Surat Aktif';
         return $dataTable->render('pages.suratAktif.index', compact('title'));
     }
@@ -527,7 +528,7 @@ class SuratAktifController extends Controller
     /**
      * Otomatis arsipkan PDF ke Google Drive jika status diterima dan berkas belum ada.
      */
-    protected function autoArchiveIfApproved(SuratAktif $suratAktif): bool
+    public function autoArchiveIfApproved(SuratAktif $suratAktif): bool
     {
         if ($suratAktif->status !== 'diterima' || !empty($suratAktif->file)) {
             return false;

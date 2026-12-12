@@ -22,6 +22,8 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        app(\App\Services\AutoApproveSuratService::class)->runIfDue();
+
         $title = 'Dashboard';
         $user = auth()->user();
         $roleName = $user->role->nama_role ?? '';
