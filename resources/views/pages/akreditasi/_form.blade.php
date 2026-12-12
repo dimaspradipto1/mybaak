@@ -35,6 +35,10 @@
     </div>
 </div>
 
+@include('components.tag-users-input', [
+    'selectedTagIds' => isset($akreditasi) ? $akreditasi->documentTags()->pluck('user_id')->all() : [],
+])
+
 <button type="submit" class="btn btn-primary rounded text-uppercase btn-sm">
     <i class="fa-solid fa-save"></i> Submit
 </button>

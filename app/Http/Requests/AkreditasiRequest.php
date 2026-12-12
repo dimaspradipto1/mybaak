@@ -16,6 +16,8 @@ class AkreditasiRequest extends FormRequest
         return [
             'nama_dokumen' => 'required|string|max:255',
             'file' => ($this->isMethod('post') ? 'required' : 'nullable') . '|file|mimes:pdf|max:51200',
+            'tagged_users' => 'nullable|array',
+            'tagged_users.*' => 'integer|exists:users,id',
         ];
     }
 
@@ -29,6 +31,7 @@ class AkreditasiRequest extends FormRequest
             'file.file' => 'Dokumen harus berupa file',
             'file.mimes' => 'Dokumen harus berupa PDF',
             'file.max' => 'Dokumen maksimal 50MB',
+            'tagged_users.*' => 'Pengguna yang di-tag tidak valid',
         ];
     }
 }

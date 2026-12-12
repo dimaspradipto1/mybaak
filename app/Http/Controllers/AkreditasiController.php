@@ -9,6 +9,7 @@ use App\Traits\HandleGoogleDrive;
 use Google\Service\Drive\DriveFile;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
@@ -41,11 +42,14 @@ class AkreditasiController extends Controller
         try {
             $fileUrl = $this->uploadDokumen($request->file('file'));
 
-            Akreditasi::create([
-                'users_id' => Auth::id(),
-                'nama_dokumen' => $request->validated('nama_dokumen'),
-                'file' => $fileUrl,
-            ]);
+            DB::transaction(function () use ($request, $fileUrl) {
+                $akreditasi = Akreditasi::create([
+                    'users_id' => Auth::id(),
+                    'nama_dokumen' => $request->validated('nama_dokumen'),
+                    'file' => $fileUrl,
+                ]);
+                $akreditasi->syncTaggedUsers($request->validated('tagged_users') ?? [], Auth::id());
+            });
         } catch (\Throwable $th) {
             return $this->gagal($th, $fileUrl);
         }
@@ -71,10 +75,13 @@ class AkreditasiController extends Controller
                 $fileBaru = $this->uploadDokumen($request->file('file'));
             }
 
-            $akreditasi->update([
-                'nama_dokumen' => $request->validated('nama_dokumen'),
-                'file' => $fileBaru ?? $fileLama,
-            ]);
+            DB::transaction(function () use ($request, $akreditasi, $fileBaru, $fileLama) {
+                $akreditasi->update([
+                    'nama_dokumen' => $request->validated('nama_dokumen'),
+                    'file' => $fileBaru ?? $fileLama,
+                ]);
+                $akreditasi->syncTaggedUsers($request->validated('tagged_users') ?? [], Auth::id());
+            });
         } catch (\Throwable $th) {
             return $this->gagal($th, $fileBaru);
         }

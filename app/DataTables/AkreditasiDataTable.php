@@ -3,6 +3,7 @@
 namespace App\DataTables;
 
 use App\Models\Akreditasi;
+use App\Models\DocumentTag;
 use Illuminate\Database\Eloquent\Builder as QueryBuilder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -17,7 +18,7 @@ class AkreditasiDataTable extends DataTable
     {
         return (new EloquentDataTable($query))
             ->addIndexColumn()
-            ->editColumn('users_id', fn ($item) => $item->users?->name ?? '-')
+            ->editColumn('users_id', fn ($item) => '<div>' . e($item->users?->name ?? '-') . DocumentTag::renderBadges($item) . '</div>')
             ->filterColumn('users_id', function ($query, $keyword) {
                 $query->whereHas('users', fn ($q) => $q->where('name', 'like', "%{$keyword}%"));
             })
@@ -48,7 +49,7 @@ class AkreditasiDataTable extends DataTable
 
                 return $btn ?: '<span class="text-muted small">-</span>';
             })
-            ->rawColumns(['action', 'file']);
+            ->rawColumns(['action', 'file', 'users_id']);
     }
 
     /**
@@ -56,7 +57,7 @@ class AkreditasiDataTable extends DataTable
      */
     public function query(Akreditasi $model): QueryBuilder
     {
-        return $model->newQuery()->with('users');
+        return $model->newQuery()->with(['users', 'documentTags.user', 'documentTags.tagger']);
     }
 
     public function html(): HtmlBuilder
