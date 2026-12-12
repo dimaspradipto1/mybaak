@@ -251,6 +251,21 @@
                                                     value="{{ old('teks_sub_pembuka', $templateAktif->teks_sub_pembuka) }}">
                                             </div>
 
+                                            <div class="col-md-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Pejabat Penandatangan (TTD / QR)</label>
+                                                <select id="aktif_penandatangan_id" name="penandatangan_id" class="form-control aktif-live">
+                                                    <option value="" data-nama="Leni Utami, S.Si, MKM" data-nup="7770708444">-- Otomatis (Kepala BAAK) --</option>
+                                                    @foreach ($pegawais as $pg)
+                                                        <option value="{{ $pg->id }}"
+                                                            data-nama="{{ $pg->nama_staff }}"
+                                                            data-nup="{{ $pg->nup ?: ($pg->nip ?: ($pg->nidn ?: '-')) }}"
+                                                            {{ old('penandatangan_id', $templateAktif->penandatangan_id) == $pg->id ? 'selected' : '' }}>
+                                                            {{ $pg->nama_staff }} — {{ $pg->jabatan }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+
                                             <div class="col-md-7 mb-3">
                                                 <label class="font-weight-bold text-uppercase text-muted">Jabatan Penandatangan (Tabel)</label>
                                                 <input type="text" id="aktif_jabatan" name="jabatan_penandatangan" class="form-control aktif-live"
@@ -336,7 +351,7 @@
 
                                                 <p class="mb-1" id="prev_aktif_pembuka">{{ $templateAktif->teks_pembuka }}</p>
                                                 <table class="tpl-table">
-                                                    <tr><td>Nama</td><td>:</td><td>Leni Utami, S.Si, MKM</td></tr>
+                                                    <tr><td>Nama</td><td>:</td><td id="prev_aktif_ttd_nama_top">Leni Utami, S.Si, MKM</td></tr>
                                                     <tr><td>Jabatan</td><td>:</td><td id="prev_aktif_jabatan">{{ $templateAktif->jabatan_penandatangan }}</td></tr>
                                                 </table>
 
@@ -360,8 +375,8 @@
                                                         <div class="tpl-qr-placeholder" title="QR Code Validasi Otomatis">
                                                             <i class="fa-solid fa-qrcode"></i>
                                                         </div>
-                                                        <p class="mb-0 font-weight-bold" style="text-decoration: underline;">Leni Utami, S.Si, MKM</p>
-                                                        <p class="mb-0">NUP. 7770708444</p>
+                                                        <p class="mb-0 font-weight-bold" style="text-decoration: underline;" id="prev_aktif_ttd_nama">Leni Utami, S.Si, MKM</p>
+                                                        <p class="mb-0">NUP. <span id="prev_aktif_ttd_nup">7770708444</span></p>
                                                     </div>
                                                 </div>
 
@@ -420,6 +435,35 @@
                                                 <input type="text" id="akad_label_ttd" name="label_penandatangan" class="form-control akad-live"
                                                     value="{{ old('label_penandatangan', $templateAkademik->label_penandatangan) }}"
                                                     placeholder="Contoh: Hormat Saya">
+                                            </div>
+
+                                            <div class="col-md-6 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Pejabat TTD 1 (Ka. BAAK)</label>
+                                                <select id="akad_penandatangan_id" name="penandatangan_id" class="form-control akad-live">
+                                                    <option value="" data-nama="Leni Utami, S.Si, MKM" data-nup="7770708444">-- Otomatis (Ka. BAAK) --</option>
+                                                    @foreach ($pegawais as $pg)
+                                                        <option value="{{ $pg->id }}"
+                                                            data-nama="{{ $pg->nama_staff }}"
+                                                            data-nup="{{ $pg->nup ?: ($pg->nip ?: ($pg->nidn ?: '-')) }}"
+                                                            {{ old('penandatangan_id', $templateAkademik->penandatangan_id) == $pg->id ? 'selected' : '' }}>
+                                                            {{ $pg->nama_staff }} — {{ $pg->jabatan }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Pejabat TTD 2 (Ka. BAUK)</label>
+                                                <select id="akad_penandatangan_2_id" name="penandatangan_2_id" class="form-control akad-live">
+                                                    <option value="" data-nama="Andi Hidayatul Fadlilah, S.E., M.Si.AK" data-nup="1011088401">-- Otomatis (Ka. BAUK) --</option>
+                                                    @foreach ($pegawais as $pg)
+                                                        <option value="{{ $pg->id }}"
+                                                            data-nama="{{ $pg->nama_staff }}"
+                                                            data-nup="{{ $pg->nup ?: ($pg->nip ?: ($pg->nidn ?: '-')) }}"
+                                                            {{ old('penandatangan_2_id', $templateAkademik->penandatangan_2_id) == $pg->id ? 'selected' : '' }}>
+                                                            {{ $pg->nama_staff }} — {{ $pg->jabatan }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
                                             </div>
 
                                             <div class="col-12 mb-3">
@@ -533,14 +577,14 @@
                                                     <div class="sig-col">
                                                         <p class="mb-0">Ka. BAAK</p>
                                                         <div class="tpl-sig-space" style="height: 22px;"></div>
-                                                        <p class="mb-0 font-weight-bold" style="text-decoration: underline;">Leni Utami, S.Si, MKM</p>
-                                                        <p class="mb-0">NUP. 7770708444</p>
+                                                        <p class="mb-0 font-weight-bold" style="text-decoration: underline;" id="prev_akad_kabaak_nama">Leni Utami, S.Si, MKM</p>
+                                                        <p class="mb-0">NUP. <span id="prev_akad_kabaak_nup">7770708444</span></p>
                                                     </div>
                                                     <div class="sig-col">
                                                         <p class="mb-0">Ka. BAUK</p>
                                                         <div class="tpl-sig-space" style="height: 22px;"></div>
-                                                        <p class="mb-0 font-weight-bold" style="text-decoration: underline;">Andi Hidayatul Fadlilah, S.E., M.Si.AK</p>
-                                                        <p class="mb-0">NUP. 1011088401</p>
+                                                        <p class="mb-0 font-weight-bold" style="text-decoration: underline;" id="prev_akad_kabauk_nama">Andi Hidayatul Fadlilah, S.E., M.Si.AK</p>
+                                                        <p class="mb-0">NUP. <span id="prev_akad_kabauk_nup">1011088401</span></p>
                                                     </div>
                                                 </div>
 
@@ -585,6 +629,15 @@
                 $('#prev_aktif_jabatan').text($('#aktif_jabatan').val() || '');
                 $('#prev_aktif_label_ttd').text($('#aktif_label_ttd').val() || 'Kepala BAAK');
 
+                const selAktifSigner = $('#aktif_penandatangan_id option:selected');
+                if (selAktifSigner.length) {
+                    const sNama = selAktifSigner.data('nama') || 'Leni Utami, S.Si, MKM';
+                    const sNup = selAktifSigner.data('nup') || '-';
+                    $('#prev_aktif_ttd_nama_top').text(sNama);
+                    $('#prev_aktif_ttd_nama').text(sNama);
+                    $('#prev_aktif_ttd_nup').text(sNup);
+                }
+
                 let isi = $('#aktif_teks_isi').val() || '';
                 isi = isi
                     .replace(/\{fakultas\}/g, 'Fakultas Sains dan Teknologi')
@@ -624,6 +677,17 @@
                 $('#prev_akad_label_ttd').text($('#akad_label_ttd').val() || 'Hormat Saya');
                 $('#prev_akad_isi').html(nl2br($('#akad_isi').val() || ''));
                 $('#prev_akad_penutup').html(nl2br($('#akad_penutup').val() || ''));
+
+                const selKabaak = $('#akad_penandatangan_id option:selected');
+                if (selKabaak.length) {
+                    $('#prev_akad_kabaak_nama').text(selKabaak.data('nama') || 'Leni Utami, S.Si, MKM');
+                    $('#prev_akad_kabaak_nup').text(selKabaak.data('nup') || '-');
+                }
+                const selKabauk = $('#akad_penandatangan_2_id option:selected');
+                if (selKabauk.length) {
+                    $('#prev_akad_kabauk_nama').text(selKabauk.data('nama') || 'Andi Hidayatul Fadlilah, S.E., M.Si.AK');
+                    $('#prev_akad_kabauk_nup').text(selKabauk.data('nup') || '-');
+                }
 
                 const lampiranLines = ($('#akad_lampiran').val() || '')
                     .split(/\r?\n/)

@@ -184,16 +184,13 @@ class SuratAkademikController extends Controller
 
         $mahasiswa = Mahasiswa::where('users_id', $suratAkademik->users_id)->first();
 
-        if (!$mahasiswa) {
-            return redirect()->back()->with('error', 'Data mahasiswa tidak ditemukan!');
-        }
-
-        $dosen = Dosen::find($suratAkademik->dosen_pembimbing_akademik);
-        $kaprodi = Dosen::find($suratAkademik->kaprodi);
-        $kabaak = Pegawai::where('jabatan', 'LIKE', '%BIRO ADMINISTRASI AKADEMIK%')->first();
-        $kabauk = Pegawai::where('jabatan', 'LIKE', '%BIRO ADMINISTRASI UMUM%')->first();
-        $programStudi = ProgramStudi::find($mahasiswa->program_studi_id);
-        $fakultas = $mahasiswa->fakultas;
+        $tpl = \App\Models\SuratTemplate::forType(\App\Models\SuratTemplate::KODE_SURAT_AKADEMIK);
+        $dosen = $suratAkademik->dosen_pembimbing_akademik ? Dosen::find($suratAkademik->dosen_pembimbing_akademik) : null;
+        $kaprodi = $suratAkademik->kaprodi ? Dosen::find($suratAkademik->kaprodi) : null;
+        $kabaak = $tpl->resolvePenandatangan();
+        $kabauk = $tpl->resolvePenandatangan2();
+        $programStudi = ProgramStudi::find($mahasiswa?->program_studi_id ?? $suratAkademik->program_studi_id);
+        $fakultas = $mahasiswa?->fakultas ?? ($programStudi?->fakultas ?? '-');
         $user = User::find($suratAkademik->users_id);
         $no_surat = sprintf('%03d', (int) ($suratAkademik->no_surat ?? $suratAkademik->id));
         return view('pages.suratAkademik.show', compact('suratAkademik', 'mahasiswa', 'programStudi', 'user', 'no_surat', 'fakultas', 'dosen', 'kaprodi', 'kabaak', 'kabauk'));
@@ -216,10 +213,11 @@ class SuratAkademikController extends Controller
         $slug = $suratAkademik->slug ?: Str::slug($suratAkademik->user->name ?? 'mahasiswa');
         $filename = "Surat_Layanan_Akademik_{$noUrut}_{$slug}_{$tahun}.pdf";
 
-        $dosen = Dosen::find($suratAkademik->dosen_pembimbing_akademik);
-        $kaprodi = Dosen::find($suratAkademik->kaprodi);
-        $kabaak = Pegawai::where('jabatan', 'LIKE', '%BIRO ADMINISTRASI AKADEMIK%')->first();
-        $kabauk = Pegawai::where('jabatan', 'LIKE', '%BIRO ADMINISTRASI UMUM%')->first();
+        $tpl = \App\Models\SuratTemplate::forType(\App\Models\SuratTemplate::KODE_SURAT_AKADEMIK);
+        $dosen = $suratAkademik->dosen_pembimbing_akademik ? Dosen::find($suratAkademik->dosen_pembimbing_akademik) : null;
+        $kaprodi = $suratAkademik->kaprodi ? Dosen::find($suratAkademik->kaprodi) : null;
+        $kabaak = $tpl->resolvePenandatangan();
+        $kabauk = $tpl->resolvePenandatangan2();
         $mahasiswa = Mahasiswa::where('users_id', $suratAkademik->users_id)->first();
         $fakultas = $mahasiswa->fakultas ?? 'Fakultas Sains dan Teknologi';
 
@@ -495,10 +493,11 @@ class SuratAkademikController extends Controller
         // Format nama berkas sesuai nomor urut dan nomor surat
         $filename = "{$noUrut}_{$nomorSuratClean}_{$permohonanSlug}.pdf";
 
-        $dosen = Dosen::find($suratAkademik->dosen_pembimbing_akademik);
-        $kaprodi = Dosen::find($suratAkademik->kaprodi);
-        $kabaak = Pegawai::where('jabatan', 'LIKE', '%BIRO ADMINISTRASI AKADEMIK%')->first();
-        $kabauk = Pegawai::where('jabatan', 'LIKE', '%BIRO ADMINISTRASI UMUM%')->first();
+        $tpl = \App\Models\SuratTemplate::forType(\App\Models\SuratTemplate::KODE_SURAT_AKADEMIK);
+        $dosen = $suratAkademik->dosen_pembimbing_akademik ? Dosen::find($suratAkademik->dosen_pembimbing_akademik) : null;
+        $kaprodi = $suratAkademik->kaprodi ? Dosen::find($suratAkademik->kaprodi) : null;
+        $kabaak = $tpl->resolvePenandatangan();
+        $kabauk = $tpl->resolvePenandatangan2();
         $mahasiswa = Mahasiswa::where('users_id', $suratAkademik->users_id)->first();
         $fakultas = $mahasiswa->fakultas ?? 'Fakultas Sains dan Teknologi';
 

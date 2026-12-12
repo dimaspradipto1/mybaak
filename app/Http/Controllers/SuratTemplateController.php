@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Pegawai;
 use App\Models\SuratTemplate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -37,6 +38,7 @@ class SuratTemplateController extends Controller
 
         $templateAktif = SuratTemplate::forType(SuratTemplate::KODE_SURAT_AKTIF);
         $templateAkademik = SuratTemplate::forType(SuratTemplate::KODE_SURAT_AKADEMIK);
+        $pegawais = Pegawai::orderBy('nama_staff')->get(['id', 'nama_staff', 'jabatan', 'nup', 'nidn', 'nip']);
         $tableReady = Schema::hasTable('surat_templates');
 
         return view('pages.suratTemplate.index', compact(
@@ -44,6 +46,7 @@ class SuratTemplateController extends Controller
             'activeTab',
             'templateAktif',
             'templateAkademik',
+            'pegawais',
             'tableReady'
         ));
     }
@@ -70,12 +73,21 @@ class SuratTemplateController extends Controller
             'teks_sub_pembuka' => 'nullable|string',
             'jabatan_penandatangan' => 'nullable|string|max:200',
             'label_penandatangan' => 'nullable|string|max:120',
+            'penandatangan_id' => 'nullable|exists:pegawais,id',
+            'penandatangan_2_id' => 'nullable|exists:pegawais,id',
             'teks_isi' => 'nullable|string',
             'teks_lampiran' => 'nullable|string',
             'teks_penutup' => 'nullable|string',
             'teks_tembusan' => 'nullable|string',
             'catatan_kaki' => 'nullable|string',
         ]);
+
+        if (!Schema::hasColumn('surat_templates', 'penandatangan_id')) {
+            unset($validated['penandatangan_id']);
+        }
+        if (!Schema::hasColumn('surat_templates', 'penandatangan_2_id')) {
+            unset($validated['penandatangan_2_id']);
+        }
 
         $defaults = SuratTemplate::defaults($kode);
 

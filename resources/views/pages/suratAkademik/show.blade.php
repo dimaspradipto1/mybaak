@@ -374,7 +374,7 @@
             <td style="font-size: 12px; line-height: 1.5;">NAMA</td>
             <td style="font-size: 12px; line-height: 1.5;">:</td>
             <td style="font-size: 12px; line-height: 1.5; margin-left: -20px;">
-                {{ $suratAkademik->user->name }}
+                {{ $suratAkademik->user->name ?? '-' }}
             </td>
         </tr>
         <tr>
@@ -395,7 +395,7 @@
             <td style="font-size: 12px; line-height: 1.5;">Prodi</td>
             <td style="font-size: 12px; line-height: 1.5;">:</td>
             <td style="font-size: 12px; line-height: 1.5;">
-                {{ $suratAkademik->programStudi->program_studi }}
+                {{ $suratAkademik->programStudi->program_studi ?? ($programStudi->program_studi ?? '-') }}
             </td>
         </tr>
         <tr>
@@ -454,8 +454,8 @@
             <p>Mengetahui/Menyetujui</p>
             <p>Pembimbing Akademik</p>
             <div class="signature-space"></div>
-            <p style="text-decoration: underline; font-weight: bold; white-space: nowrap;">{{ $dosen->nama_dosen }}</p>
-            <p>NIDN: {{ $dosen->nidn }}</p>
+            <p style="text-decoration: underline; font-weight: bold; white-space: nowrap;">{{ $dosen->nama_dosen ?? '-' }}</p>
+            <p>NIDN: {{ $dosen->nidn ?? '-' }}</p>
         </div>
 
         <div class="signature-item">
@@ -463,8 +463,8 @@
             <p>{{ $tpl->label_penandatangan ?: 'Hormat Saya' }}</p>
             <div class="signature-space"></div>
             <p style="text-decoration: underline; font-weight: bold; white-space: nowrap;">
-                {{ $suratAkademik->user->name }}</p>
-            <p>{{ $suratAkademik->npm }}</p>
+                {{ $suratAkademik->user->name ?? '-' }}</p>
+            <p>{{ $suratAkademik->npm ?? '-' }}</p>
         </div>
     </div>
 
@@ -473,8 +473,8 @@
         <div class="signature-item center">
             <p>Ketua Prodi</p>
             <div class="signature-space"></div>
-            <p style="text-decoration: underline; font-weight: bold; white-space: nowrap;">{{ $kaprodi->nama_dosen }}</p>
-            <p>NUP: {{ $kaprodi->nup }}</p>
+            <p style="text-decoration: underline; font-weight: bold; white-space: nowrap;">{{ $kaprodi->nama_dosen ?? '-' }}</p>
+            <p>NUP: {{ $kaprodi->nup ?? ($kaprodi->nidn ?? '-') }}</p>
         </div>
     </div>
 

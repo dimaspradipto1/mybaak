@@ -99,4 +99,40 @@ class SuratTemplate extends Model
 
         return array_values(array_filter(array_map('trim', $lines), fn ($line) => $line !== ''));
     }
+
+    /**
+     * Ambil pejabat penandatangan utama (default: Ka. BAAK).
+     */
+    public function resolvePenandatangan(): ?Pegawai
+    {
+        if (!empty($this->penandatangan_id)) {
+            $pegawai = Pegawai::with('user')->find($this->penandatangan_id);
+            if ($pegawai) {
+                return $pegawai;
+            }
+        }
+
+        return Pegawai::with('user')
+            ->where('jabatan', 'LIKE', '%BIRO ADMINISTRASI AKADEMIK%')
+            ->orWhere('jabatan', 'LIKE', '%BAAK%')
+            ->first();
+    }
+
+    /**
+     * Ambil pejabat penandatangan kedua untuk Surat Akademik (default: Ka. BAUK).
+     */
+    public function resolvePenandatangan2(): ?Pegawai
+    {
+        if (!empty($this->penandatangan_2_id)) {
+            $pegawai = Pegawai::with('user')->find($this->penandatangan_2_id);
+            if ($pegawai) {
+                return $pegawai;
+            }
+        }
+
+        return Pegawai::with('user')
+            ->where('jabatan', 'LIKE', '%BIRO ADMINISTRASI UMUM%')
+            ->orWhere('jabatan', 'LIKE', '%BAUK%')
+            ->first();
+    }
 }
