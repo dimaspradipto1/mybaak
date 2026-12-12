@@ -455,34 +455,66 @@
                     <h5 class="font-weight-bold">Status Pengajuan Terakhir</h5>
                     <hr>
 
-                    @if ($latestSuratAktif)
+                    @if ($latestSubmission)
                         <div class="status-result py-3">
-                            @if ($latestSuratAktif->status == 'pending')
+                            <p class="text-muted small font-weight-bold text-uppercase mb-2" style="letter-spacing: 0.5px;">
+                                {{ $latestSubmission['type'] }}
+                            </p>
+
+                            @if ($latestSubmission['status'] === 'pending')
                                 <div class="badge badge-warning p-3 rounded-pill mb-3 px-4">
                                     <i class="fas fa-clock mr-1"></i> PENDING
                                 </div>
                                 <h6 class="font-weight-bold">Sedang Diproses</h6>
-                                <p class="text-muted small">Estimasi 3 hari kerja sejak pengajuan.</p>
-                            @elseif($latestSuratAktif->status == 'diterima')
+                                <p class="text-muted small mb-2">Estimasi 3 hari kerja sejak pengajuan.</p>
+                            @elseif($latestSubmission['status'] === 'diterima')
                                 <div class="badge badge-success p-3 rounded-pill mb-3 px-4">
-                                    <i class="fas fa-check-circle mr-1"></i> SELESAI
+                                    <i class="fas fa-check-circle mr-1"></i> DITERIMA
                                 </div>
                                 <h6 class="font-weight-bold">Surat Sudah Tersedia</h6>
-                                <a href="{{ route('suratAktif.show', $latestSuratAktif->id) }}"
-                                    class="btn btn-primary btn-sm rounded-pill mt-2">
-                                    <i class="fas fa-download mr-1"></i> Unduh Surat
+                                <p class="text-muted small mb-2">Pengajuan Anda telah disetujui dan siap dicetak.</p>
+                                <a href="{{ $latestSubmission['show_url'] }}" target="_blank"
+                                    class="btn btn-success btn-sm rounded-pill mt-1 px-4 shadow-sm">
+                                    <i class="fas fa-print mr-1"></i> Cetak / Unduh Surat
                                 </a>
-                            @elseif($latestSuratAktif->status == 'ditolak')
+                            @elseif($latestSubmission['status'] === 'ditolak')
                                 <div class="badge badge-danger p-3 rounded-pill mb-3 px-4">
                                     <i class="fas fa-times-circle mr-1"></i> DITOLAK
                                 </div>
                                 <h6 class="font-weight-bold">Pengajuan Ditolak</h6>
-                                <p class="text-muted small">Silakan periksa catatan dan ajukan kembali.</p>
+                                <p class="text-muted small mb-2">Silakan periksa data pengajuan dan ajukan kembali.</p>
+                                <a href="{{ $latestSubmission['index_url'] }}"
+                                    class="btn btn-outline-danger btn-sm rounded-pill mt-1 px-3">
+                                    Lihat Riwayat
+                                </a>
+                            @endif
+
+                            @if ($otherSubmission)
+                                <hr class="my-3">
+                                <div class="d-flex align-items-center justify-content-between text-left px-2">
+                                    <span class="small text-muted font-weight-bold">{{ $otherSubmission['type'] }}</span>
+                                    @if ($otherSubmission['status'] === 'diterima')
+                                        <a href="{{ $otherSubmission['show_url'] }}" target="_blank"
+                                            class="badge badge-success rounded-pill px-2 py-1 text-white">
+                                            <i class="fas fa-check-circle mr-1"></i> Diterima
+                                        </a>
+                                    @elseif($otherSubmission['status'] === 'ditolak')
+                                        <a href="{{ $otherSubmission['index_url'] }}"
+                                            class="badge badge-danger rounded-pill px-2 py-1 text-white">
+                                            <i class="fas fa-times-circle mr-1"></i> Ditolak
+                                        </a>
+                                    @else
+                                        <a href="{{ $otherSubmission['index_url'] }}"
+                                            class="badge badge-warning rounded-pill px-2 py-1 text-dark">
+                                            <i class="fas fa-clock mr-1"></i> Pending
+                                        </a>
+                                    @endif
+                                </div>
                             @endif
                         </div>
                     @else
                         <div class="py-4">
-                            <p class="text-muted italic">Belum ada pengajuan surat aktif perkuliahan.</p>
+                            <p class="text-muted italic">Belum ada pengajuan surat.</p>
                             <a href="{{ route('suratAktif.create') }}"
                                 class="btn btn-outline-primary btn-sm rounded-pill">Ajukan Sekarang</a>
                         </div>
