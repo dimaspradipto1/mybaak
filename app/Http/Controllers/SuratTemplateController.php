@@ -30,7 +30,7 @@ class SuratTemplateController extends Controller
     {
         $this->authorizeAccess();
 
-        $title = 'Custom Isi Surat';
+        $title = 'Template Surat';
         $activeTab = $request->get('tab', SuratTemplate::KODE_SURAT_AKTIF);
         if (!in_array($activeTab, [SuratTemplate::KODE_SURAT_AKTIF, SuratTemplate::KODE_SURAT_AKADEMIK], true)) {
             $activeTab = SuratTemplate::KODE_SURAT_AKTIF;
@@ -39,6 +39,9 @@ class SuratTemplateController extends Controller
         $templateAktif = SuratTemplate::forType(SuratTemplate::KODE_SURAT_AKTIF);
         $templateAkademik = SuratTemplate::forType(SuratTemplate::KODE_SURAT_AKADEMIK);
         $pegawais = Pegawai::orderBy('nama_staff')->get(['id', 'nama_staff', 'jabatan', 'nup', 'nidn', 'nip']);
+        $defaultAktifSignerId = $templateAktif->penandatangan_id ?: $templateAktif->resolvePenandatangan()?->id;
+        $defaultAkadSigner1Id = $templateAkademik->penandatangan_id ?: $templateAkademik->resolvePenandatangan()?->id;
+        $defaultAkadSigner2Id = $templateAkademik->penandatangan_2_id ?: $templateAkademik->resolvePenandatangan2()?->id;
         $tableReady = Schema::hasTable('surat_templates');
 
         return view('pages.suratTemplate.index', compact(
@@ -47,6 +50,9 @@ class SuratTemplateController extends Controller
             'templateAktif',
             'templateAkademik',
             'pegawais',
+            'defaultAktifSignerId',
+            'defaultAkadSigner1Id',
+            'defaultAkadSigner2Id',
             'tableReady'
         ));
     }

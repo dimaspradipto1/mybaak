@@ -1,6 +1,6 @@
 @extends('layouts.dashboard.template')
 
-@section('title', 'Custom Isi Surat')
+@section('title', 'Template Surat')
 
 @push('style')
     <style>
@@ -192,7 +192,7 @@
                 <div class="card-header bg-white border-bottom py-2 px-4 d-flex flex-wrap justify-content-between align-items-center">
                     <div class="d-flex flex-wrap align-items-center" style="gap: 12px;">
                         <h6 class="mb-0 font-weight-bold text-dark">
-                            <i class="fa-solid fa-file-pen text-success mr-1"></i> Custom Isi Surat
+                            <i class="fa-solid fa-file-pen text-success mr-1"></i> Template Surat
                         </h6>
                         <span class="text-muted small d-none d-md-inline">Edit redaksi di kiri, lihat live preview di kanan.</span>
                     </div>
@@ -235,49 +235,43 @@
                                         @method('PUT')
 
                                         <div class="row">
-                                            <div class="col-md-12 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Judul Surat</label>
+                                            {{-- 1. Judul & Nomor Surat --}}
+                                            <div class="col-md-7 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">1. Judul Surat</label>
                                                 <input type="text" id="aktif_judul_surat" name="judul_surat" class="form-control aktif-live"
                                                     value="{{ old('judul_surat', $templateAktif->judul_surat) }}" required>
                                             </div>
-                                            <div class="col-md-7 mb-3">
+                                            <div class="col-md-5 mb-3">
                                                 <label class="font-weight-bold text-uppercase text-muted">Kode Nomor Surat</label>
                                                 <input type="text" id="aktif_kode_nomor" name="kode_nomor_surat" class="form-control aktif-live"
                                                     value="{{ old('kode_nomor_surat', $templateAktif->kode_nomor_surat) }}"
                                                     placeholder="Contoh: UIS.B1/LL">
                                                 <small class="text-muted">Format: <code>001/[Kode]/XII/{{ date('Y') }}</code></small>
                                             </div>
-                                            <div class="col-md-5 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Kota Surat</label>
-                                                <input type="text" id="aktif_kota" name="kota_surat" class="form-control aktif-live"
-                                                    value="{{ old('kota_surat', $templateAktif->kota_surat) }}" required>
-                                            </div>
 
-                                            <div class="col-md-6 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Teks Pembuka (Pejabat)</label>
+                                            {{-- 2. Pembuka & Jabatan Pejabat --}}
+                                            <div class="col-md-5 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">2. Teks Pembuka</label>
                                                 <input type="text" id="aktif_pembuka" name="teks_pembuka" class="form-control aktif-live"
                                                     value="{{ old('teks_pembuka', $templateAktif->teks_pembuka) }}">
                                             </div>
-                                            <div class="col-md-6 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Teks Sub-Pembuka</label>
+                                            <div class="col-md-7 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Jabatan Penandatangan (di Tabel)</label>
+                                                <input type="text" id="aktif_jabatan" name="jabatan_penandatangan" class="form-control aktif-live"
+                                                    value="{{ old('jabatan_penandatangan', $templateAktif->jabatan_penandatangan) }}">
+                                            </div>
+
+                                            {{-- 3. Sub-Pembuka Mahasiswa --}}
+                                            <div class="col-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">3. Teks Sub-Pembuka (Mahasiswa)</label>
                                                 <input type="text" id="aktif_sub_pembuka" name="teks_sub_pembuka" class="form-control aktif-live"
                                                     value="{{ old('teks_sub_pembuka', $templateAktif->teks_sub_pembuka) }}">
                                             </div>
 
-                                            <div class="col-md-7 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Jabatan Penandatangan (Tabel)</label>
-                                                <input type="text" id="aktif_jabatan" name="jabatan_penandatangan" class="form-control aktif-live"
-                                                    value="{{ old('jabatan_penandatangan', $templateAktif->jabatan_penandatangan) }}">
-                                            </div>
-                                            <div class="col-md-5 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Label Jabatan (TTD)</label>
-                                                <input type="text" id="aktif_label_ttd" name="label_penandatangan" class="form-control aktif-live"
-                                                    value="{{ old('label_penandatangan', $templateAktif->label_penandatangan) }}">
-                                            </div>
-
+                                            {{-- 4. Paragraf Isi Utama --}}
                                             <div class="col-12 mb-3">
                                                 <div class="d-flex flex-wrap justify-content-between align-items-center mb-1">
-                                                    <label class="font-weight-bold text-uppercase text-muted mb-0">Paragraf Isi Utama</label>
+                                                    <label class="font-weight-bold text-uppercase text-muted mb-0">4. Paragraf Isi Utama</label>
                                                     <div class="small text-muted">
                                                         Variabel:
                                                         <button type="button" class="btn btn-xs btn-outline-success py-0 px-1 insert-var" data-target="#aktif_teks_isi" data-var="{fakultas}">{fakultas}</button>
@@ -289,21 +283,24 @@
                                                 <textarea id="aktif_teks_isi" name="teks_isi" rows="3" class="form-control aktif-live">{{ old('teks_isi', $templateAktif->teks_isi) }}</textarea>
                                             </div>
 
+                                            {{-- 5. Paragraf Penutup --}}
                                             <div class="col-12 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Paragraf Penutup</label>
+                                                <label class="font-weight-bold text-uppercase text-muted">5. Paragraf Penutup</label>
                                                 <textarea id="aktif_penutup" name="teks_penutup" rows="2" class="form-control aktif-live">{{ old('teks_penutup', $templateAktif->teks_penutup) }}</textarea>
                                             </div>
 
+                                            {{-- 6. Bagian Tanda Tangan (Kota, Label Jabatan, Pejabat TTD) --}}
                                             <div class="col-md-4 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Tembusan</label>
-                                                <textarea id="aktif_tembusan" name="teks_tembusan" rows="3" class="form-control aktif-live" placeholder="- Arsip">{{ old('teks_tembusan', $templateAktif->teks_tembusan) }}</textarea>
+                                                <label class="font-weight-bold text-uppercase text-muted">6. Kota Surat</label>
+                                                <input type="text" id="aktif_kota" name="kota_surat" class="form-control aktif-live"
+                                                    value="{{ old('kota_surat', $templateAktif->kota_surat) }}" required>
                                             </div>
                                             <div class="col-md-8 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Catatan Kaki (TTD Elektronik)</label>
-                                                <textarea id="aktif_catatan" name="catatan_kaki" rows="3" class="form-control aktif-live">{{ old('catatan_kaki', $templateAktif->catatan_kaki) }}</textarea>
+                                                <label class="font-weight-bold text-uppercase text-muted">Label Jabatan (di Atas QR/TTD)</label>
+                                                <input type="text" id="aktif_label_ttd" name="label_penandatangan" class="form-control aktif-live"
+                                                    value="{{ old('label_penandatangan', $templateAktif->label_penandatangan) }}">
                                             </div>
-
-                                            <div class="col-md-12 mb-3">
+                                            <div class="col-12 mb-3">
                                                 <label class="font-weight-bold text-uppercase text-muted">Pejabat Penandatangan (TTD / QR)</label>
                                                 <select id="aktif_penandatangan_id" name="penandatangan_id" class="form-control aktif-live">
                                                     <option value="" data-nama="Leni Utami, S.Si, MKM" data-nup="7770708444">-- Otomatis (Kepala BAAK) --</option>
@@ -311,11 +308,21 @@
                                                         <option value="{{ $pg->id }}"
                                                             data-nama="{{ $pg->nama_staff }}"
                                                             data-nup="{{ $pg->nup ?: ($pg->nip ?: ($pg->nidn ?: '-')) }}"
-                                                            {{ old('penandatangan_id', $templateAktif->penandatangan_id) == $pg->id ? 'selected' : '' }}>
+                                                            {{ old('penandatangan_id', $defaultAktifSignerId) == $pg->id ? 'selected' : '' }}>
                                                             {{ $pg->nama_staff }} — {{ $pg->jabatan }}
                                                         </option>
                                                     @endforeach
                                                 </select>
+                                            </div>
+
+                                            {{-- 7. Tembusan & 8. Catatan Kaki --}}
+                                            <div class="col-md-4 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">7. Tembusan</label>
+                                                <textarea id="aktif_tembusan" name="teks_tembusan" rows="3" class="form-control aktif-live" placeholder="- Arsip">{{ old('teks_tembusan', $templateAktif->teks_tembusan) }}</textarea>
+                                            </div>
+                                            <div class="col-md-8 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">8. Catatan Kaki (TTD Elektronik)</label>
+                                                <textarea id="aktif_catatan" name="catatan_kaki" rows="3" class="form-control aktif-live">{{ old('catatan_kaki', $templateAktif->catatan_kaki) }}</textarea>
                                             </div>
                                         </div>
 
@@ -420,67 +427,68 @@
                                         @method('PUT')
 
                                         <div class="row">
-                                            <div class="col-md-12 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Judul Formulir / Surat</label>
+                                            {{-- 1. Judul & Kode Nomor --}}
+                                            <div class="col-md-7 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">1. Judul Formulir / Surat</label>
                                                 <input type="text" id="akad_judul" name="judul_surat" class="form-control akad-live"
                                                     value="{{ old('judul_surat', $templateAkademik->judul_surat) }}" required>
                                             </div>
-                                            <div class="col-md-7 mb-3">
+                                            <div class="col-md-5 mb-3">
                                                 <label class="font-weight-bold text-uppercase text-muted">Kode Nomor Surat</label>
                                                 <input type="text" id="akad_kode_nomor" name="kode_nomor_surat" class="form-control akad-live"
                                                     value="{{ old('kode_nomor_surat', $templateAkademik->kode_nomor_surat) }}"
                                                     placeholder="Contoh: UIS.B1/LA">
                                                 <small class="text-muted">Format PDF: <code>001/[Kode]/XII/{{ date('Y') }}</code></small>
                                             </div>
-                                            <div class="col-md-5 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Kota Surat</label>
-                                                <input type="text" id="akad_kota" name="kota_surat" class="form-control akad-live"
-                                                    value="{{ old('kota_surat', $templateAkademik->kota_surat) }}" required>
-                                            </div>
 
-                                            <div class="col-md-7 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Teks Pembuka</label>
+                                            {{-- 2. Teks Pembuka --}}
+                                            <div class="col-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">2. Teks Pembuka</label>
                                                 <input type="text" id="akad_pembuka" name="teks_pembuka" class="form-control akad-live"
                                                     value="{{ old('teks_pembuka', $templateAkademik->teks_pembuka) }}">
                                             </div>
+
+                                            {{-- 3. Pengantar & Daftar Lampiran --}}
+                                            <div class="col-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">3. Kalimat Pengantar Lampiran</label>
+                                                <input type="text" id="akad_isi" name="teks_isi" class="form-control akad-live"
+                                                    value="{{ old('teks_isi', $templateAkademik->teks_isi) }}">
+                                            </div>
+                                            <div class="col-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">4. Daftar Lampiran (1 baris per poin)</label>
+                                                <textarea id="akad_lampiran" name="teks_lampiran" rows="4" class="form-control akad-live">{{ old('teks_lampiran', $templateAkademik->teks_lampiran) }}</textarea>
+                                                <small class="text-muted">Setiap baris baru otomatis diberi nomor urut (1, 2, 3, dst).</small>
+                                            </div>
+
+                                            {{-- 5. Kalimat Penutup --}}
+                                            <div class="col-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">5. Kalimat Penutup</label>
+                                                <textarea id="akad_penutup" name="teks_penutup" rows="2" class="form-control akad-live">{{ old('teks_penutup', $templateAkademik->teks_penutup) }}</textarea>
+                                            </div>
+
+                                            {{-- 6. Bagian Tanda Tangan Pemohon --}}
                                             <div class="col-md-5 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Label Pemohon (TTD)</label>
+                                                <label class="font-weight-bold text-uppercase text-muted">6. Kota Surat</label>
+                                                <input type="text" id="akad_kota" name="kota_surat" class="form-control akad-live"
+                                                    value="{{ old('kota_surat', $templateAkademik->kota_surat) }}" required>
+                                            </div>
+                                            <div class="col-md-7 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">Label Pemohon (di Atas TTD Mahasiswa)</label>
                                                 <input type="text" id="akad_label_ttd" name="label_penandatangan" class="form-control akad-live"
                                                     value="{{ old('label_penandatangan', $templateAkademik->label_penandatangan) }}"
                                                     placeholder="Contoh: Hormat Saya">
                                             </div>
 
-                                            <div class="col-12 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Kalimat Pengantar Lampiran</label>
-                                                <input type="text" id="akad_isi" name="teks_isi" class="form-control akad-live"
-                                                    value="{{ old('teks_isi', $templateAkademik->teks_isi) }}">
-                                            </div>
-
-                                            <div class="col-12 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Daftar Lampiran (1 baris per poin)</label>
-                                                <textarea id="akad_lampiran" name="teks_lampiran" rows="4" class="form-control akad-live">{{ old('teks_lampiran', $templateAkademik->teks_lampiran) }}</textarea>
-                                                <small class="text-muted">Setiap baris baru otomatis diberi nomor urut (1, 2, 3, dst).</small>
-                                            </div>
-
-                                            <div class="col-12 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Kalimat Penutup</label>
-                                                <textarea id="akad_penutup" name="teks_penutup" rows="2" class="form-control akad-live">{{ old('teks_penutup', $templateAkademik->teks_penutup) }}</textarea>
-                                            </div>
-
-                                            <div class="col-12 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Catatan Kaki (Opsional)</label>
-                                                <textarea id="akad_catatan" name="catatan_kaki" rows="2" class="form-control akad-live" placeholder="Kosongkan jika tidak perlu catatan kaki">{{ old('catatan_kaki', $templateAkademik->catatan_kaki) }}</textarea>
-                                            </div>
-
+                                            {{-- 7. Pejabat Penandatangan Bawah (Ka. BAAK & Ka. BAUK) --}}
                                             <div class="col-md-6 mb-3">
-                                                <label class="font-weight-bold text-uppercase text-muted">Pejabat TTD 1 (Ka. BAAK)</label>
+                                                <label class="font-weight-bold text-uppercase text-muted">7. Pejabat TTD 1 (Ka. BAAK)</label>
                                                 <select id="akad_penandatangan_id" name="penandatangan_id" class="form-control akad-live">
                                                     <option value="" data-nama="Leni Utami, S.Si, MKM" data-nup="7770708444">-- Otomatis (Ka. BAAK) --</option>
                                                     @foreach ($pegawais as $pg)
                                                         <option value="{{ $pg->id }}"
                                                             data-nama="{{ $pg->nama_staff }}"
                                                             data-nup="{{ $pg->nup ?: ($pg->nip ?: ($pg->nidn ?: '-')) }}"
-                                                            {{ old('penandatangan_id', $templateAkademik->penandatangan_id) == $pg->id ? 'selected' : '' }}>
+                                                            {{ old('penandatangan_id', $defaultAkadSigner1Id) == $pg->id ? 'selected' : '' }}>
                                                             {{ $pg->nama_staff }} — {{ $pg->jabatan }}
                                                         </option>
                                                     @endforeach
@@ -494,11 +502,17 @@
                                                         <option value="{{ $pg->id }}"
                                                             data-nama="{{ $pg->nama_staff }}"
                                                             data-nup="{{ $pg->nup ?: ($pg->nip ?: ($pg->nidn ?: '-')) }}"
-                                                            {{ old('penandatangan_2_id', $templateAkademik->penandatangan_2_id) == $pg->id ? 'selected' : '' }}>
+                                                            {{ old('penandatangan_2_id', $defaultAkadSigner2Id) == $pg->id ? 'selected' : '' }}>
                                                             {{ $pg->nama_staff }} — {{ $pg->jabatan }}
                                                         </option>
                                                     @endforeach
                                                 </select>
+                                            </div>
+
+                                            {{-- 8. Catatan Kaki --}}
+                                            <div class="col-12 mb-3">
+                                                <label class="font-weight-bold text-uppercase text-muted">8. Catatan Kaki (Opsional)</label>
+                                                <textarea id="akad_catatan" name="catatan_kaki" rows="2" class="form-control akad-live" placeholder="Kosongkan jika tidak perlu catatan kaki">{{ old('catatan_kaki', $templateAkademik->catatan_kaki) }}</textarea>
                                             </div>
                                         </div>
 

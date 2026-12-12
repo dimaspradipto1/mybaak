@@ -169,7 +169,7 @@
                         <li class="">
                             <a href="{{ route('suratTemplate.index') }}" class="waves-effect waves-dark">
                                 <span class="pcoded-micon"><i class="fa-solid fa-file-pen"></i></span>
-                                <span class="pcoded-mtext text-capitalize">custom isi surat</span>
+                                <span class="pcoded-mtext text-capitalize">template surat</span>
                                 <span class="pcoded-mcaret"></span>
                             </a>
                         </li>

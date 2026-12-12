@@ -168,7 +168,7 @@
                 <a href="javascript:void(0)"><i class="fa-solid fa-database"></i> Master Data</a>
                 <ul class="uis-submenu">
                     @if(Auth::user()->is_superadmin || Auth::user()->is_admin || Auth::user()->is_staffbaak || Gate::check('role_view') || Gate::check('surat_aktif_edit') || Gate::check('surat_akademik_edit'))
-                        <li><a href="{{ route('suratTemplate.index') }}"><i class="fa-solid fa-file-pen"></i> Custom Isi Surat</a></li>
+                        <li><a href="{{ route('suratTemplate.index') }}"><i class="fa-solid fa-file-pen"></i> Template Surat</a></li>
                     @endif
                     @can('role_view')<li><a href="{{ route('role.index') }}"><i class="fa-solid fa-users-gear"></i> Role Akses</a></li>@endcan
                     @can('users_view')<li><a href="{{ route('users.index') }}"><i class="fa-solid fa-users"></i> Pengguna</a></li>@endcan
