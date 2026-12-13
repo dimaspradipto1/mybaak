@@ -493,11 +493,15 @@ body { font-family: 'Poppins', sans-serif !important; }
         width: 28px !important;
         height: 28px !important;
     }
+    /* Nama aplikasi lebih menonjol daripada nama institusi */
     .pcoded-header .navbar-logo .uis-brand-link span span:first-child {
-        font-size: 11px !important;
+        font-size: 17px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.4px !important;
     }
     .pcoded-header .navbar-logo .uis-brand-link span span:last-child {
-        font-size: 15px !important;
+        font-size: 11px !important;
+        font-weight: 500 !important;
         white-space: nowrap !important;
     }
 
