@@ -178,37 +178,8 @@ class ArsipUtamaDataTable extends DataTable
     public function query(ArsipUtama $model): QueryBuilder
     {
         $query = $model->newQuery()->with(['kategoriArsip', 'user.role.unitKerja', 'unitKerja', 'documentTags.user', 'documentTags.tagger']);
-        $user = Auth::user();
-
-        // SUPER ADMIN dan ADMIN melihat seluruh data.
-        // Pengguna lain melihat:
-        // 1. Data miliknya sendiri
-        // 2. Data dari seluruh unit/staff di bawah hierarki unit kerjanya (jika memiliki bawahan)
-        // 3. Data di mana dirinya di-tag
-        if (!($user->is_superadmin || $user->is_admin)) {
-            $unitKerja = $user->role?->unitKerja;
-            $subordinateUnitIds = [];
-
-            if ($unitKerja) {
-                $descendantIds = $unitKerja->getAllDescendantIds();
-                // Ambil ID unit bawahan (selain unitnya sendiri)
-                $subordinateUnitIds = array_values(array_diff($descendantIds, [$unitKerja->id]));
-            }
-
-            $query->where(function ($outer) use ($user, $subordinateUnitIds) {
-                $outer->where('user_id', $user->id)
-                      ->orWhereHas('documentTags', function ($tagQ) use ($user) {
-                          $tagQ->where('user_id', $user->id);
-                      });
-
-                if (!empty($subordinateUnitIds)) {
-                    $outer->orWhereIn('unit_kerja_id', $subordinateUnitIds)
-                          ->orWhereHas('user.role', function ($q) use ($subordinateUnitIds) {
-                              $q->whereIn('unit_kerja_id', $subordinateUnitIds);
-                          });
-                }
-            });
-        }
+        // Batasi data sesuai hak akses pengguna (lihat ArsipUtama::scopeVisibleTo)
+        $query->visibleTo(Auth::user());
 
         // 2. Filter dari Sidebar (Hierarki Unit)
         if ($unitId = request('unit_id')) {
