@@ -5,7 +5,7 @@
     <title>{{ View::hasSection('title') ? htmlspecialchars_decode(trim(View::getSection('title')), ENT_QUOTES) . ' - ' : (isset($title) ? $title . ' - ' : '') }}{{ config('app.name', 'MYBAAK') }}</title>
     <!-- Meta -->
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui, viewport-fit=cover">
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="keywords" content="bootstrap, bootstrap admin template, admin theme, admin dashboard, dashboard template, admin template, responsive" />
     <meta name="author" content="Codedthemes" />
